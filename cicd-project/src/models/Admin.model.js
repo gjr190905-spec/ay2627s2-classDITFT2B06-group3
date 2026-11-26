@@ -9,4 +9,15 @@ async function listAccounts() {
   return rows;
 }
 
-module.exports = { listAccounts };
+async function updateAccountStatus(id, isActive) {
+  const { rows } = await pool.query(
+    `UPDATE "Person"
+     SET "isActive" = $2
+     WHERE "id" = $1
+     RETURNING "id", "name", "role", "isActive"`,
+    [id, isActive],
+  );
+  return rows[0];
+}
+
+module.exports = { listAccounts, updateAccountStatus };
