@@ -15,12 +15,12 @@
     <h1>Admin Overview</h1>
 
     <nav aria-label="Admin sections">
-      <a href="/admin.html" aria-current="page">Overview</a>
-      <button type="button" disabled>Accounts &amp; Roles</button>
+      <a id="overview-link" href="#overview" aria-current="location">Overview</a>
+      <a id="accounts-link" href="#accounts">Accounts &amp; Roles</a>
       <button type="button" disabled>Stall Management</button>
     </nav>
 
-    <section aria-labelledby="overview-title">
+    <section id="overview" aria-labelledby="overview-title">
       <h2 id="overview-title">Platform Overview</h2>
       <dl>
         <div>
@@ -40,6 +40,23 @@
           <dd id="active-orders">—</dd>
         </div>
       </dl>
+    </section>
+
+    <section id="accounts" aria-labelledby="accounts-title" hidden>
+      <h2 id="accounts-title">Accounts &amp; Roles</h2>
+      <p id="accounts-status" role="status" hidden></p>
+      <div class="account-table" hidden>
+        <table aria-labelledby="accounts-title">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Role</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody id="accounts-list"></tbody>
+        </table>
+      </div>
     </section>
   </main>
   <script src="/admin.js"></script>

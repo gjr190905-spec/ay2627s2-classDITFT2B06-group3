@@ -48,7 +48,7 @@ nav button {
   text-decoration: none;
 }
 
-nav a[aria-current="page"] {
+nav a[aria-current="location"] {
   border-bottom: 3px solid #b8322a;
   color: #b8322a;
   font-weight: bold;
@@ -67,6 +67,26 @@ section {
 
 section h2 {
   margin-top: 0;
+}
+
+.account-table {
+  overflow-x: auto;
+}
+
+.account-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.account-table th,
+.account-table td {
+  padding: 12px;
+  border-bottom: 1px solid #eadfd7;
+  text-align: left;
+}
+
+.account-table th {
+  background: #fffaf7;
 }
 
 dl {
