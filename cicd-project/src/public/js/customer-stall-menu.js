@@ -144,6 +144,12 @@ function pluralise(count, singular, plural) {
 }
 
 function renderCartSummary() {
+  if (!cartSummaryText) return;
+  if (!hasValidToken()) {
+    cartSummaryText.innerHTML = 'Want to order? <a href="/index.html">Sign in</a> first.';
+    return;
+  }
+
   const cart = readCart();
   let count = 0;
   let totalCents = 0;
@@ -152,7 +158,7 @@ function renderCartSummary() {
     totalCents += line.quantity * line.priceCents;
   });
 
-  document.getElementById('cart-count').textContent = String(count);
+  refreshCartBadge();
   if (count === 0) {
     cartSummaryText.textContent = 'Your cart is empty.';
     return;
