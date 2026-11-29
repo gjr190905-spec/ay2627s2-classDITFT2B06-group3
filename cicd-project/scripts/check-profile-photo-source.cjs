@@ -20,6 +20,6 @@ assert(app.includes('async function prepareAvatar(file)'));
 assert(app.includes("await request('/api/profile/avatar',{method:'POST'"));
 assert(app.includes('const original=picture?.innerHTML'));
 assert(bridge.includes("if(path==='/api/profile/avatar'"));
-assert(migration.includes('REFERENCES users(id) ON DELETE CASCADE'));
+assert(migration.includes('REFERENCES public."Person"("id") ON DELETE CASCADE'));
 assert(migration.includes('octet_length(image_data) BETWEEN 1 AND 524288'));
 console.log('PASS: all-role profile photo UI, authenticated image endpoints, upload checks and additive SQL migration are present.');
