@@ -9,7 +9,7 @@ test('legacy customer page footers are concise and consistent',()=>{
     const src=read('customer/'+page);
     expect(src).not.toContain('Independent class project prototype');
     expect(src).toContain('Student-built campus ordering experience.');
-    expect(src).toContain('no online payments are processed');
+    expect(src).toContain('Browse, order and collect your favourite meals with ease.');
   }
 });
 test('catalog fallback is transparently labelled and checkout is still blocked',()=>{

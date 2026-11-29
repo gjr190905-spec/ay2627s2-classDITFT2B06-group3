@@ -245,3 +245,7 @@ a {
     transition-duration: 1ms !important;
   }
 }
+
+/* Align shared vendor actions with the current main application branding. */
+:root { --ml-red-dark: #8e0809; --ml-radius: 20px; }
+.ml-btn { border-radius: 16px; }

@@ -624,3 +624,5 @@ dialog p {
     transition: none;
   }
 }
+/* Match the shared action-button shape. */
+.place-order { border-radius: 16px; }

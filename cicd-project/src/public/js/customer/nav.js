@@ -85,6 +85,10 @@ function getCartCount() {
   }
 }
 
+let mlNavUser = null;
+let mlNavCsrf = null;
+let mlNavNotesBusy = false;
+const mlNavIcon = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 function buildNavHTML() {
   const page = currentPage();
   const hasToken = hasValidToken();
@@ -185,7 +189,8 @@ function renderNav() {
   mount.innerHTML = buildNavHTML();
   document.getElementById('sign-out')?.addEventListener('click', handleSignOut);
 }
-
+document.addEventListener('click',e=>{const panel=document.getElementById('ml-inbox'),bell=document.getElementById('ml-bell');if(panel&&!panel.hidden&&!panel.contains(e.target)&&!bell.contains(e.target)){panel.hidden=true;bell.setAttribute('aria-expanded','false');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const panel=document.getElementById('ml-inbox'),bell=document.getElementById('ml-bell');if(panel&&!panel.hidden){panel.hidden=true;bell.setAttribute('aria-expanded','false');bell.focus();}}});
 function refreshCartBadge() {
   const badge = document.getElementById('cart-count');
   if (!badge) return;
@@ -194,6 +199,13 @@ function refreshCartBadge() {
   badge.closest('a')?.setAttribute('aria-label', `Cart, ${count} item${count !== 1 ? 's' : ''}`);
 }
 
+window.addEventListener('storage', (e) => {
+  if (e.key === CART_KEY) refreshCartBadge();
+});
+
+const mlStyle=document.createElement('link');mlStyle.rel='stylesheet';mlStyle.href='/customer-styles/shared-navigation.css';document.head.append(mlStyle);
 enforceRouteGuard();
 renderNav();
-syncAuthWithBackend();
+mlNavSession();
+setInterval(mlNavRefreshNotes,4000);
+window.addEventListener('pageshow',mlNavSession);

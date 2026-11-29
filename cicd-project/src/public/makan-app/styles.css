@@ -460,3 +460,6 @@ img,video,canvas { max-inline-size:100%; }
 .pickup-bell.notification-ring{animation:notification-bell-ring 850ms ease-in-out 1}
 @keyframes notification-bell-ring{0%,100%{transform:rotate(0)}18%,54%{transform:rotate(-13deg)}36%,72%{transform:rotate(13deg)}}
 @media(prefers-reduced-motion:reduce){.pickup-bell.notification-ring{animation:none}}
+
+/* CA2: search deferred; retain implementation for CA3. */
+.header-actions .header-search,.home-search{display:none!important}
