@@ -55,8 +55,7 @@ async function apiGet(path, requiresAuth = false) {
 
 // ── Cart (kept in localStorage) ──────────────────────────
 function requireAuth() {
-  const token = localStorage.getItem(TOKEN_KEY);
-  if (!token) {
+  if (!hasValidToken()) {
     window.location.href = LOGIN_PAGE;
     return false;
   }
@@ -296,11 +295,28 @@ function renderWindows(windows) {
 
 async function loadWindows(stallId) {
   try {
-    renderWindows(await apiGet(`/stalls/${stallId}/windows`));
+    const headers = {};
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (token) headers.Authorization = `Bearer ${token}`;
+
+    const res = await fetch(`/stalls/${stallId}/windows`, { headers });
+    if (!res.ok) {
+      const err = new Error(`Request failed with status ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+
+    const data = await res.json();
+    const windows = Array.isArray(data)
+      ? data
+      : (data?.windows ?? data?.slots ?? data?.items ?? []);
+    renderWindows(windows);
   } catch (error) {
     console.error(error);
     if (error.status === 401) {
       windowsMessage.textContent = 'Sign in to see available pickup times.';
+    } else if (error.status === 404) {
+      windowsMessage.textContent = 'No pickup times are available for this stall yet.';
     } else {
       windowsMessage.textContent = 'We could not load pickup times. Refresh the page to try again.';
     }
@@ -314,6 +330,21 @@ function showPageError(message) {
   stallContent.hidden = true;
   pageError.textContent = message;
   pageError.hidden = false;
+}
+
+async function syncCustomerAuth() {
+  if (!hasValidToken()) {
+    localStorage.removeItem(TOKEN_KEY);
+    return;
+  }
+  if (!window.MakanLiveBridge?.request) return;
+  try {
+    const res = await window.MakanLiveBridge.request('/api/auth/me', { method: 'GET' });
+    if (!res?.user || !hasValidToken()) {
+      localStorage.removeItem(TOKEN_KEY);
+      if (typeof renderNav === 'function') renderNav();
+    }
+  } catch {}
 }
 
 async function loadPage() {
@@ -366,6 +397,7 @@ async function loadPage() {
   stallContent.hidden = false;
   renderCartSummary();
   loadWindows(stall.id);
+  syncCustomerAuth();
 }
 
 loadPage();

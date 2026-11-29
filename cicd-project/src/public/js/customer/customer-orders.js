@@ -1,3 +1,4 @@
+requireCustomerAuth();
 const ORDERS_PAGE = 'orders.html';
 const POLL_MS = 30000;
 
