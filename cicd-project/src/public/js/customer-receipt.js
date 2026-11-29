@@ -134,25 +134,20 @@ async function loadReceipt() {
         qrUnavailable.hidden = true;
       } else {
         try {
-          const me = await fetch('/api/auth/me', { credentials: 'same-origin' }).then((r) => r.json());
-          const csrf = me.csrfToken;
-          if (csrf) {
-            const result = await apiPost('/api/pickup/issue', { orderId: Number(orderId) }, csrf);
-            if (result.pickup && result.pickup.alreadyIssued) {
-              qrSection.hidden = true;
-              qrUnavailable.hidden = false;
-              qrUnavailable.textContent = 'Pickup QR already issued. Use your saved copy.';
-            } else if (result.pickup && result.pickup.qrCode) {
-              sessionStorage.setItem(cacheKey, result.pickup.qrCode);
-              qrImage.src = result.pickup.qrCode;
-              qrImage.alt = `Pickup QR for ${order.orderNumber}`;
-              qrNote.textContent = 'Show this QR to the vendor when collecting. Keep it available.';
-              qrSection.hidden = false;
-              qrUnavailable.hidden = true;
-            } else {
-              qrSection.hidden = true;
-              qrUnavailable.hidden = false;
-            }
+          const me = await fetch('/api/auth/me', { credentials: 'same-origin' }).then((r) => r.json()).catch(() => ({}));
+          const csrf = me.csrfToken || null;
+          const result = await apiPost('/api/pickup/issue', { orderId: Number(orderId) }, csrf);
+          if (result.pickup && result.pickup.alreadyIssued) {
+            qrSection.hidden = true;
+            qrUnavailable.hidden = false;
+            qrUnavailable.textContent = 'Pickup QR already issued. Use your saved copy.';
+          } else if (result.pickup && result.pickup.qrCode) {
+            sessionStorage.setItem(cacheKey, result.pickup.qrCode);
+            qrImage.src = result.pickup.qrCode;
+            qrImage.alt = `Pickup QR for ${order.orderNumber}`;
+            qrNote.textContent = 'Show this QR to the vendor when collecting. Keep it available.';
+            qrSection.hidden = false;
+            qrUnavailable.hidden = true;
           } else {
             qrSection.hidden = true;
             qrUnavailable.hidden = false;
