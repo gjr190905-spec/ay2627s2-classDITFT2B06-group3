@@ -513,3 +513,6 @@ dialog p {
     transition: none;
   }
 }
+/* Match the shared action-button shape; retain all menu and image rules. */
+.add-button { border-radius: 16px; }
+.cart-summary .button { border-radius: 16px; }
