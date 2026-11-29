@@ -1,19 +1,8 @@
-/**
- * nav.js — Makan Liao shared navigation
- *
- * Sections:
- *  1. Constants
- *  2. Route Guard
- *  3. Nav HTML
- *  4. Render & Init
- */
-
 // ── 1. Constants ─────────────────────────────────────────
 const TOKEN_KEY = 'token';
 const CART_KEY  = 'cart';
-const LOGIN_PAGE = '/index.html';
+const LOGIN_PAGE = '/index.html#login';
 
-// menu.html and stall-menu.html are intentionally public — no token needed
 const PROTECTED_PAGES = ['orders.html', 'cart.html', 'checkout.html'];
 
 // ── 2. Route Guard ───────────────────────────────────────
@@ -21,9 +10,6 @@ function currentPage() {
   return window.location.pathname.split('/').pop() || 'index.html';
 }
 
-// Having a token isn't the same as being logged in: it may have expired.
-// If it decodes as a JWT and `exp` is in the past, clear it. Anything we can't
-// decode is left alone (the server still has the final say via 401).
 function hasValidToken() {
   const token = localStorage.getItem(TOKEN_KEY);
   if (!token) return false;
@@ -34,7 +20,6 @@ function hasValidToken() {
       return false;
     }
   } catch {
-    // not a decodable JWT, so treat it as present
   }
   return true;
 }
@@ -45,19 +30,14 @@ function enforceRouteGuard() {
   }
 }
 
-// Back/forward button fires popstate — re-run the guard so they can't
-// navigate back into a protected page after signing out.
 window.addEventListener('popstate', enforceRouteGuard);
 
-// The browser can restore a page from its back/forward cache without running
-// any scripts, leaving a stale nav on screen. pageshow fires in that case.
 window.addEventListener('pageshow', (event) => {
   if (!event.persisted) return;
   enforceRouteGuard();
   renderNav();
 });
 
-// Signed out (or in) from another tab: re-check this one.
 window.addEventListener('storage', (event) => {
   if (event.key !== TOKEN_KEY) return;
   enforceRouteGuard();
@@ -89,13 +69,15 @@ function buildNavHTML() {
     <p class="promo-bar">MADE FOR SP STUDENTS &amp; STAFF &nbsp;|&nbsp; ORDER TOGETHER, SAVE MORE &nbsp;|&nbsp; COLLECT AT YOUR CAMPUS CANTEEN</p>
 
     <header class="site-header">
-      <a class="brand" href="menu.html">
+      <a class="brand" href="/index.html">
         <img class="brand__logo" src="/images/brand/makan-liao-logo.png" alt="Makan Liao" width="120" height="48" />
       </a>
 
       <nav class="site-nav" aria-label="Main">
         <ul class="site-nav__list">
+          <li><a href="/index.html">Home</a></li>
           <li><a href="menu.html"${stallsActive}>Food stalls</a></li>
+          <li><a href="/index.html#how">How It Works</a></li>
           ${hasToken ? `<li><a href="orders.html"${ordersActive}>My orders</a></li>` : ''}
           ${hasToken ? `<li>
             <a href="cart.html" aria-label="Cart, ${cartCount} item${cartCount !== 1 ? 's' : ''}">
@@ -113,10 +95,11 @@ function buildNavHTML() {
       </nav>
 
       <div class="site-user">
-        ${hasToken
-          ? `<button type="button" class="button button--outline" id="sign-out">Sign out</button>`
-          : `<a class="button button--outline" href="/index.html">Sign in</a>`
-        }
+          ${hasToken
+            ? `<button type="button" class="button button--outline" id="sign-out">Sign out</button>`
+            : `<a class="button button--outline" href="/index.html#login">Sign in</a>
+              <a class="button button--primary" href="/index.html#signup">Sign up</a>`
+          }
       </div>
     </header>`;
 }
@@ -131,12 +114,10 @@ function renderNav() {
   document.getElementById('sign-out')?.addEventListener('click', () => {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(CART_KEY);
-    window.location.href = LOGIN_PAGE;
+    window.location.href = '/index.html#login';
   });
 }
 
-// Page scripts call this after changing the cart. It does nothing for guests,
-// because the cart icon isn't rendered for them.
 function refreshCartBadge() {
   const badge = document.getElementById('cart-count');
   if (!badge) return;
@@ -145,13 +126,9 @@ function refreshCartBadge() {
   badge.closest('a')?.setAttribute('aria-label', `Cart, ${count} item${count !== 1 ? 's' : ''}`);
 }
 
-// Keep the badge in sync when the cart changes in another tab
 window.addEventListener('storage', (e) => {
   if (e.key === CART_KEY) refreshCartBadge();
 });
 
-// This script is loaded with `defer` and listed before the page script, so the
-// DOM is already parsed and we run first. Render now (not on DOMContentLoaded)
-// so elements like #cart-count exist by the time page scripts look for them.
 enforceRouteGuard();
 renderNav();
