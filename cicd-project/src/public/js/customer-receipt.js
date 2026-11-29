@@ -1,5 +1,5 @@
 const TOKEN_KEY = 'token';
-const LOGIN_PAGE = 'index.html';
+const LOGIN_PAGE = '/index.html';
 const money = new Intl.NumberFormat('en-SG', { style: 'currency', currency: 'SGD' });
 const timeFormat = new Intl.DateTimeFormat('en-SG', {
   hour: 'numeric',

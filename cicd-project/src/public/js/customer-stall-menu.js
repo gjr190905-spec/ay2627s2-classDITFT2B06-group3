@@ -1,6 +1,6 @@
 const TOKEN_KEY = 'token';
 const CART_KEY = 'cart';
-const LOGIN_PAGE = 'index.html';
+const LOGIN_PAGE = '/index.html';
 const MAX_QUANTITY = 20;
 
 const money = new Intl.NumberFormat('en-SG', { style: 'currency', currency: 'SGD' });

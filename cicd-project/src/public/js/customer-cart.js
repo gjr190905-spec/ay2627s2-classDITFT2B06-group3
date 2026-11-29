@@ -1,6 +1,6 @@
 const TOKEN_KEY = 'token';
 const CART_KEY = 'cart';
-const LOGIN_PAGE = 'index.html';
+const LOGIN_PAGE = '/index.html';
 const MAX_QUANTITY = 20;
 
 //temporaryyy till i get the person table :3
