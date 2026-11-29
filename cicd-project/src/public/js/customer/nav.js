@@ -95,10 +95,11 @@ function buildNavHTML() {
       </nav>
 
       <div class="site-user">
-        ${hasToken
-          ? `<button type="button" class="button button--outline" id="sign-out">Sign out</button>`
-          : `<a class="button button--outline" href="/index.html#login">Sign in</a>`
-        }
+          ${hasToken
+            ? `<button type="button" class="button button--outline" id="sign-out">Sign out</button>`
+            : `<a class="button button--outline" href="/index.html#login">Sign in</a>
+              <a class="button button--primary" href="/index.html#signup">Sign up</a>`
+          }
       </div>
     </header>`;
 }
