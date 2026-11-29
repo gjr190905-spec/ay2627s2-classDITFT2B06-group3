@@ -1,6 +1,6 @@
 // ── 1. Constants ─────────────────────────────────────────
 const TOKEN_KEY = 'token';
-const CART_KEY  = 'cart';
+const CART_KEY = 'cart';
 const LOGIN_PAGE = '/index.html#login';
 
 const PROTECTED_PAGES = ['orders.html', 'cart.html', 'checkout.html'];
@@ -19,8 +19,7 @@ function hasValidToken() {
       localStorage.removeItem(TOKEN_KEY);
       return false;
     }
-  } catch {
-  }
+  } catch {}
   return true;
 }
 
@@ -60,11 +59,11 @@ function getCartCount() {
 }
 
 function buildNavHTML() {
-  const page       = currentPage();
-  const hasToken   = hasValidToken();
-  const cartCount  = getCartCount();
+  const page = currentPage();
+  const hasToken = hasValidToken();
+  const cartCount = getCartCount();
 
-  const stallsActive = page === 'menu.html'   ? ' aria-current="page"' : '';
+  const stallsActive = page === 'menu.html' ? ' aria-current="page"' : '';
   const ordersActive = page === 'orders.html' ? ' aria-current="page"' : '';
 
   return `
@@ -83,7 +82,9 @@ function buildNavHTML() {
           <li><a href="menu.html"${stallsActive}>Food stalls</a></li>
           <li><a href="/index.html#how">How It Works</a></li>
           ${hasToken ? `<li><a href="orders.html"${ordersActive}>My orders</a></li>` : ''}
-            ${hasToken ? `<li>
+            ${
+              hasToken
+                ? `<li>
                         <a href="/customer/cart.html" aria-label="Cart, ${cartCount} item${cartCount !== 1 ? 's' : ''}">
                           <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
                               fill="none" stroke="currentColor" stroke-width="1.8"
@@ -92,14 +93,17 @@ function buildNavHTML() {
                           </svg>
                           <span class="cart-badge" id="cart-count" aria-live="polite">${cartCount}</span>
                         </a>
-          </li>` : ''}
+          </li>`
+                : ''
+            }
         </ul>
       </nav>
 
       <div class="site-user">
-          ${hasToken
-            ? `<button type="button" class="button button--outline" id="sign-out">Sign out</button>`
-            : `<a class="button button--outline" href="/index.html#login">Sign in</a>
+          ${
+            hasToken
+              ? `<button type="button" class="button button--outline" id="sign-out">Sign out</button>`
+              : `<a class="button button--outline" href="/index.html#login">Sign in</a>
               <a class="button button--primary" href="/index.html#signup">Sign up</a>`
           }
       </div>

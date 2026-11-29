@@ -24,22 +24,27 @@ router.get('/:id/menu', async (req, res, next) => {
   }
 });
 
-router.get('/:id/windows',authenticate, requireRole('customer', 'vendor', 'admin', 'staff'), async (req, res, next) => {
-  try {
-    const stallId = parseId(req.params.id);
-    if (stallId === null) {
-      return next(mapError(ERROR_CODES.INVALID_INPUT, 'Invalid stall ID'));
+router.get(
+  '/:id/windows',
+  authenticate,
+  requireRole('customer', 'vendor', 'admin', 'staff'),
+  async (req, res, next) => {
+    try {
+      const stallId = parseId(req.params.id);
+      if (stallId === null) {
+        return next(mapError(ERROR_CODES.INVALID_INPUT, 'Invalid stall ID'));
+      }
+      const stall = await getStallById(stallId);
+      if (!stall) {
+        return next(mapError(ERROR_CODES.NOT_FOUND, 'Stall not found'));
+      }
+      const windows = await getUpcomingWindowsByStallId(stall.id);
+      return res.status(200).json(windows);
+    } catch (err) {
+      return next(err);
     }
-    const stall = await getStallById(stallId);
-    if (!stall) {
-      return next(mapError(ERROR_CODES.NOT_FOUND, 'Stall not found'));
-    }
-    const windows = await getUpcomingWindowsByStallId(stall.id);
-    return res.status(200).json(windows);
-  } catch (err) {
-    return next(err);
-  }
-});
+  },
+);
 router.get('/:id', async (req, res, next) => {
   try {
     const stallId = parseId(req.params.id);

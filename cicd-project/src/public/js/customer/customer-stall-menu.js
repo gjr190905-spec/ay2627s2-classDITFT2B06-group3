@@ -1,6 +1,3 @@
-// const TOKEN_KEY = 'token';
-// const CART_KEY = 'cart';
-// const LOGIN_PAGE = '/index.html';
 const MAX_QUANTITY = 20;
 
 const money = new Intl.NumberFormat('en-SG', { style: 'currency', currency: 'SGD' });
@@ -29,33 +26,10 @@ const cartSummaryText = document.getElementById('cart-summary-text');
 const itemTemplate = document.getElementById('menu-item-template');
 const replaceDialog = document.getElementById('replace-dialog');
 const replaceText = document.getElementById('replace-text');
-// const ITEM_IMAGES = {
-//   'Just Yogurt Petite':              'https://images.unsplash.com/photo-1786912029812-f1516e62b8f4?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D&w=400&h=300&fit=crop',
-//   'Just Yogurt Regular':             'https://images.unsplash.com/photo-1786386370191-6c427763c0a3?q=80&w=627&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D&w=400&h=300&fit=crop',
-//   'Just Yogurt Grande':              'https://images.unsplash.com/photo-1786386370191-6c427763c0a3?q=80&w=627&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D&w=400&h=300&fit=crop',
-//   'Petite Yogurt with 1 Topping':    'https://images.unsplash.com/photo-1669127045641-0ae683639570?q=80&w=688&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D&w=400&h=300&fit=crop',
-//   'Regular Yogurt with 2 Toppings':  'https://images.unsplash.com/photo-1670843838196-0c1c15e85d5e?q=80&w=1169&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D&w=400&h=300&fit=crop',
-//   'Grande Yogurt with 3 Toppings':   'https://images.unsplash.com/photo-1593450298197-e6031f033a44?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D&w=400&h=300&fit=crop',
-//   'Parfait with 5 Toppings':         'https://images.unsplash.com/photo-1615522894493-2f3e3fda615c?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D&w=400&h=300&fit=crop',
-//   'Extra Topping':                   'https://images.unsplash.com/photo-1601493701002-3223e7e1ebaf?q=80&w=1074&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D&w=400&h=300&fit=crop',
-//   'Braised Pig Trotter':             'https://images.unsplash.com/photo-1623130320585-28986bf80859?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D&w=400&h=300&fit=crop',
-//   'Braised Pork Belly with Preserved Vegetable':             'https://images.unsplash.com/photo-1681586745894-a049bcf07499?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D&w=400&h=300&fit=crop',
-//   'Braised Pork Rib & Pork Belly':             'https://images.unsplash.com/photo-1623130161074-1ec8ec4abaa0?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D&w=400&h=300&fit=crop',
-//   'Dumpling Noodle Soup':             'https://images.unsplash.com/photo-1559948271-7d5c98d2e951?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D&w=400&h=300&fit=crop',
-//   'Fried Fish / Slice Fish Thick Bee Hoon':             'https://images.unsplash.com/photo-1628839168545-bfa1bc1d6706?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D&w=400&h=300&fit=crop',
-//   'Mee Hoon Kueh':             'https://images.unsplash.com/photo-1624765660269-c65996cf4b1b?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D&w=400&h=300&fit=crop',
-//   'Pig Liver Mee Sua Soup':             'https://plus.unsplash.com/premium_photo-1723874599664-88a944d4e375?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D&w=400&h=300&fit=crop',
-//   'Pig Organ / Pig Stomach Soup':             'https://images.unsplash.com/photo-1598230787316-5511178d6f58?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D&w=400&h=300&fit=crop',
-//   'Seafood / Double Fish Soup':             'https://images.unsplash.com/photo-1548592806-482f9b023d51?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D&w=400&h=300&fit=crop',
-//   'Seafood / Double Fish Tom Yam Thin Bee Hoon':             'https://images.unsplash.com/photo-1645066804237-08145dd196e9?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D&w=400&h=300&fit=crop',
-//   'Slice Fish / Fried Fish Soup':             'https://images.unsplash.com/photo-1616557938378-1128a35743a3?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D&w=400&h=300&fit=crop',
-
-
-// };
 
 // ── Page state ───────────────────────────────────────────
 let stall = null;
-let pendingItem = null; 
+let pendingItem = null;
 const rows = new Map();
 
 // ── API ──────────────────────────────────────────────────
@@ -99,8 +73,7 @@ function readCart() {
     if (cart && Array.isArray(cart.items)) {
       return cart;
     }
-  } catch {
-  }
+  } catch {}
   return emptyCart();
 }
 
@@ -215,13 +188,13 @@ function changeQuantity(item, change) {
 
 function buildRow(item) {
   const fragment = itemTemplate.content.cloneNode(true);
-    const imageUrl = window.MakanImages?.getItemImage(item.name, 400, 300);
-    const imageEl = fragment.querySelector('.menu-item__image');
-    if (imageUrl && imageEl) {
-      imageEl.style.backgroundImage = `url('${imageUrl}')`;
-      imageEl.style.backgroundSize = 'cover';
-      imageEl.style.backgroundPosition = 'center';
-    }
+  const imageUrl = window.MakanImages?.getItemImage(item.name, 400, 300);
+  const imageEl = fragment.querySelector('.menu-item__image');
+  if (imageUrl && imageEl) {
+    imageEl.style.backgroundImage = `url('${imageUrl}')`;
+    imageEl.style.backgroundSize = 'cover';
+    imageEl.style.backgroundPosition = 'center';
+  }
   const row = {
     addButton: fragment.querySelector('.add-button'),
     stepper: fragment.querySelector('.stepper'),
@@ -326,7 +299,7 @@ async function loadWindows(stallId) {
     renderWindows(await apiGet(`/stalls/${stallId}/windows`));
   } catch (error) {
     console.error(error);
-     if (error.status === 401) {
+    if (error.status === 401) {
       windowsMessage.textContent = 'Sign in to see available pickup times.';
     } else {
       windowsMessage.textContent = 'We could not load pickup times. Refresh the page to try again.';
@@ -376,15 +349,14 @@ async function loadPage() {
     court.hidden = false;
   }
 
-  // In loadPage(), after you get the stall data back:
-const heroArt = document.querySelector('.stall-hero__art');
-const heroUrl = window.MakanImages?.getStallImage(stall.name, 600, 400);
-if (heroUrl && heroArt) {
-  heroArt.style.backgroundImage = `url('${heroUrl}')`;
-  heroArt.style.backgroundSize = 'cover';
-  heroArt.style.backgroundPosition = 'center';
-  heroArt.style.borderRadius = '0';
-}
+  const heroArt = document.querySelector('.stall-hero__art');
+  const heroUrl = window.MakanImages?.getStallImage(stall.name, 600, 400);
+  if (heroUrl && heroArt) {
+    heroArt.style.backgroundImage = `url('${heroUrl}')`;
+    heroArt.style.backgroundSize = 'cover';
+    heroArt.style.backgroundPosition = 'center';
+    heroArt.style.borderRadius = '0';
+  }
 
   menuList.replaceChildren();
   menuItems.forEach(buildRow);
