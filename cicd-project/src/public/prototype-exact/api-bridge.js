@@ -1,6 +1,6 @@
 /* Makan Liao? API bridge for the actual GitHub Classroom backend.
  * No fake database writes. Cart is browser-local until an order endpoint accepts checkout.
- * Never store JWTs or CSRF secrets in localStorage.
+ * Team integration contract stores accessToken as localStorage.token; never store passwords or CSRF secrets.
  */
 (function (root) {
   'use strict';
@@ -73,14 +73,26 @@
     stallId:id(u.stallId || u.vendorId), stallName:clean(u.stallName), active:u.active!==false,
     avatarUrl: typeof u.avatarUrl === 'string' && u.avatarUrl.startsWith('/api/profile/avatar?v=') ? u.avatarUrl : null,
   } : null; }
-  async function obtainToken() {
+  function rememberAccessToken(data) {
+const value = data && typeof data.accessToken === 'string' ? data.accessToken : null;
+if (!value) return false;
+token = value;
+tokenExpiry = Date.now() + Math.min(9 * 60 * 1000, Math.max(1000, num(data.expiresIn, 600) * 1000));
+try { root.localStorage.setItem('token', value); }
+catch { fail('Browser localStorage is unavailable; cannot save the access token.', 503, 'TOKEN_STORAGE'); }
+return true;
+}
+function forgetAccessToken() {
+token = null; tokenExpiry = 0;
+try { root.localStorage.removeItem('token'); } catch { /* storage disabled */ }
+}
+async function obtainToken() {
     if (token && Date.now() + 12000 < tokenExpiry) return token;
     if (!me || !csrfToken) return null;
     const result = await optional('/api/auth/token',{method:'POST',body:{}});
     if (!result) return null; // Existing session-cookie authentication remains supported.
-    token = result.accessToken || result.token || null;
-    tokenExpiry = Date.now() + Math.min(9 * 60 * 1000, Math.max(1000, num(result.expiresIn,600)*1000));
-    return token;
+    rememberAccessToken(result);
+return token;
   }
   function cartKey() { return cookieKey + (me?.id || 'guest'); }
   function readCart() {
@@ -300,21 +312,29 @@
     const path=endpoint.split('?')[0];
     if(path==='/api/auth/me'&&method==='GET'){
       const result=await http(path);me=publicUser(result.user);csrfToken=result.csrfToken||null;
-      return {...result,user:me};
+if (!me) forgetAccessToken();
+return {...result,user:me};
     }
     if(path==='/api/auth/signup'&&method==='POST'){
-      const payload={...body,confirmPassword:body.confirmPassword??body.confirm};
-      const result=await http(path,{method,body:payload});me=publicUser(result.user);csrfToken=result.csrfToken;
-      return {...result,user:me};
-    }
+const payload={...body,confirmPassword:body.confirmPassword??body.confirm};
+const result=await http(path,{method,body:payload});
+if (!rememberAccessToken(result)) fail('Signup response is missing accessToken. Configure JWT_SECRET.', 503, 'JWT_MISSING');
+me=publicUser(result.user);csrfToken=result.csrfToken;
+return {...result,user:me};
+}
     if(path==='/api/auth/login'&&method==='POST'){
-      const result=await http(path,{method,body});me=publicUser(result.user);csrfToken=result.csrfToken;
-      return {...result,user:me};
-    }
+// The real src/public/index.html declares the team-required POST+localStorage login flow.
+const result=typeof root.MakanLiaoAuthLogin==='function'
+? await root.MakanLiaoAuthLogin(body.email,body.password)
+: await http(path,{method,body});
+if (!rememberAccessToken(result)) fail('Login response is missing accessToken. Configure JWT_SECRET.', 503, 'JWT_MISSING');
+me=publicUser(result.user);csrfToken=result.csrfToken;
+return {...result,user:me};
+}
     if(path==='/api/auth/logout'&&method==='POST'){
       const result=await http(path,{method,body:{}});
       try{root.localStorage.removeItem(cartKey());}catch{/* no-op */}
-      token=null;tokenExpiry=0;me=null;csrfToken=null;return result;
+forgetAccessToken();me=null;csrfToken=null;return result;
     }
     /* DAY12_REAL_REVIEW_ENDPOINT */
     if(/^\/api\/orders\/\d+\/feedback$/.test(path)&&(method==='GET'||method==='POST'))return http(path,{method,body,auth:true});

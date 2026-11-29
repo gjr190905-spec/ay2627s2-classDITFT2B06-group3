@@ -11,8 +11,8 @@ const { registerCustomerAccount } = require('../../src/services/registration-ser
 const validDetails = {
   displayName: 'Alex Tan',
   email: 'alex@example.com',
-  password: 'correct horse battery',
-  confirmPassword: 'correct horse battery',
+  password: 'CorrectHorseBattery1!',
+  confirmPassword: 'CorrectHorseBattery1!',
 };
 
 describe('SCRUM-12 customer registration service', () => {

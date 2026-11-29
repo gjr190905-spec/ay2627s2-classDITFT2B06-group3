@@ -67,8 +67,16 @@ function validateSignupInput(body) {
   } else if (password.length > MAX_PASSWORD_LENGTH) {
     errors.password = 'Password must not exceed 128 characters.';
   } else if (Buffer.byteLength(password, 'utf8') > MAX_PASSWORD_BYTES) {
-    errors.password = 'Password must not exceed 72 UTF-8 bytes.';
-  }
+errors.password = 'Password must not exceed 72 UTF-8 bytes.';
+} else if (!/[A-Z]/.test(password)) { // ML_SERVER_SIGNUP_COMPLEXITY_V2
+errors.password = 'Password must include an uppercase letter.';
+} else if (!/[a-z]/.test(password)) {
+errors.password = 'Password must include a lowercase letter.';
+} else if (!/[0-9]/.test(password)) {
+errors.password = 'Password must include a number.';
+} else if (!/[^A-Za-z0-9\s]/.test(password)) {
+errors.password = 'Password must include a special symbol.';
+}
 
   // Validate password confirmation.
   if (confirmPassword.length === 0) {
