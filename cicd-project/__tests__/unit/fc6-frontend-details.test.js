@@ -4,8 +4,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
 
-const front = path.resolve(__dirname, '../../src/public/prototype-exact');
-const fixtures = JSON.parse(fs.readFileSync(path.join(front, 'fixtures.json'), 'utf8'));
+const front = path.resolve(__dirname, '../../src/public/makan-app');
+const fixtures = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../fixtures/makan-reference/fixtures.json'), 'utf8'));
 
 function loadedBridge() {
   const window = { localStorage: { getItem: () => null, setItem: () => {} }, fetch: async () => { throw Error('Unmocked network request'); } };
@@ -110,7 +110,7 @@ test('98 eligible dishes each have exactly three unpriced reference add-on sugge
 });
 
 test('script loading order and UI detail-animation hooks are preserved', () => {
-  const html = fs.readFileSync(path.join(front, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.resolve(__dirname, '../../src/public/index.html'), 'utf8');
   const app = fs.readFileSync(path.join(front, 'app.js'), 'utf8');
   const styles = fs.readFileSync(path.join(front, 'styles.css'), 'utf8');
   expect(html.indexOf('menu-reference-data.js')).toBeGreaterThan(0);

@@ -4,9 +4,9 @@ const root=path.join(__dirname,'..');
 function text(file){return fs.readFileSync(path.join(root,file),'utf8');}
 const checks=[
  ['src/app.js',["app.use('/api/pickup', pickupQrRouter);"]],
- ['src/public/prototype-exact/api-bridge.js',['pickup:true',"http('/api/pickup/review'","http('/api/pickup/approve'"]],
- ['src/public/prototype-exact/app.js',['navigator.mediaDevices.getUserMedia','readQR(video','pickupHandoverConfirmed','pickupPaymentConfirmed','pickup-qr.html']],
- ['src/public/prototype-exact/pickup-qr.js',["'/api/pickup/issue'","'/api/pickup/ready-orders'"]],
+ ['src/public/makan-app/api-bridge.js',['pickup:true',"http('/api/pickup/review'","http('/api/pickup/approve'"]],
+ ['src/public/makan-app/app.js',['navigator.mediaDevices.getUserMedia','readQR(video','pickupHandoverConfirmed','pickupPaymentConfirmed','pickup-qr.html']],
+ ['src/public/makan-app/pickup-qr.js',["'/api/pickup/issue'","'/api/pickup/ready-orders'"]],
  ['src/models/PickupQr.model.js',['randomBytes(32)',"SET ${s.status}='COLLECTED'",'FOR UPDATE OF p, o']],
  ['src/routers/PickupQr.router.js',['requireCsrf',"asRole('customer')","asRole('vendor')"]],
  ['src/database/migrations/20261125_pickup_collection_passes.sql',['CREATE TABLE IF NOT EXISTS']]

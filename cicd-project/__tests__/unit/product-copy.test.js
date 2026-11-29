@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const app = fs.readFileSync(path.join(__dirname, '../../src/public/prototype-exact/app.js'), 'utf8');
+const app = fs.readFileSync(path.join(__dirname, '../../src/public/makan-app/app.js'), 'utf8');
 
 test('main customer-facing pages use polished product wording', () => {
   expect(app).not.toContain('container footer-disclaimer');
