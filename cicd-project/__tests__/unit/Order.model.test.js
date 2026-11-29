@@ -9,7 +9,7 @@ const {
   advanceOrder,
   collectOrder,
   getOrderStats,
-} = require('../../src/models/Order.model');
+} = require('../../src/models/Vendor.order.model');
 
 // ── Mocking ──────────────────────────────────────────────
 const client = { query: jest.fn(), release: jest.fn() };
