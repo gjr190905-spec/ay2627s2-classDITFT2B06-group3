@@ -114,6 +114,22 @@
     'Chicken Sausage Rice': 'https://plus.unsplash.com/premium_photo-1692200698773-fd8509c8dfc9?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
     'Chicken Sausage Spaghetti': 'https://images.unsplash.com/photo-1589227365533-cee630bd59bd?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
     'Fish & Chip Set': 'https://images.unsplash.com/photo-1706711053549-f52f73a8960c?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
+    'Fish Fillet (Add-on)': 'https://images.unsplash.com/photo-1792460237871-e2e750665404?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
+    'Fish Fillet Burger': 'https://plus.unsplash.com/premium_photo-1664392182760-b1e2da62b7f7?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
+    'Fish Fillet Rice': 'https://plus.unsplash.com/premium_photo-1668146932661-2c7e3608ec51?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
+    'Fish Fillet Spaghetti': 'https://images.unsplash.com/photo-1623588724180-0c9daa8e53d7?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
+    'French Fries': 'https://images.unsplash.com/photo-1768215610440-fcb9631c7ee2?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
+    'Fried Egg': 'https://images.unsplash.com/photo-1776596098440-970c4b417dd7?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
+    'Garlic Bread': 'https://images.unsplash.com/photo-1761344788266-5f6957aeea33?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
+    'Ham': 'https://plus.unsplash.com/premium_photo-1664391728401-632c929690b4?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
+    'Hash Brown': 'https://plus.unsplash.com/premium_photo-1692309186779-a6cc130a265a?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
+    'Nuggets (5 pcs)': 'https://images.unsplash.com/photo-1582981760753-b52aae38f237?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
+    'Onion Ring': 'https://images.unsplash.com/photo-1639024471283-03518883512d?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
+    'Pop Corn Chicken': 'https://images.unsplash.com/photo-1696265498747-efc4c0dd7b98?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
+    'Popcorn Chicken Spaghetti': 'https://images.unsplash.com/photo-1644921504851-b8861be402ac?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
+    'Popcorn chicken & Rice': 'https://images.unsplash.com/photo-1788090485545-26c4d90f9c9f?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
+    'Salad': 'https://images.unsplash.com/photo-1608032077018-c9aad9565d29?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
+    'Sauce': 'https://images.unsplash.com/photo-1611516081814-55d97d5a7488?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
   };
 
   function getImageUrl(map, key, width, height) {
