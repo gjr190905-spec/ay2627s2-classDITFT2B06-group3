@@ -18,6 +18,7 @@ async function reset() {
   await pool.query('CREATE SCHEMA public');
   await pool.query(schemaSql);
   console.log('Schema applied.');
+  await require('./apply-feature-migrations.cjs')(pool);
 
   // Close pool before running seed script
   await pool.end();

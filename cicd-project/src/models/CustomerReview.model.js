@@ -54,10 +54,10 @@ async function statusForOrder(customerId, orderId) {
   const { rows } = await pool.query(
     `SELECT o.id AS matched_order_id, o.status AS order_status,
             r.id, r.order_id, r.rating, r.comment, r.status, r.created_at
-       FROM orders o
+       FROM public."Order" o
        LEFT JOIN ml_customer_reviews r
          ON r.order_id = o.id AND r.customer_id = $2
-      WHERE o.id = $1 AND o.customer_id = $2
+      WHERE o.id = $1 AND o."customerId" = $2
       LIMIT 1`,
     [order, customer],
   );
@@ -81,9 +81,9 @@ async function submitForCollectedOrder(customerId, orderId, input) {
   try {
     await client.query('BEGIN');
     const { rows } = await client.query(
-      `SELECT id, customer_id, stall_id, status
-         FROM orders
-        WHERE id = $1 AND customer_id = $2
+      `SELECT id, "customerId" AS customer_id, "vendorId" AS stall_id, status
+         FROM public."Order"
+        WHERE id = $1 AND "customerId" = $2
         FOR UPDATE`,
       [order, customer],
     );

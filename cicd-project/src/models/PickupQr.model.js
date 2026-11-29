@@ -4,11 +4,11 @@ const pool = require('./db');
 
 // Only these known, explicitly verified column names are ever interpolated into SQL.
 const ALLOWED = Object.freeze({
-  id: ['id', 'order_id'],
-  customer: ['customer_id', 'user_id'],
-  status: ['status', 'order_status'],
-  stall: ['stall_id'],
-  number: ['order_number', 'order_reference'],
+  id: ['id'],
+  customer: ['customerId'],
+  status: ['status'],
+  stall: ['vendorId'],
+  number: ['orderNumber'],
 });
 function problem(status, message) { const e = new Error(message); e.status = status; return e; }
 function positiveId(value) {
@@ -24,9 +24,9 @@ function choose(cols, candidates, required = true) {
   return result || null;
 }
 async function columns(db) {
-  const { rows } = await db.query(`SELECT column_name FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'orders'`);
+  const { rows } = await db.query(`SELECT column_name FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'Order'`);
   const names = new Set(rows.map(x => x.column_name));
-  const result = Object.fromEntries(Object.entries(ALLOWED).map(([key, choices]) => [key, choose(names, choices, key !== 'number')]));
+  const result = Object.fromEntries(Object.entries(ALLOWED).map(([key, choices]) => [key, `"${choose(names, choices)}"`]));
   return result;
 }
 function orderRef(col) { return `o.${col}`; }
@@ -35,7 +35,7 @@ async function readyOrdersForCustomer(customerId) {
   const uid = positiveId(customerId);
   const s = await columns(pool);
   const result = await pool.query(`SELECT o.${s.id}::text AS id, ${orderNumberExpr(s)} AS order_number
-    FROM orders o WHERE o.${s.customer}=$1 AND UPPER(o.${s.status}::text)='READY'
+    FROM public."Order" o WHERE o.${s.customer}=$1 AND UPPER(o.${s.status}::text)='READY'
     ORDER BY o.${s.id} DESC LIMIT 50`, [uid]);
   return result.rows.map(r => ({ id: Number(r.id), orderNumber: r.order_number }));
 }
@@ -46,7 +46,7 @@ async function issueForCustomer(customerId, orderId) {
     await db.query('BEGIN');
     const s = await columns(db);
     const { rows } = await db.query(`SELECT UPPER(o.${s.status}::text) AS status, ${orderNumberExpr(s)} AS order_number
-      FROM orders o WHERE o.${s.id}=$1 AND o.${s.customer}=$2 FOR UPDATE`, [oid, uid]);
+      FROM public."Order" o WHERE o.${s.id}=$1 AND o.${s.customer}=$2 FOR UPDATE`, [oid, uid]);
     if (!rows.length) throw problem(404, 'Order not found in your account.');
     if (rows[0].status !== 'READY') throw problem(409, 'Pickup QR is available only when your order is READY.');
     const code = `MLP-${crypto.randomBytes(32).toString('hex')}`;
@@ -70,7 +70,7 @@ async function inspectForVendor(vendorStallId, code, confirm = false, vendorUser
     const { rows } = await db.query(`SELECT o.${s.id}::text AS id, o.${s.stall}::text AS stall_id,
          UPPER(o.${s.status}::text) AS status, ${orderNumberExpr(s)} AS order_number,
          p.collected_at AS redeemed_at
-       FROM pickup_collection_passes p JOIN orders o ON o.${s.id}=p.order_id
+       FROM pickup_collection_passes p JOIN public."Order" o ON o.${s.id}=p.order_id
       WHERE p.token_hash=$1 FOR UPDATE OF p, o`, [digest(code)]);
     if (!rows.length) throw problem(404, 'Pickup code not found or replaced.');
     const order = rows[0];
@@ -78,9 +78,10 @@ async function inspectForVendor(vendorStallId, code, confirm = false, vendorUser
     if (order.redeemed_at || order.status === 'COLLECTED') throw problem(409, 'Order has already been collected.');
     if (order.status !== 'READY') throw problem(409, 'Only READY orders can be collected.');
     if (confirm) {
-      const { rowCount } = await db.query(`UPDATE orders SET ${s.status}='COLLECTED'
+      const { rowCount } = await db.query(`UPDATE public."Order" SET ${s.status}='COLLECTED', "collectedAt"=NOW()
         WHERE ${s.id}=$1 AND UPPER(${s.status}::text)='READY'`, [order.id]);
       if (rowCount !== 1) throw problem(409, 'Order status changed; collection was not recorded.');
+      await db.query(`INSERT INTO public.collections (order_id,collected_by) VALUES ($1,$2)`, [order.id,vendorUserId]);
       await db.query(`UPDATE pickup_collection_passes SET collected_at=NOW(), collected_by=$2 WHERE order_id=$1`,
         [order.id, vendorUserId]);
     }
