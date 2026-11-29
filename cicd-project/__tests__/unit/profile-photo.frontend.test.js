@@ -1,6 +1,6 @@
 const fs=require('node:fs');
 const path=require('node:path');
-const root=path.resolve(__dirname,'../../src/public/prototype-exact');
+const root=path.resolve(__dirname,'../../src/public/makan-app');
 const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
 const css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
 const bridge=fs.readFileSync(path.join(root,'api-bridge.js'),'utf8');

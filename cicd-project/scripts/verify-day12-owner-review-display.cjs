@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const source = fs.readFileSync(path.resolve('src/public/prototype-exact/app.js'), 'utf8');
+const source = fs.readFileSync(path.resolve('src/public/makan-app/app.js'), 'utf8');
 const startMark = 'const review = result.review;';
 const endMark = 'form.replaceWith(card);';
 const start = source.indexOf(startMark);
