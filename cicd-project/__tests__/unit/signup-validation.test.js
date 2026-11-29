@@ -3,8 +3,8 @@ const { validateSignupInput } = require('../../src/services/signup-validation');
 const validSignup = {
   displayName: 'Alex Tan',
   email: 'alex@sp.edu.sg',
-  password: 'secure passphrase 2026',
-  confirmPassword: 'secure passphrase 2026',
+  password: 'SecurePassphrase2026!',
+  confirmPassword: 'SecurePassphrase2026!',
 };
 
 describe('SCRUM-12 customer sign-up input validation', () => {
@@ -132,7 +132,7 @@ describe('SCRUM-12 customer sign-up input validation', () => {
 
   test('accepts exactly eight password characters', () => {
     expect(
-      validateSignupInput({ ...validSignup, password: 'abcdefgh', confirmPassword: 'abcdefgh' })
+      validateSignupInput({ ...validSignup, password: 'Ab1!efgh', confirmPassword: 'Ab1!efgh' })
         .valid,
     ).toBe(true);
   });
@@ -145,7 +145,7 @@ describe('SCRUM-12 customer sign-up input validation', () => {
   });
 
   test('preserves intentional whitespace in passwords', () => {
-    const password = ' spaced password ';
+    const password = ' A1! spaced password ';
     expect(
       validateSignupInput({ ...validSignup, password, confirmPassword: password }).data.password,
     ).toBe(password);
@@ -213,17 +213,13 @@ describe('SCRUM-12 customer sign-up input validation', () => {
   });
 
   test('accepts a password of exactly 72 UTF-8 bytes', () => {
-    const password = 'a'.repeat(72);
-    const result = validateSignupInput({
-      ...validSignup,
-      password,
-      confirmPassword: password,
-    });
+  const password = 'Aa1!' + 'x'.repeat(68);
+  expect(Buffer.byteLength(password, 'utf8')).toBe(72);
+  const result = validateSignupInput({ ...validSignup, password, confirmPassword: password });
+  expect(result.valid).toBe(true);
+});
 
-    expect(result.valid).toBe(true);
-  });
-
-  test('rejects passwords exceeding 72 UTF-8 bytes', () => {
+test('rejects passwords exceeding 72 UTF-8 bytes', () => {
     const password = 'a'.repeat(73);
     const result = validateSignupInput({
       ...validSignup,
@@ -246,4 +242,17 @@ describe('SCRUM-12 customer sign-up input validation', () => {
     expect(result.valid).toBe(false);
     expect(result.errors.password).toBe('Password must not exceed 72 UTF-8 bytes.');
   });
+});
+
+
+// ML_SIGNUP_COMPLEXITY_TESTS_V2: backend rejection cannot be bypassed by API requests.
+test.each([
+  ['lowercase123!', 'uppercase'],
+  ['UPPERCASE123!', 'lowercase'],
+  ['NoNumbers!', 'number'],
+  ['NoSymbols123', 'symbol'],
+])('rejects weak signup password %s', (password, messagePart) => {
+  const result = validateSignupInput({ ...validSignup, password, confirmPassword: password });
+  expect(result.valid).toBe(false);
+  expect(result.errors.password).toMatch(new RegExp(messagePart, 'i'));
 });

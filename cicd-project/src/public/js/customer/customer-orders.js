@@ -1,6 +1,6 @@
-const TOKEN_KEY = 'token';
-const CART_KEY = 'cart';
-const LOGIN_PAGE = '/index.html';
+// const TOKEN_KEY = 'token';
+// const CART_KEY = 'cart';
+// const LOGIN_PAGE = '/index.html';
 const ORDERS_PAGE = 'orders.html';
 const POLL_MS = 30000;
 
@@ -31,7 +31,6 @@ const FINAL_STATUSES = ['COLLECTED', 'CANCELLED'];
 // ── Page elements ────────────────────────────────────────
 const ordersLoading = document.getElementById('orders-loading');
 const ordersError = document.getElementById('orders-error');
-const cartBadge = document.getElementById('cart-count');
 const listView = document.getElementById('list-view');
 const orderList = document.getElementById('order-list');
 const ordersEmpty = document.getElementById('orders-empty');
@@ -115,19 +114,6 @@ function setStatusPill(element, info) {
   element.className = `order-status order-status--${info.tone}`;
 }
 
-function renderCartBadge() {
-  let count = 0;
-  try {
-    const cart = JSON.parse(localStorage.getItem(CART_KEY));
-    if (cart && Array.isArray(cart.items)) {
-      count = cart.items.reduce((sum, line) => sum + (Number.isInteger(line.quantity) ? line.quantity : 0), 0);
-    }
-  } catch {
-    // An unreadable cart just shows 0.
-  }
-  cartBadge.textContent = String(count);
-}
-
 function showError(message) {
   ordersLoading.hidden = true;
   listView.hidden = true;
@@ -136,16 +122,11 @@ function showError(message) {
   ordersError.hidden = false;
 }
 
-// Re-check every so often so status changes show up without a refresh.
 function startPolling(refresh, shouldStop) {
   const timer = setInterval(async () => {
-    if (document.hidden) {
-      return;
-    }
+    if (document.hidden) return;
     await refresh();
-    if (shouldStop()) {
-      clearInterval(timer);
-    }
+    if (shouldStop()) clearInterval(timer);
   }, POLL_MS);
 }
 
@@ -164,12 +145,9 @@ function renderList(orders) {
     fragment.querySelector('.order-card__stall').textContent = order.stallName;
 
     const parts = [];
-    if (order.foodCourtName) {
-      parts.push(order.foodCourtName);
-    }
+    if (order.foodCourtName) parts.push(order.foodCourtName);
     parts.push(`Pickup ${formatDateTime(order.pickupStart)}`);
     fragment.querySelector('.order-card__meta').textContent = parts.join(' \u00b7 ');
-
     fragment.querySelector('.order-card__total').textContent = money.format(order.totalCents / 100);
 
     const link = fragment.querySelector('.order-card__link');
@@ -182,25 +160,17 @@ function renderList(orders) {
 
 async function loadList(isRefresh) {
   try {
-    const orders = await apiGet('/orders');
-
+    const orders = await apiGet('/customer-orders');
     const signature = JSON.stringify(orders);
-    if (signature === lastSignature) {
-      return;
-    }
+    if (signature === lastSignature) return;
     lastSignature = signature;
-
     renderList(orders);
     ordersLoading.hidden = true;
     listView.hidden = false;
   } catch (error) {
-    if (error.redirecting) {
-      return;
-    }
+    if (error.redirecting) return;
     console.error(error);
-    if (!isRefresh) {
-      showError('We could not load your orders. Refresh the page to try again.');
-    }
+    if (!isRefresh) showError('We could not load your orders. Refresh the page to try again.');
   }
 }
 
@@ -237,7 +207,9 @@ function renderDetail(order) {
 
   document.title = `${reference} | Makan Liao`;
   detailTitle.textContent = reference;
-  detailStall.textContent = order.foodCourtName ? `${order.stallName}, ${order.foodCourtName}` : order.stallName;
+  detailStall.textContent = order.foodCourtName
+    ? `${order.stallName}, ${order.foodCourtName}`
+    : order.stallName;
   setStatusPill(detailStatus, info);
   renderTracker(info);
 
@@ -269,24 +241,16 @@ function renderDetail(order) {
 async function loadDetail(id, isRefresh) {
   try {
     const order = await apiGet(`/customer-orders/${id}`);
-
     const signature = JSON.stringify(order);
-    if (signature === lastSignature) {
-      return;
-    }
+    if (signature === lastSignature) return;
     lastSignature = signature;
-
     renderDetail(order);
     ordersLoading.hidden = true;
     detailView.hidden = false;
   } catch (error) {
-    if (error.redirecting) {
-      return;
-    }
+    if (error.redirecting) return;
     console.error(error);
-    if (isRefresh) {
-      return;
-    }
+    if (isRefresh) return;
     if (error.status === 400 || error.status === 404) {
       showError('We could not find that order.');
     } else {
@@ -299,8 +263,10 @@ async function loadDetail(id, isRefresh) {
 function showPlacedBanner(placedId) {
   placedLink.href = `${ORDERS_PAGE}?id=${encodeURIComponent(placedId)}`;
   placedBanner.hidden = false;
-  // Drop ?placed= so refreshing the page does not show the banner again.
-  window.history.replaceState(null, '', ORDERS_PAGE);
+  const params = new URLSearchParams(window.location.search);
+  params.delete('placed');
+  const newUrl = params.toString() ? `${ORDERS_PAGE}?${params}` : ORDERS_PAGE;
+  window.history.replaceState(null, '', newUrl);
 }
 
 async function loadPage() {
@@ -308,7 +274,6 @@ async function loadPage() {
     window.location.href = LOGIN_PAGE;
     return;
   }
-  renderCartBadge();
 
   const params = new URLSearchParams(window.location.search);
   const id = params.get('id');
@@ -331,9 +296,10 @@ async function loadPage() {
   startPolling(() => loadList(true), () => false);
 }
 
-document.getElementById('sign-out').addEventListener('click', () => {
-  localStorage.removeItem(TOKEN_KEY);
-  window.location.href = LOGIN_PAGE;
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && !localStorage.getItem(TOKEN_KEY)) {
+    window.location.href = LOGIN_PAGE;
+  }
 });
 
 loadPage();

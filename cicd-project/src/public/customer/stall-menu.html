@@ -8,33 +8,7 @@
     <link rel="stylesheet" href="../customer-styles/stall-menu.css" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to main content</a>
-
-    <p class="promo-bar">Order before your break. Pay at the stall when you collect.</p>
-
-    <header class="site-header">
-      <a class="brand" href="menu.html">
-        <img class="brand__logo" src="../images/brand/makan-liao-logo.png" alt="Makan Liao" width="120" height="48" />
-      </a>
-
-      <nav class="site-nav" aria-label="Main">
-        <ul class="site-nav__list">
-          <li><a href="menu.html" aria-current="page">Food stalls</a></li>
-          <li><a href="orders.html">My orders</a></li>
-          <li><a href="faq.html">FAQ</a></li>
-          <li>
-            <a href="cart.html">
-              Cart
-              <span class="cart-badge" id="cart-count" aria-live="polite">0</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
-
-      <div class="site-user">
-        <button type="button" class="button button--outline" id="sign-out">Sign out</button>
-      </div>
-    </header>
+<div id="site-nav-mount"></div>
 
     <main id="main">
       <p class="back-link"><a href="menu.html">Back to food stalls</a></p>
@@ -59,15 +33,12 @@
 
         <div class="stall-layout">
           <section class="menu" aria-labelledby="menu-title">
+            <div class="overline">Made for your break</div>
             <h2 id="menu-title">The menu</h2>
             <p class="section-hint">Prices are in SGD. Availability can change.</p>
-            <p style="font-size: 0.6rem; color: var(--muted); margin-top: 0.1 rem;">
-              *Images shown are for illustrative purposes only and may not represent the actual product.
-            </p>
             <p class="message" id="menu-empty" hidden>This stall has no menu items yet.</p>
             <ul class="menu-list" id="menu-list"></ul>
           </section>
-
           <aside class="stall-side" aria-label="Your order and pickup times">
             <section class="cart-summary" aria-labelledby="cart-summary-title">
               <h2 id="cart-summary-title">Your order</h2>
@@ -90,6 +61,9 @@
       <p class="site-footer__note">
         Independent class project prototype. Locations, menus and accounts are fictional. Pay at pickup only. There is no
         online payment.
+      </p>
+      <p style="font-size: 0.7rem; color: var(--muted); margin-top: 0.1 rem;">
+        *Images shown are for illustrative purposes only and may not represent the actual product.
       </p>
     </footer>
 
@@ -124,8 +98,9 @@
         </div>
       </li>
     </template>
-
-    <script src="../js/customer-stall-menu.js" defer></script>
+    <script src="../js/customer/images.js" defer></script>
+    <script src="../js/customer/nav.js" defer></script>
+    <script src="../js/customer/customer-stall-menu.js" defer></script>
   </body>
 </html>
   

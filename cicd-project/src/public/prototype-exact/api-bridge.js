@@ -1,6 +1,6 @@
 /* Makan Liao? API bridge for the actual GitHub Classroom backend.
  * No fake database writes. Cart is browser-local until an order endpoint accepts checkout.
- * Never store JWTs or CSRF secrets in localStorage.
+ * Team integration contract stores accessToken as localStorage.token; never store passwords or CSRF secrets.
  */
 (function (root) {
   'use strict';
@@ -21,7 +21,7 @@
   let tokenExpiry = 0;
   let csrfToken = null;
   let catalogPromise = null;
-  const API_PENDING = 'The backend for this feature is not integrated yet. The screen is ready; no changes have been saved.';
+  const API_PENDING = 'This feature is currently unavailable. No changes have been saved.';
   const clean = (v, fallback = '') => typeof v === 'string' && v.trim() ? v.trim() : fallback;
   const num = (v, fallback = 0) => Number.isFinite(Number(v)) ? Number(v) : fallback;
   const asArray = data => Array.isArray(data) ? data : Array.isArray(data?.items) ? data.items : Array.isArray(data?.orders) ? data.orders : [];
@@ -73,14 +73,26 @@
     stallId:id(u.stallId || u.vendorId), stallName:clean(u.stallName), active:u.active!==false,
     avatarUrl: typeof u.avatarUrl === 'string' && u.avatarUrl.startsWith('/api/profile/avatar?v=') ? u.avatarUrl : null,
   } : null; }
-  async function obtainToken() {
+  function rememberAccessToken(data) {
+const value = data && typeof data.accessToken === 'string' ? data.accessToken : null;
+if (!value) return false;
+token = value;
+tokenExpiry = Date.now() + Math.min(9 * 60 * 1000, Math.max(1000, num(data.expiresIn, 600) * 1000));
+try { root.localStorage.setItem('token', value); }
+catch { fail('Browser localStorage is unavailable; cannot save the access token.', 503, 'TOKEN_STORAGE'); }
+return true;
+}
+function forgetAccessToken() {
+token = null; tokenExpiry = 0;
+try { root.localStorage.removeItem('token'); } catch { /* storage disabled */ }
+}
+async function obtainToken() {
     if (token && Date.now() + 12000 < tokenExpiry) return token;
     if (!me || !csrfToken) return null;
     const result = await optional('/api/auth/token',{method:'POST',body:{}});
     if (!result) return null; // Existing session-cookie authentication remains supported.
-    token = result.accessToken || result.token || null;
-    tokenExpiry = Date.now() + Math.min(9 * 60 * 1000, Math.max(1000, num(result.expiresIn,600)*1000));
-    return token;
+    rememberAccessToken(result);
+return token;
   }
   function cartKey() { return cookieKey + (me?.id || 'guest'); }
   function readCart() {
@@ -145,7 +157,7 @@
     if(!id(stallId)) fail('Please choose a valid stall.',400);
     if (previewCatalog) {
       const stall = FIXTURES?.stalls?.find(s=>Number(s.id)===Number(stallId));
-      if (!stall) fail('Prototype stall not found.',404);
+      if (!stall) fail('Stall not found.',404);
       const menu = (FIXTURES.menus||[]).filter(m=>Number(m.stall_id)===Number(stallId)).map(m=>normalizeMenuItem(m,stallId));
       return {stall:{...stall},menu};
     }
@@ -300,22 +312,36 @@
     const path=endpoint.split('?')[0];
     if(path==='/api/auth/me'&&method==='GET'){
       const result=await http(path);me=publicUser(result.user);csrfToken=result.csrfToken||null;
-      return {...result,user:me};
+if (!me) forgetAccessToken();
+return {...result,user:me};
     }
     if(path==='/api/auth/signup'&&method==='POST'){
-      const payload={...body,confirmPassword:body.confirmPassword??body.confirm};
-      const result=await http(path,{method,body:payload});me=publicUser(result.user);csrfToken=result.csrfToken;
-      return {...result,user:me};
-    }
+const payload={...body,confirmPassword:body.confirmPassword??body.confirm};
+const result=await http(path,{method,body:payload});
+if (!rememberAccessToken(result)) fail('Signup response is missing accessToken. Configure JWT_SECRET.', 503, 'JWT_MISSING');
+me=publicUser(result.user);csrfToken=result.csrfToken;
+return {...result,user:me};
+}
     if(path==='/api/auth/login'&&method==='POST'){
-      const result=await http(path,{method,body});me=publicUser(result.user);csrfToken=result.csrfToken;
-      return {...result,user:me};
-    }
+// The real src/public/index.html declares the team-required POST+localStorage login flow.
+const result=typeof root.MakanLiaoAuthLogin==='function'
+? await root.MakanLiaoAuthLogin(body.email,body.password)
+: await http(path,{method,body});
+if (!rememberAccessToken(result)) fail('Login response is missing accessToken. Configure JWT_SECRET.', 503, 'JWT_MISSING');
+me=publicUser(result.user);csrfToken=result.csrfToken;
+return {...result,user:me};
+}
     if(path==='/api/auth/logout'&&method==='POST'){
       const result=await http(path,{method,body:{}});
       try{root.localStorage.removeItem(cartKey());}catch{/* no-op */}
-      token=null;tokenExpiry=0;me=null;csrfToken=null;return result;
+forgetAccessToken();me=null;csrfToken=null;return result;
     }
+    /* DAY12_REAL_REVIEW_ENDPOINT */
+    if(/^\/api\/orders\/\d+\/feedback$/.test(path)&&(method==='GET'||method==='POST'))return http(path,{method,body,auth:true});
+    /* DAY13_14_ROLE_REVIEW_ENDPOINTS */
+    if(path==='/api/reviews/moderation'&&method==='GET')return http(path,{auth:true});
+    if(path==='/api/reviews/vendor'&&method==='GET')return http(path,{auth:true});
+    if(/^\/api\/reviews\/moderation\/\d+$/.test(path)&&method==='PATCH')return http(path,{method,body,auth:true});
     if(path==='/api/activity-notifications'&&method==='GET')return http(path,{auth:true});
     if(/^\/api\/activity-notifications\/\d+\/(?:read|dismiss)$/.test(path)&&method==='POST')return http(path,{method,body:body||{},auth:true});
     if(/^\/api\/activity-notifications\/orders\/\d+\/status$/.test(path)&&method==='PATCH')return http(path,{method,body,auth:true});
@@ -416,7 +442,7 @@
         banner.setAttribute('role','status');
         banner.className='note-box';
         banner.style.cssText='max-width:1120px;margin:12px auto;padding:12px 18px;border:1px solid #e9b85c;';
-        banner.textContent='PREVIEW DATA — stall/menu listings are local design samples because the current /stalls API is not compatible with PostgreSQL. No sample checkout or database updates are enabled.';
+        banner.textContent='Live stall data is unavailable. Displayed stall and menu information is illustrative; placing orders is disabled until live data is available.';
         el.prepend(banner);
       }
     }

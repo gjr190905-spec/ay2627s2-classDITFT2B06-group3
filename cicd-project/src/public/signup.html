@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign up | Makan Liao</title>
+</head>
+<body>
+  <h1>Create an account</h1>
+  <p id="error" style="color:red;display:none"></p>
+  <form id="signupForm">
+    <label>Full name <input name="displayName" required minlength="2" maxlength="70" /></label><br><br>
+    <label>Email <input type="email" name="email" required maxlength="254" /></label><br><br>
+    <label>Password <input type="password" name="password" required minlength="10" maxlength="128" /></label><br><br>
+    <label>Confirm password <input type="password" name="confirm" required minlength="10" maxlength="128" /></label><br><br>
+    <button type="submit">Create account</button>
+  </form>
+  <p>Already have an account? <a href="/login.html">Sign in</a></p>
+
+  <script>
+    if (localStorage.getItem('token')) window.location.replace('/customer/menu.html');
+
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errorEl = document.getElementById('error');
+      errorEl.style.display = 'none';
+      const data = Object.fromEntries(new FormData(e.target));
+      if (data.password !== data.confirm) {
+        errorEl.textContent = 'Passwords do not match.';
+        errorEl.style.display = '';
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ displayName: data.displayName, email: data.email, password: data.password }),
+        });
+        const json = await res.json();
+        if (!res.ok) {
+          errorEl.textContent = json.errors?.email || json.errors?.password || json.errors?.displayName || 'Sign up failed.';
+          errorEl.style.display = '';
+          return;
+        }
+        if (json.accessToken) localStorage.setItem('token', json.accessToken);
+        window.location.replace('/customer/menu.html');
+      } catch {
+        errorEl.textContent = 'Could not reach the server. Try again.';
+        errorEl.style.display = '';
+      }
+    });
+  </script>
+</body>
+</html>

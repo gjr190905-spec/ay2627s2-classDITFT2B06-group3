@@ -1,6 +1,6 @@
-const TOKEN_KEY = 'token';
-const CART_KEY = 'cart'; 
-const LOGIN_PAGE = '/index.html';
+// const TOKEN_KEY = 'token';
+// const CART_KEY = 'cart'; 
+// const LOGIN_PAGE = '/index.html';
 const PLACEHOLDER_IMAGE = 'images/stalls/placeholder.png';
 
 const FALLBACK_DETAILS = {
@@ -13,14 +13,6 @@ const FALLBACK_DETAILS = {
     cuisine: 'noodles',
     blurb: 'Handmade noodles, soups and braised dishes.',
   },
-};
-const STALL_IMAGES = {
-  'Our Sweet Toast':        'https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=400&h=240&fit=crop',
-  'Canopy Greens':          'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=240&fit=crop',
-  'Foodgonomy':             'https://images.unsplash.com/photo-1603362548634-f26e6ce7237a?w=400&h=240&fit=crop',
-  'Japanese Food':          'https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=400&h=240&fit=crop',
-  'Western Food':           'https://images.unsplash.com/photo-1432139509613-5c4255815697?w=400&h=240&fit=crop',
-  'Hello Handmade Noodles': 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&h=240&fit=crop',
 };
 
 const CUISINE_LABELS = {
@@ -43,8 +35,6 @@ const emptyMessage = document.getElementById('stall-empty');
 const searchForm = document.getElementById('search-form');
 const searchInput = document.getElementById('stall-search');
 const cardTemplate = document.getElementById('stall-card-template');
-const cartBadge = document.getElementById('cart-count');
-const signOutButton = document.getElementById('sign-out');
 
 let allStalls = [];
 let selectedCourt = null;
@@ -68,26 +58,7 @@ function courtNameFor(courtNumber) {
 }
 
 // ── Cart badge ───────────────────────────────────────────
-function getCartCount() {
-  try {
-    const cart = JSON.parse(localStorage.getItem(CART_KEY));
-    if (!cart || !Array.isArray(cart.items)) {
-      return 0;
-    }
-    return cart.items.reduce((total, item) => {
-      if (Number.isInteger(item.quantity) && item.quantity > 0) {
-        return total + item.quantity;
-      }
-      return total;
-    }, 0);
-  } catch {
-    return 0;
-  }
-}
 
-function showCartCount() {
-  cartBadge.textContent = String(getCartCount());
-}
 
 function normaliseStall(raw) {
   const fallback = FALLBACK_DETAILS[raw.name] || {};
@@ -99,6 +70,8 @@ function normaliseStall(raw) {
     itemCount = parsedCount;
   }
 
+  const imageUrl = window.MakanImages?.getStallImage(raw.name, 400, 240);
+
   return {
     id: raw.id,
     name: raw.name,
@@ -108,7 +81,7 @@ function normaliseStall(raw) {
     cuisine,
     cuisineLabel: CUISINE_LABELS[cuisine] || 'Other',
     blurb: raw.description || fallback.blurb || '',
-    imagePath: raw.imagePath || STALL_IMAGES[raw.name] || PLACEHOLDER_IMAGE,
+    imagePath: raw.imagePath || imageUrl || PLACEHOLDER_IMAGE,
   };
 }
 
@@ -257,10 +230,10 @@ searchForm.addEventListener('submit', (event) => {
   renderStalls();
 });
 
-signOutButton.addEventListener('click', () => {
-  localStorage.removeItem(TOKEN_KEY);
-  window.location.href = LOGIN_PAGE;
-});
+// signOutButton.addEventListener('click', () => {
+//   localStorage.removeItem(TOKEN_KEY);
+//   window.location.href = LOGIN_PAGE;
+// });
 
 // ── Start ────────────────────────────────────────────────
 const startingCourt = courtList.querySelector('.court-card[aria-pressed="true"]');
@@ -268,5 +241,4 @@ if (startingCourt) {
   selectedCourt = startingCourt.dataset.court;
 }
 
-showCartCount();
 loadStalls();
