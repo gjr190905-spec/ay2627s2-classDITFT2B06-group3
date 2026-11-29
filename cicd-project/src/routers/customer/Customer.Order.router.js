@@ -24,7 +24,6 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-
 router.get('/:id', async (req, res, next) => {
   try {
     const id = parseId(req.params.id);

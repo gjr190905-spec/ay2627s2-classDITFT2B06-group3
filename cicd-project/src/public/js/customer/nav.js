@@ -1,6 +1,6 @@
 // ── 1. Constants ─────────────────────────────────────────
 const TOKEN_KEY = 'token';
-const CART_KEY  = 'cart';
+const CART_KEY = 'cart';
 const LOGIN_PAGE = '/index.html#login';
 
 const PROTECTED_PAGES = ['orders.html', 'cart.html', 'checkout.html'];
@@ -19,8 +19,7 @@ function hasValidToken() {
       localStorage.removeItem(TOKEN_KEY);
       return false;
     }
-  } catch {
-  }
+  } catch {}
   return true;
 }
 
@@ -29,8 +28,12 @@ function enforceRouteGuard() {
     window.location.replace(LOGIN_PAGE);
   }
 }
-
-window.addEventListener('popstate', enforceRouteGuard);
+window.addEventListener('popstate', () => {
+  enforceRouteGuard();
+  if (!window.location.hash) {
+    renderNav();
+  }
+});
 
 window.addEventListener('pageshow', (event) => {
   if (!event.persisted) return;
@@ -56,11 +59,11 @@ function getCartCount() {
 }
 
 function buildNavHTML() {
-  const page       = currentPage();
-  const hasToken   = hasValidToken();
-  const cartCount  = getCartCount();
+  const page = currentPage();
+  const hasToken = hasValidToken();
+  const cartCount = getCartCount();
 
-  const stallsActive = page === 'menu.html'   ? ' aria-current="page"' : '';
+  const stallsActive = page === 'menu.html' ? ' aria-current="page"' : '';
   const ordersActive = page === 'orders.html' ? ' aria-current="page"' : '';
 
   return `
@@ -79,25 +82,28 @@ function buildNavHTML() {
           <li><a href="menu.html"${stallsActive}>Food stalls</a></li>
           <li><a href="/index.html#how">How It Works</a></li>
           ${hasToken ? `<li><a href="orders.html"${ordersActive}>My orders</a></li>` : ''}
-          ${hasToken ? `<li>
-            <a href="cart.html" aria-label="Cart, ${cartCount} item${cartCount !== 1 ? 's' : ''}">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
-                   fill="none" stroke="currentColor" stroke-width="1.8"
-                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
-                <line x1="3" y1="6" x2="21" y2="6"/>
-                <path d="M16 10a4 4 0 0 1-8 0"/>
-              </svg>
-              <span class="cart-badge" id="cart-count" aria-live="polite">${cartCount}</span>
-            </a>
-          </li>` : ''}
+            ${
+              hasToken
+                ? `<li>
+                        <a href="/customer/cart.html" aria-label="Cart, ${cartCount} item${cartCount !== 1 ? 's' : ''}">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                              fill="none" stroke="currentColor" stroke-width="1.8"
+                              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m5 11 2 9h10l2-9H5ZM9 11l3-7 3 7M4 11h16M9 15v2m6-2v2"/>
+                          </svg>
+                          <span class="cart-badge" id="cart-count" aria-live="polite">${cartCount}</span>
+                        </a>
+          </li>`
+                : ''
+            }
         </ul>
       </nav>
 
       <div class="site-user">
-          ${hasToken
-            ? `<button type="button" class="button button--outline" id="sign-out">Sign out</button>`
-            : `<a class="button button--outline" href="/index.html#login">Sign in</a>
+          ${
+            hasToken
+              ? `<button type="button" class="button button--outline" id="sign-out">Sign out</button>`
+              : `<a class="button button--outline" href="/index.html#login">Sign in</a>
               <a class="button button--primary" href="/index.html#signup">Sign up</a>`
           }
       </div>

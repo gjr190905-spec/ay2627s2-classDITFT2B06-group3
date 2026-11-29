@@ -120,6 +120,10 @@ async function uploadProfilePhoto(file) {
 }
 async function refreshCount(){if(state.user?.role==='customer'){try{state.cartCount=(await request('/api/cart')).count;}catch{state.cartCount=0;}}else state.cartCount=0;}
 function navTo(page,opts={}){
+  if(page==='cart'){
+    window.location.href='/customer/cart.html';
+    return;
+  }
   if(page==='explore'||['pools','forward','loyalty'].includes(page)){
     window.location.href='/customer/menu.html';
     return;
@@ -136,8 +140,9 @@ function navTo(page,opts={}){
   if(!opts.focusStalls)window.scrollTo({top:0,behavior:'instant'});
   return render();
 }
-function navItem(page,label){
-  if(page==='explore')return `<a class="nav-link" href="/customer/menu.html">${label}</a>`;
+function navItem(page, label) {
+  if (page === 'explore') return `<a class="nav-link" href="/customer/menu.html">${label}</a>`;
+  if (page === 'orders') return `<a class="nav-link ${state.page === page ? 'active' : ''}" href="/customer/orders.html">${label}</a>`; // ← add this
   return `<button class="nav-link ${state.page===page?'active':''}" data-page="${page}">${label}</button>`;
 }
 function shell(content){

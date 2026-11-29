@@ -113,7 +113,10 @@ a {
   font-size: 0.88rem;
   letter-spacing: -0.01em;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.15s;
 }
 
 .button--primary {
@@ -171,7 +174,6 @@ a {
 }
 
 .brand__logo {
-  /* Slightly taller than the original 48px for more presence */
   width: auto;
   height: 67px;
 }
@@ -193,7 +195,9 @@ a {
   font-weight: 700;
   text-decoration: none;
   color: var(--ink);
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .site-nav a:hover {
@@ -305,7 +309,6 @@ main h2 {
   margin-top: 1.25rem;
 }
 
-
 .court-card {
   display: flex;
   align-items: center;
@@ -319,10 +322,11 @@ main h2 {
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
 }
-
-
 
 .court-card::before {
   content: '';
@@ -340,7 +344,7 @@ main h2 {
 .court-card__text {
   display: flex;
   flex-direction: column;
-  justify-content: center;  /* vertically centre the text block */
+  justify-content: center; /* vertically centre the text block */
   gap: 0.2rem;
   min-width: 0;
   flex: 1;
@@ -352,24 +356,24 @@ main h2 {
   letter-spacing: -0.03em;
 }
 
-  .court-list li:nth-child(1) .court-card::before {
-    background-image: url('https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=200&h=200&fit=crop');
-  }
-  .court-list li:nth-child(2) .court-card::before {
-    background-image: url('https://plus.unsplash.com/premium_photo-1673108852141-e8c3c22a4a22?w=200&h=200&fit=crop');
-  }
-  .court-list li:nth-child(3) .court-card::before {
-    background-image: url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&h=200&fit=crop');
-  }
-  .court-list li:nth-child(4) .court-card::before {
-    background-image: url('https://plus.unsplash.com/premium_photo-1675252369719-dd52bc69c3df?w=200&h=200&fit=crop');
-  }
-  .court-list li:nth-child(5) .court-card::before {
-    background-image: url('https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=200&h=200&fit=crop');
-  }
-  .court-list li:nth-child(6) .court-card::before {
-    background-image: url('https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=200&h=200&fit=crop');
-  }
+.court-list li:nth-child(1) .court-card::before {
+  background-image: url('https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=200&h=200&fit=crop');
+}
+.court-list li:nth-child(2) .court-card::before {
+  background-image: url('https://plus.unsplash.com/premium_photo-1673108852141-e8c3c22a4a22?w=200&h=200&fit=crop');
+}
+.court-list li:nth-child(3) .court-card::before {
+  background-image: url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&h=200&fit=crop');
+}
+.court-list li:nth-child(4) .court-card::before {
+  background-image: url('https://plus.unsplash.com/premium_photo-1675252369719-dd52bc69c3df?w=200&h=200&fit=crop');
+}
+.court-list li:nth-child(5) .court-card::before {
+  background-image: url('https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=200&h=200&fit=crop');
+}
+.court-list li:nth-child(6) .court-card::before {
+  background-image: url('https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=200&h=200&fit=crop');
+}
 
 .court-card__count {
   color: var(--red);
@@ -385,7 +389,9 @@ main h2 {
 
 .court-card[aria-pressed='true'] {
   border-color: var(--red);
-  box-shadow: 0 0 0 1px var(--red), var(--card-shadow-hover);
+  box-shadow:
+    0 0 0 1px var(--red),
+    var(--card-shadow-hover);
   background: #fffaf7;
 }
 
@@ -471,7 +477,10 @@ main h2 {
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
 }
 
 .chip:hover {
@@ -522,7 +531,9 @@ main h2 {
   border: 1px solid var(--line);
   border-radius: 20px;
   box-shadow: var(--card-shadow);
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
 }
 
 .stall-card:hover {

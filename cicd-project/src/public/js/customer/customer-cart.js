@@ -1,6 +1,3 @@
-// const TOKEN_KEY = 'token';
-// const CART_KEY = 'cart';
-// const LOGIN_PAGE = '/index.html';
 const ORDERS_PAGE = 'orders.html';
 const MAX_QUANTITY = 20;
 
@@ -116,11 +113,14 @@ function readCart() {
     if (stored && Array.isArray(stored.items) && Number.isInteger(stored.stallId)) {
       const items = stored.items.map(cleanLine).filter(Boolean);
       if (items.length > 0) {
-        return { stallId: stored.stallId, stallName: String(stored.stallName || 'Your stall'), items };
+        return {
+          stallId: stored.stallId,
+          stallName: String(stored.stallName || 'Your stall'),
+          items,
+        };
       }
     }
-  } catch {
-  }
+  } catch {}
   return emptyCart();
 }
 
@@ -156,11 +156,12 @@ function renderCartBadge() {
   try {
     const cart = JSON.parse(localStorage.getItem(CART_KEY));
     if (cart && Array.isArray(cart.items)) {
-      count = cart.items.reduce((sum, line) => sum + (Number.isInteger(line.quantity) ? line.quantity : 0), 0);
+      count = cart.items.reduce(
+        (sum, line) => sum + (Number.isInteger(line.quantity) ? line.quantity : 0),
+        0,
+      );
     }
-  } catch {
-    
-  }
+  } catch {}
   badge.textContent = String(count);
 }
 
@@ -194,13 +195,18 @@ function renderLines() {
 
     row.dataset.id = String(line.menuItemId);
     fragment.querySelector('.cart-line__name').textContent = line.name;
-    fragment.querySelector('.cart-line__each').textContent = `${money.format(line.priceCents / 100)} each`;
+    fragment.querySelector('.cart-line__each').textContent =
+      `${money.format(line.priceCents / 100)} each`;
     fragment.querySelector('.stepper__qty').textContent = String(line.quantity);
-    fragment.querySelector('.cart-line__total').textContent = money.format((line.priceCents * line.quantity) / 100);
+    fragment.querySelector('.cart-line__total').textContent = money.format(
+      (line.priceCents * line.quantity) / 100,
+    );
 
     minus.setAttribute('aria-label', `Remove one ${line.name}`);
     plus.setAttribute('aria-label', `Add one ${line.name}`);
-    fragment.querySelector('.cart-line__remove').setAttribute('aria-label', `Remove ${line.name} from basket`);
+    fragment
+      .querySelector('.cart-line__remove')
+      .setAttribute('aria-label', `Remove ${line.name} from basket`);
 
     plus.disabled = line.quantity >= MAX_QUANTITY || soldOut.has(line.menuItemId);
     if (soldOut.has(line.menuItemId)) {
@@ -210,7 +216,9 @@ function renderLines() {
 
     minus.addEventListener('click', () => changeQuantity(line.menuItemId, -1));
     plus.addEventListener('click', () => changeQuantity(line.menuItemId, 1));
-    fragment.querySelector('.cart-line__remove').addEventListener('click', () => removeLine(line.menuItemId));
+    fragment
+      .querySelector('.cart-line__remove')
+      .addEventListener('click', () => removeLine(line.menuItemId));
 
     cartLines.appendChild(fragment);
   });
@@ -310,7 +318,8 @@ async function syncWithMenu() {
 
     saveCart(cart);
     if (changed) {
-      cartNotice.textContent = 'Some prices or names changed since you added them. Your basket shows the latest.';
+      cartNotice.textContent =
+        'Some prices or names changed since you added them. Your basket shows the latest.';
       cartNotice.hidden = false;
     }
   } catch (error) {
@@ -508,7 +517,7 @@ async function loadPage() {
   }
 
   cart = readCart();
-  
+
   if (cart.items.length === 0) {
     showEmpty();
     return;
