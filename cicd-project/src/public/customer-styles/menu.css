@@ -730,3 +730,38 @@ main h2 {
     grid-template-columns: 1fr;
   }
 }
+/* Makan Liao shared visual alignment — presentation only. */
+:root {
+  --red: #ba080d;
+  --red-dark: #8e0809;
+  --red-tint: #fff0ea;
+  --cream: #fffaf5;
+  --ink: #262021;
+  --muted: #5b5757;
+  --line: #ebddd1;
+  --page-width: 1160px;
+  --radius-card: 20px;
+  --card-shadow: 0 11px 34px rgba(88,54,34,.07);
+}
+.promo-bar { background: #b91213; font-size: 10px; font-weight: 800; letter-spacing: .055em; padding: 11px 16px; line-height: 1.2; }
+.site-header { background: #fffdfb; border-color: #f1e7df; gap: 12px 25px; padding-inline: max(16px, calc((100% - 1160px) / 2)); }
+.site-header .brand__logo { width: 186px; height: 66px; object-fit: contain; object-position: left center; }
+.site-nav a { font-size: 0.875rem; font-weight: 700; padding: 11px 15px; border-radius: 40px; color: #211c1c; }
+.site-nav a:hover:not([aria-current='page']) { background: #faeee7; color: var(--red); }
+.site-nav a[aria-current='page'] { background: var(--red); color: #fff; }
+.button { border-width: 1px; min-height: 44px; border-radius: 16px; font-size: 0.875rem; padding: 11px 18px; text-decoration: none; }
+.button--primary { background: linear-gradient(115deg,#ac090c,#c80c13); border-color: transparent; }
+.button--primary:hover { background: var(--red-dark); }
+.button--outline { background: transparent; }
+.court-card, .stall-card { border-radius: 20px; }
+.site-footer { max-width: none; background: #fffaf6; color: #292527; border-top: 1px solid #efc2bf; margin: 28px auto 0; padding: 24px 16px 17px; }
+.site-footer .brand__logo { width: 160px; height: 45px; object-fit: contain; }
+.site-footer__note { color: #55505a; opacity: 1; }
+@media (max-width: 720px) {
+  .site-header { gap: 8px 12px; padding-inline: 16px; }
+  .site-header .brand__logo { width: 145px; height: 51px; }
+  .site-user { gap: 6px; flex-wrap: wrap; }
+  .site-user .button { padding: 8px 12px; font-size: .8rem; }
+  .site-nav a { padding: 9px 10px; font-size: .82rem; }
+}
+@media (max-width: 380px) { .site-header .brand__logo { width: 115px; } }

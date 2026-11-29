@@ -539,3 +539,6 @@
     min-height: 0;
   }
 }
+
+/* Keep the role-specific red header, stall identity and controls intact. */
+.vh-header__inner, .vh-main { max-width: 1160px; }
