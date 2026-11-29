@@ -2,6 +2,7 @@
 const TOKEN_KEY = 'token';
 const CART_KEY = 'cart';
 const LOGIN_PAGE = '/index.html#login';
+const SIGNED_OUT_KEY = 'ml_signed_out';
 
 const PROTECTED_PAGES = ['orders.html', 'cart.html', 'checkout.html'];
 
@@ -11,16 +12,40 @@ function currentPage() {
 }
 
 function hasValidToken() {
+  try {
+    if (localStorage.getItem(SIGNED_OUT_KEY) === '1') return false;
+  } catch {}
+
   const token = localStorage.getItem(TOKEN_KEY);
   if (!token) return false;
+
   try {
-    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
     if (typeof payload.exp === 'number' && payload.exp < Date.now() / 1000) {
-      localStorage.removeItem(TOKEN_KEY);
+      setTimeout(() => {
+        try {
+          localStorage.removeItem(TOKEN_KEY);
+        } catch {}
+      }, 0);
       return false;
     }
-  } catch {}
-  return true;
+    return true;
+  } catch {
+    setTimeout(() => {
+      try {
+        localStorage.removeItem(TOKEN_KEY);
+      } catch {}
+    }, 0);
+    return false;
+  }
+}
+function requireCustomerAuth() {
+  if (!hasValidToken()) {
+    window.location.replace(LOGIN_PAGE);
+    throw new Error('Redirecting to login.');
+  }
 }
 
 function enforceRouteGuard() {
@@ -28,11 +53,10 @@ function enforceRouteGuard() {
     window.location.replace(LOGIN_PAGE);
   }
 }
+
 window.addEventListener('popstate', () => {
   enforceRouteGuard();
-  if (!window.location.hash) {
-    renderNav();
-  }
+  if (!window.location.hash) renderNav();
 });
 
 window.addEventListener('pageshow', (event) => {
@@ -42,9 +66,12 @@ window.addEventListener('pageshow', (event) => {
 });
 
 window.addEventListener('storage', (event) => {
-  if (event.key !== TOKEN_KEY) return;
-  enforceRouteGuard();
-  renderNav();
+  if (event.key === TOKEN_KEY) {
+    enforceRouteGuard();
+    renderNav();
+  } else if (event.key === CART_KEY) {
+    refreshCartBadge();
+  }
 });
 
 // ── 3. Nav HTML ──────────────────────────────────────────
@@ -82,46 +109,81 @@ function buildNavHTML() {
           <li><a href="menu.html"${stallsActive}>Food stalls</a></li>
           <li><a href="/index.html#how">How It Works</a></li>
           ${hasToken ? `<li><a href="orders.html"${ordersActive}>My orders</a></li>` : ''}
-            ${
-              hasToken
-                ? `<li>
-                        <a href="/customer/cart.html" aria-label="Cart, ${cartCount} item${cartCount !== 1 ? 's' : ''}">
-                          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
-                              fill="none" stroke="currentColor" stroke-width="1.8"
-                              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="m5 11 2 9h10l2-9H5ZM9 11l3-7 3 7M4 11h16M9 15v2m6-2v2"/>
-                          </svg>
-                          <span class="cart-badge" id="cart-count" aria-live="polite">${cartCount}</span>
-                        </a>
-          </li>`
-                : ''
-            }
+          ${
+            hasToken
+              ? `<li>
+                  <a href="/customer/cart.html" aria-label="Cart, ${cartCount} item${cartCount !== 1 ? 's' : ''}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m5 11 2 9h10l2-9H5ZM9 11l3-7 3 7M4 11h16M9 15v2m6-2v2"/>
+                    </svg>
+                    <span class="cart-badge" id="cart-count" aria-live="polite">${cartCount}</span>
+                  </a>
+                </li>`
+              : ''
+          }
         </ul>
       </nav>
 
       <div class="site-user">
-          ${
-            hasToken
-              ? `<button type="button" class="button button--outline" id="sign-out">Sign out</button>`
-              : `<a class="button button--outline" href="/index.html#login">Sign in</a>
-              <a class="button button--primary" href="/index.html#signup">Sign up</a>`
-          }
+        ${
+          hasToken
+            ? `<button type="button" class="button button--outline" id="sign-out">Sign out</button>`
+            : `<a class="button button--outline" href="/index.html#login">Sign in</a>
+               <a class="button button--primary" href="/index.html#signup">Sign up</a>`
+        }
       </div>
     </header>`;
 }
 
-// ── 4. Render & Init ─────────────────────────────────────
+// ── 4. Render, Logout & Init ─────────────────────────────
+async function handleSignOut() {
+  try {
+    localStorage.setItem(SIGNED_OUT_KEY, '1');
+  } catch {}
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(CART_KEY);
+  try {
+    if (window.MakanLiveBridge?.request) {
+      await window.MakanLiveBridge.request('/api/auth/logout', { method: 'POST' });
+    } else {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: '{}',
+      });
+    }
+  } catch {
+
+  } finally {
+    window.location.href = LOGIN_PAGE;
+  }
+}
+
+async function syncAuthWithBackend() {
+  if (!hasValidToken()) {
+    localStorage.removeItem(TOKEN_KEY);
+    return;
+  }
+  if (!window.MakanLiveBridge?.request) return;
+  try {
+    const res = await window.MakanLiveBridge.request('/api/auth/me', { method: 'GET' });
+    if (!res?.user || !hasValidToken()) {
+      localStorage.removeItem(TOKEN_KEY);
+      renderNav();
+    }
+  } catch {
+
+  }
+}
+
 function renderNav() {
   const mount = document.getElementById('site-nav-mount');
   if (!mount) return;
-
   mount.innerHTML = buildNavHTML();
-
-  document.getElementById('sign-out')?.addEventListener('click', () => {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(CART_KEY);
-    window.location.href = '/index.html#login';
-  });
+  document.getElementById('sign-out')?.addEventListener('click', handleSignOut);
 }
 
 function refreshCartBadge() {
@@ -132,9 +194,6 @@ function refreshCartBadge() {
   badge.closest('a')?.setAttribute('aria-label', `Cart, ${count} item${count !== 1 ? 's' : ''}`);
 }
 
-window.addEventListener('storage', (e) => {
-  if (e.key === CART_KEY) refreshCartBadge();
-});
-
 enforceRouteGuard();
 renderNav();
+syncAuthWithBackend();
