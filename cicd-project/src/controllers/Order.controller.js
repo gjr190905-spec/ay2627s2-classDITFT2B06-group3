@@ -10,6 +10,7 @@ const {
 } = require('../models/Vendor.order.model');
 const { parseVendorId: parseId } = require('./Vendor.controller');
 const { validateCheckoutPayload } = require('./Menu.controller');
+const { reviewForVendor, closePass } = require('../models/OrderPickupQr.model');
 
 const CUSTOMER_NAME_MAX_LENGTH = 60;
 const WINDOW_MIN_MINUTES = 5;
@@ -305,9 +306,29 @@ function collect(req, res, next) {
           ),
         );
       }
-      return res.status(200).json(result.order);
+      // The order is closed, so its pickup QR (if any) can't be used again
+      return closePass(ids.vendorId, ids.orderId).then(() => res.status(200).json(result.order));
     })
     .catch(next);
+}
+
+// POST /vendors/:vendorId/orders/pickup-qr   body: { code }
+// Check a scanned pickup QR. Answers with the order so the vendor can take payment and
+// hand over; collecting still goes through POST .../collect.
+function reviewPickupQr(req, res, next) {
+  const ids = readIds(req, next);
+  if (!ids) return undefined;
+  const code = req.body && req.body.code;
+  if (typeof code !== 'string') return next(createError(400, 'Scan the pickup QR first'));
+
+  res.set('Cache-Control', 'no-store');
+  return reviewForVendor(ids.vendorId, code.trim())
+    .then((order) => res.status(200).json(order))
+    .catch((error) => {
+      // 503 = migration not run; say so instead of a generic server error
+      if (error.status === 503) return res.status(503).json({ error: error.message });
+      return next(error);
+    });
 }
 
 module.exports = {
@@ -325,4 +346,5 @@ module.exports = {
   createOrder,
   changeStatus,
   collect,
+  reviewPickupQr,
 };

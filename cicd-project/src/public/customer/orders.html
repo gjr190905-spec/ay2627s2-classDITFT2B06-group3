@@ -57,6 +57,22 @@
             This order was cancelled.
           </p>
 
+          <!-- Pickup QR (vendor_qr): shown once the order is Ready -->
+          <section class="pickup-qr" id="pickup-qr" aria-labelledby="pickup-qr-title" hidden>
+            <div class="pickup-qr__copy">
+              <h2 id="pickup-qr-title">Your pickup QR</h2>
+              <p id="pickup-qr-text">
+                Your food is ready. Show this QR at the stall and they'll scan it to hand over
+                your order.
+              </p>
+              <button type="button" class="button button--primary" id="pickup-qr-button">
+                Show pickup QR
+              </button>
+              <p class="pickup-qr__message" id="pickup-qr-message" role="status"></p>
+            </div>
+            <img class="pickup-qr__image" id="pickup-qr-image" alt="" width="220" height="220" hidden />
+          </section>
+
           <dl class="detail-facts">
             <div>
               <dt>Pickup time</dt>

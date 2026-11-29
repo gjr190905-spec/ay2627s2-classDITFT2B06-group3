@@ -46,9 +46,15 @@ const detailLocation = document.getElementById('detail-location');
 const detailPlaced = document.getElementById('detail-placed');
 const detailItems = document.getElementById('detail-items');
 const detailTotal = document.getElementById('detail-total');
+const pickupQr = document.getElementById('pickup-qr');
+const pickupQrButton = document.getElementById('pickup-qr-button');
+const pickupQrImage = document.getElementById('pickup-qr-image');
+const pickupQrMessage = document.getElementById('pickup-qr-message');
 
 // ── Page state ───────────────────────────────────────────
 let lastSignature = '';
+let detailOrderId = null;
+let pickupQrShownFor = null; // order id whose QR is on screen
 let detailIsFinal = false;
 
 // ── API ──────────────────────────────────────────────────
@@ -127,6 +133,72 @@ function startPolling(refresh, shouldStop) {
     if (shouldStop()) clearInterval(timer);
   }, POLL_MS);
 }
+
+async function apiPost(path) {
+  const headers = { 'Content-Type': 'application/json' };
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const response = await fetch(path, { method: 'POST', headers, body: '{}', cache: 'no-store' });
+  if (response.status === 401) {
+    window.location.href = LOGIN_PAGE;
+    const error = new Error('Not signed in');
+    error.redirecting = true;
+    throw error;
+  }
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(body.error || `Request failed with status ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
+  return body;
+}
+
+// ── Pickup QR (vendor_qr) ────────────────────────────────
+function hidePickupQr() {
+  pickupQr.hidden = true;
+  pickupQrImage.hidden = true;
+  pickupQrImage.removeAttribute('src');
+  pickupQrShownFor = null;
+}
+
+function renderPickupQr(order) {
+  if (order.status !== 'READY') {
+    hidePickupQr();
+    return;
+  }
+  pickupQr.hidden = false;
+  if (pickupQrShownFor !== order.id) {
+    pickupQrImage.hidden = true;
+    pickupQrButton.textContent = 'Show pickup QR';
+    pickupQrMessage.textContent = '';
+  }
+}
+
+async function showPickupQr() {
+  if (!detailOrderId) return;
+  pickupQrButton.disabled = true;
+  pickupQrMessage.textContent = 'Getting your QR...';
+  try {
+    const { pickup } = await apiPost(`/customer-orders/${detailOrderId}/pickup-qr`);
+    pickupQrImage.src = pickup.qrCode;
+    pickupQrImage.alt = `Pickup QR for order ${pickup.reference || `#${pickup.orderNumber}`}`;
+    pickupQrImage.hidden = false;
+    pickupQrShownFor = detailOrderId;
+    pickupQrButton.textContent = 'Get a new QR';
+    pickupQrMessage.textContent = 'Getting a new QR replaces this one.';
+  } catch (error) {
+    if (error.redirecting) return;
+    pickupQrMessage.textContent = error.message;
+  } finally {
+    pickupQrButton.disabled = false;
+  }
+}
+
+pickupQrButton.addEventListener('click', showPickupQr);
 
 // ── List view ────────────────────────────────────────────
 function renderList(orders) {
@@ -234,11 +306,14 @@ function renderDetail(order) {
 
   detailTotal.textContent = money.format(order.totalCents / 100);
   detailIsFinal = FINAL_STATUSES.includes(info.key);
+  renderPickupQr(order);
 }
 
 async function loadDetail(id, isRefresh) {
   try {
     const order = await apiGet(`/customer-orders/${id}`);
+    detailOrderId = Number(id);
+    order.id = Number(order.id ?? id);
     const signature = JSON.stringify(order);
     if (signature === lastSignature) return;
     lastSignature = signature;

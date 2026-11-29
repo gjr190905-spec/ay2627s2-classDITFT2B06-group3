@@ -1,0 +1,7 @@
+jsQR 1.4.0 — https://github.com/cozmo/jsQR
+Copyright 2017 Cosmo Wolfe
+Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+Unmodified copy of dist/jsQR.js from the npm package "jsqr".
+Used by js/vendor-payment-pickup.js to read pickup QR codes from the camera in browsers
+without the built-in BarcodeDetector (e.g. Chrome on Windows). Loaded only when the
+camera is opened.

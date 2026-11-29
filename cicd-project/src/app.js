@@ -16,7 +16,7 @@ const vendorMenuRouter = require('./routers/Vendor.Menu.router.js');
 const vendorOrderRouter = require('./routers/Vendor.Order.router');
 const { settingsRouter, notificationsRouter } = require('./routers/Vendor.Settings.router.js');
 const ordersRouter = require('./routers/ordersRouter');
-const paymentRouter = require('./routers/PaymentRouter.js');
+const paymentRouter = require('./routers/paymentRouter.js');
 const pickupWindowRouter = require('./routers/pickupWindowRouter');
 const vendorOrderStatusRouter = require('./routers/VendorOrdersStatusRouter.js');
 const { loadSession } = require('./middleware/auth-session');
@@ -68,6 +68,9 @@ app.use('/pickup-windows', pickupWindowRouter);
 
 // Vendor routes: the nested /vendors/:vendorId/... routers go before the /vendors router.
 app.use('/vendors/:vendorId/menu', vendorMenuRouter);
+// Vendor.Order.router (mergeParams) serves the dashboard and the payment & pickup page.
+// It must come before vendorOrderStatusRouter, whose GET / needs ?stallId and answers 400.
+app.use('/vendors/:vendorId/orders', vendorOrderRouter);
 app.use('/vendors/:vendorId/orders', vendorOrderStatusRouter);
 app.use('/vendors/:vendorId/settings', settingsRouter);
 app.use('/vendors/:vendorId/notifications', notificationsRouter);
