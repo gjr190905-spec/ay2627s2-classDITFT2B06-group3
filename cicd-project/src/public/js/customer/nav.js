@@ -79,6 +79,7 @@ function buildNavHTML() {
           <li><a href="menu.html"${stallsActive}>Food stalls</a></li>
           <li><a href="/index.html#how">How It Works</a></li>
           ${hasToken ? `<li><a href="orders.html"${ordersActive}>My orders</a></li>` : ''}
+          ${hasToken ? `<li><a href="faq.html">FAQ</a></li>` : ''}
           ${hasToken ? `<li>
             <a href="cart.html" aria-label="Cart, ${cartCount} item${cartCount !== 1 ? 's' : ''}">
               <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
