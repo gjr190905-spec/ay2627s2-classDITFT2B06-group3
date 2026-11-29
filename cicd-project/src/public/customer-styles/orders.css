@@ -345,6 +345,49 @@
   font-size: 0.85rem;
 }
 
+/* ── Pickup QR (vendor_qr) ────────────────────────────── */
+.pickup-qr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-top: 1.5rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--open-bg);
+  border: 1px solid #b9e0c8;
+  border-radius: 14px;
+}
+
+.pickup-qr__copy {
+  flex: 1 1 16rem;
+}
+
+.order-detail .pickup-qr h2 {
+  margin-top: 0;
+}
+
+.pickup-qr__copy p {
+  margin: 0.35rem 0 0.9rem;
+}
+
+.pickup-qr__message {
+  min-height: 1.2em;
+  margin: 0.5rem 0 0 !important;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.pickup-qr__image {
+  width: 220px;
+  height: 220px;
+  padding: 8px;
+  background: #fff;
+  border-radius: 12px;
+  /* Keep the modules sharp when scaled */
+  image-rendering: pixelated;
+}
+
 /* ── Small screens ────────────────────────────────────── */
 @media (max-width: 600px) {
   .card {
