@@ -1,4 +1,4 @@
-const model = require('../../src/models/Order.model');
+const model = require('../../src/models/Vendor.order.model');
 const {
   CUSTOMER_NAME_MAX_LENGTH,
   WINDOW_MIN_MINUTES,
@@ -17,8 +17,8 @@ const {
 } = require('../../src/controllers/Order.controller');
 
 // ── Mocking ──────────────────────────────────────────────
-jest.mock('../../src/models/Order.model', () => ({
-  ...jest.requireActual('../../src/models/Order.model'),
+jest.mock('../../src/models/Vendor.order.model', () => ({
+  ...jest.requireActual('../../src/models/Vendor.order.model'),
   listOrders: jest.fn(),
   getOrder: jest.fn(),
   getOrderByNumber: jest.fn(),
