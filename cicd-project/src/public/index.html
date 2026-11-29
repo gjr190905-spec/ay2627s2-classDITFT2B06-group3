@@ -1,6 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <style>
+  .home-cuisine-grid button,
+  .text-action,
+  .pool-banner button,
+  nav button[data-page="orders"],
+  nav a[href*="orders"] { display: none !important; }
+
+  .home-search input,
+  .home-search select { pointer-events: none !important; cursor: default !important; opacity: 0.6; }
+
+  .home-search button[type="submit"] { pointer-events: none !important; opacity: 0.6; }
+</style>
+<script>
+  if(location.hash.startsWith('#explore')||location.hash==='#explore'){
+    location.replace('/customer/menu.html');
+  }
+  window.addEventListener('hashchange',function(){
+    if(location.hash.startsWith('#explore')) location.replace('/customer/menu.html');
+  });
+  window.addEventListener('click',function(e){
+    var t=e.target.closest('[data-page="explore"]');
+    if(t){e.preventDefault();e.stopImmediatePropagation();location.href='/customer/menu.html';}
+  },true);
+</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#CC0202" />
@@ -49,9 +73,13 @@
 <body>
   <a href="#content" class="skip-link">Skip to main content</a>
   <aside id="pickup-pop" aria-live="polite" hidden></aside>
-  <div id="app" class="app-shell">
-    <div class="boot-screen"><img src="/makan-app/makan-liao-logo.png" alt="Makan Liao?"/><span>Preparing the menu…</span></div>
+<div id="app" class="app-shell">
+  <div class="boot-screen">
+    <img src="/makan-app/makan-liao-logo.png" alt="Makan Liao?"/>
+    <span>Preparing the menu…</span>
+    <a href="./customer/menu.html" class="btn">Food Stalls</a>
   </div>
+</div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="modal-root"></div>
 </body>

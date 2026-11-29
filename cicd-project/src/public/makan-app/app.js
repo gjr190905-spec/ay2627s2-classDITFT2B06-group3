@@ -120,9 +120,12 @@ async function uploadProfilePhoto(file) {
 }
 async function refreshCount(){if(state.user?.role==='customer'){try{state.cartCount=(await request('/api/cart')).count;}catch{state.cartCount=0;}}else state.cartCount=0;}
 function navTo(page,opts={}){
+  if(page==='explore'||['pools','forward','loyalty'].includes(page)){
+    window.location.href='/customer/menu.html';
+    return;
+  }
   pendingPickup=null;
   if(state.dish)closeDish();
-  if(['pools','forward','loyalty'].includes(page))page='explore';
   state.page=page;
   if(opts.stallId!==undefined)state.stallId=opts.stallId;
   if(opts.orderId!==undefined)state.orderId=opts.orderId;
@@ -133,7 +136,10 @@ function navTo(page,opts={}){
   if(!opts.focusStalls)window.scrollTo({top:0,behavior:'instant'});
   return render();
 }
-function navItem(page,label){return `<button class="nav-link ${state.page===page?'active':''}" data-page="${page}">${label}</button>`;}
+function navItem(page,label){
+  if(page==='explore')return `<a class="nav-link" href="/customer/menu.html">${label}</a>`;
+  return `<button class="nav-link ${state.page===page?'active':''}" data-page="${page}">${label}</button>`;
+}
 function shell(content){
   const user=state.user,role=user?.role;
   const mainNav=`${navItem('home','Home')}${navItem('explore','Food Stalls')}${navItem('how','How It Works')}${navItem('orders','Orders')}${role==='vendor'?navItem('vendor','Vendor Desk'):''}${role==='admin'?navItem('admin','Admin'):''}${!user?`<button class="nav-link nav-auth" data-page="login">Sign In</button><button class="nav-link nav-auth" data-page="signup">Sign Up</button>`:''}`;
@@ -159,7 +165,11 @@ function homeHero(){return `<div class="campaign-section"><section class="campai
   <form class="home-search" id="homeSearchForm"><div class="home-court-select">${ico('pin')}<select name="courtId" aria-label="Choose food court"><option value="0">SP Food Courts</option>${state.courts.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>${ico('down')}</div><div class="home-search-divider"></div><div class="home-search-input">${ico('search')}<input type="search" name="search" placeholder="Search for stalls, dishes or cuisines..." aria-label="Search stalls dishes or cuisines"/></div><button class="btn btn-sm" type="submit">Search</button></form>
   <div class="info-benefits">${introCards.map(([i,title,detail])=>`<div class="benefit"><span class="benefit-icon">${ico(i)}</span><div><strong>${title}</strong><small>${detail}</small></div></div>`).join('')}</div></div>`;}
 function homePage(){
-  const heroStalls=['Japanese Food','Canopy Greens','Hello Handmade Noodles'].map(name=>state.stalls.find(s=>s.name===name)).filter(Boolean);
+  const heroStalls=[
+  {id:8, name:'Japanese Food', cuisine:'Japanese', court_name:'Food Court 6'},
+  {id:6, name:'Canopy Greens', cuisine:'Healthy Bowls', court_name:'Food Court 6'},
+  {id:10, name:'Hello Handmade Noodles', cuisine:'Noodles', court_name:'Food Court 6'},
+];
   const tileCats=[['Local','bowl'],['Asian','cloche'],['Western','burger'],['Vegetarian','leaf'],['Beverages','drink'],['Snacks & Desserts','cupcake']];
   return `${homeHero()}<div class="container home-sections"><section class="home-featured"><div class="section-top"><div><h2 class="section-title">Featured Stalls</h2><p class="section-sub">Popular picks from SP canteens.</p></div><button class="text-action" data-page="explore">View All Stalls ${ico('arrow')}</button></div><div class="home-stall-grid">${heroStalls.map((stall,i)=>`<button data-stall="${stall.id}" class="home-stall-card"><div class="home-stall-photo"><img src="/makan-app/media/${featuredStallPhotos[i]}" alt="${esc(stall.name)} speciality"/><span class="photo-label">Food Court 6</span></div><div class="home-stall-info"><div><h3>${esc(stall.name)}</h3><p>${esc(stall.cuisine)} <span>·</span> ${esc(stall.court_name)}</p></div><span class="round-arrow">${ico('arrow')}</span></div></button>`).join('')}</div></section>
   <section class="home-cuisines"><div class="section-top"><div><h2 class="section-title">Browse by Cuisine</h2><p class="section-sub">Find something you love, faster.</p></div></div><div class="home-cuisine-grid">${tileCats.map(([name,ic])=>`<button class="cuisine-tile" data-homecuisine="${esc(name)}">${ico(ic)}<strong>${name}</strong></button>`).join('')}</div></section>
@@ -696,7 +706,7 @@ document.addEventListener('click',event=>{
   if(d.page){if(d.page==='forward'){state.forwardReceiptId=null;state.forwardClaimId=null;}if(d.page==='explore'&&state.page!=='explore'){state.query='';state.selectedCourt=0;state.cuisine='All';}navTo(d.page);return;}
   if(d.courtBack!==undefined){state.cuisine='All';state.query='';navTo('explore',{selectedCourt:Number(d.courtBack)||0,focusStalls:true});return;}
   if(d.court){state.selectedCourt=Number(d.court);state.cuisine='All';state.query='';navTo('explore',{focusStalls:true});return;}
-  if(d.stall){navTo('stall',{stallId:Number(d.stall)});return;}
+  if(d.stall){window.location.href='/customer/stall-menu.html?id='+Number(d.stall);return;}
   if(d.order){navTo('order',{orderId:Number(d.order)});return;}
   if(d.dish){run(()=>openDish(Number(d.dish),e));return;}
   if(d.dishsize&&state.dish){state.dish.selection.size=d.dishsize;renderDish();return;}
@@ -766,7 +776,7 @@ document.addEventListener('submit',event=>{
   const form=event.target;event.preventDefault();
   const data=getFormData(form);
   switch(form.id){
-    case 'homeSearchForm':state.selectedCourt=Number(data.courtId)||0;state.query=String(data.search||'').trim();state.cuisine='All';navTo('explore',{focusStalls:true});break;
+    case 'homeSearchForm':{const q=String(data.search||'').trim();window.location.href='/customer/menu.html'+(q?'?q='+encodeURIComponent(q):'');break;}
     case 'searchForm':state.query=String(data.search||'').trim();state.cuisine='All';state.focusStalls=true;render();break;
     case 'loginForm':run(async()=>{const result=await request('/api/auth/login',{method:'POST',body:{email:data.email,password:data.password}});state.user=result.user;state.csrf=result.csrfToken;await refreshProfileFromServer();await refreshCount();toast(`Welcome back, ${result.user.displayName.split(' ')[0]}.`);navTo(result.user.role==='vendor'?'vendor':result.user.role==='admin'?'admin':'home');});break;
 case 'signupForm':run(async()=>{ // ML_SIGNUP_VALIDATION_V2
@@ -841,7 +851,32 @@ if(signupRoot){
   syncSignupPasswordRules();
 }
 
-async function init(){try{await refreshMe();await loadCatalog();await refreshCount();const hash=location.hash.replace('#','').split('/');if(['home','explore','how','info','login','signup','profile','cart','orders','stall','order','vendor','admin'].includes(hash[0])){state.page=hash[0];if(state.page==='stall')state.stallId=Number(hash[1])||1;if(state.page==='order')state.orderId=Number(hash[1])||1;if(state.page==='forward'&&hash[1]==='claim')state.forwardClaimId=Number(hash[2])||null;}await render();}catch(error){errorReport(error);$('#app').innerHTML=`<main class="container"><div class="page-head"><h1>Unable to start the app.</h1><p>${esc(error.message)}</p><button class="btn" data-action="reload">Reload</button></div></main>`;}}
+async function init(){
+  try{
+    await refreshMe();
+    await loadCatalog();
+    await refreshCount();
+    
+    const urlPage = new URLSearchParams(location.search).get('page');
+    if (urlPage && ['how','info','login','signup'].includes(urlPage)) {
+      state.page = urlPage;
+      window.history.replaceState(null, '', '#' + urlPage);
+    } else {
+      const hash=location.hash.replace('#','').split('/');
+      if(['home','explore','how','info','login','signup','profile','cart','orders','stall','order','vendor','admin'].includes(hash[0])){
+        state.page=hash[0];
+        if(state.page==='stall')state.stallId=Number(hash[1])||1;
+        if(state.page==='order')state.orderId=Number(hash[1])||1;
+        if(state.page==='forward'&&hash[1]==='claim')state.forwardClaimId=Number(hash[2])||null;
+      }
+    }
+    
+    await render();
+  }catch(error){
+    errorReport(error);
+    $('#app').innerHTML=`<main class="container"><div class="page-head"><h1>Unable to start the app.</h1><p>${esc(error.message)}</p><button class="btn" data-action="reload">Reload</button></div></main>`;
+  }
+}
 init();
 
 // Refresh the vendor-sponsored-meal queue while it is on screen.

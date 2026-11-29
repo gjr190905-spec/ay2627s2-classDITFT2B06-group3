@@ -1,4 +1,22 @@
 'use strict';
+'use strict';
+const MENU_URL = '/customer/menu.html';
+
+// Catch ANY route to #explore, whoever sets it (bridge, other scripts, old links).
+if (location.hash.startsWith('#explore')) location.replace(MENU_URL);
+window.addEventListener('hashchange', () => {
+  if (location.hash.startsWith('#explore')) location.replace(MENU_URL);
+});
+
+// Capture phase on window runs before any normal click handler on document/elements.
+window.addEventListener('click', e => {
+  const t = e.target.closest?.('[data-page="explore"], a[href="#explore"]');
+  if (t) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    location.href = MENU_URL;
+  }
+}, true);
 // Standalone front end for the Makan Liao reference application. All state-changing
 // operations call the server; prices, roles and ownership are never trusted from HTML.
 const state = {
@@ -120,9 +138,17 @@ async function uploadProfilePhoto(file) {
 }
 async function refreshCount(){if(state.user?.role==='customer'){try{state.cartCount=(await request('/api/cart')).count;}catch{state.cartCount=0;}}else state.cartCount=0;}
 function navTo(page,opts={}){
+  if (page === 'explore') {
+    window.location.href = '/customer/menu.html';
+    return;
+  }
   pendingPickup=null;
   if(state.dish)closeDish();
   if(['pools','forward','loyalty'].includes(page))page='explore';
+  if(page==='explore'){
+    window.location.href='/customer/menu.html';
+    return;
+  }
   state.page=page;
   if(opts.stallId!==undefined)state.stallId=opts.stallId;
   if(opts.orderId!==undefined)state.orderId=opts.orderId;
@@ -133,7 +159,12 @@ function navTo(page,opts={}){
   if(!opts.focusStalls)window.scrollTo({top:0,behavior:'instant'});
   return render();
 }
-function navItem(page,label){return `<button class="nav-link ${state.page===page?'active':''}" data-page="${page}">${label}</button>`;}
+function navItem(page, label) {
+  if (page === 'explore') {
+    return `<a class="nav-link" href="/customer/menu.html">${label}</a>`;
+  }
+  return `<button class="nav-link ${state.page === page ? 'active' : ''}" data-page="${page}">${label}</button>`;
+}
 function shell(content){
   const user=state.user,role=user?.role;
   const mainNav=`${navItem('home','Home')}${navItem('explore','Food Stalls')}${navItem('how','How It Works')}${navItem('orders','Orders')}${role==='vendor'?navItem('vendor','Vendor Desk'):''}${role==='admin'?navItem('admin','Admin'):''}${!user?`<button class="nav-link nav-auth" data-page="login">Sign In</button><button class="nav-link nav-auth" data-page="signup">Sign Up</button>`:''}`;
@@ -155,9 +186,9 @@ function imageForItem(item){
   const path=window.MakanMenuReference?.imageFor(item,item?.stall_name) || item?.image_path || foodImageFor(item?.name||'food');
   return `/prototype-exact/media/${encodeURI(path)}`;
 }
-function homeHero(){return `<div class="campaign-section"><section class="campaign-hero"><div class="campaign-content"><div class="eyebrow campaign-eyebrow"><span></span> GOOD FOOD, RIGHT ON CAMPUS</div><h1>CRAVING FOR <strong>SMTH?</strong></h1><div class="hero-brush" aria-hidden="true"></div><p>Browse FC6 stalls, order ahead and collect at your preferred pickup time.</p><div class="hero-actions"><button data-page="explore" class="btn">Explore Food Stalls ${ico('arrow')}</button><button class="btn btn-outline" data-page="how">How It Works</button></div></div><div class="campaign-photo" role="img" aria-label="Chicken rice, noodles and iced milk tea" ><img src="/prototype-exact/media/hero-food.webp" alt="Chicken rice, noodles and iced tea"/></div></section>
-  <form class="home-search" id="homeSearchForm"><div class="home-court-select">${ico('pin')}<select name="courtId" aria-label="Choose food court"><option value="0">SP Food Courts</option>${state.courts.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>${ico('down')}</div><div class="home-search-divider"></div><div class="home-search-input">${ico('search')}<input type="search" name="search" placeholder="Search for stalls, dishes or cuisines..." aria-label="Search stalls dishes or cuisines"/></div><button class="btn btn-sm" type="submit">Search</button></form>
-  <div class="info-benefits">${introCards.map(([i,title,detail])=>`<div class="benefit"><span class="benefit-icon">${ico(i)}</span><div><strong>${title}</strong><small>${detail}</small></div></div>`).join('')}</div></div>`;}
+function homeHero(){return `<div class="campaign-section"><section class="campaign-hero"><div class="campaign-content"><div class="eyebrow campaign-eyebrow"><span></span> GOOD FOOD, RIGHT ON CAMPUS</div><h1>CRAVING FOR <strong>SMTH?</strong></h1><div class="hero-brush" aria-hidden="true"></div><p>Browse FC6 stalls, order ahead and collect at your preferred pickup time.</p><div class="hero-actions"><button type="button" class="btn" data-page="explore">Explore Food Stalls ${ico('arrow')}</button><button class="btn btn-outline" data-page="how">How It Works</button></div></div><div class="campaign-photo" role="img" aria-label="Chicken rice, noodles and iced milk tea"><img src="/prototype-exact/media/hero-food.webp" alt="Chicken rice, noodles and iced tea"/></div></section>
+<form class="home-search" id="homeSearchForm"><div class="home-court-select">${ico('pin')}<select name="courtId" aria-label="Choose food court"><option value="0">SP Food Courts</option>${state.courts.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>${ico('down')}</div><div class="home-search-divider"></div><div class="home-search-input">${ico('search')}<input type="search" name="search" placeholder="Search for stalls, dishes or cuisines..." aria-label="Search stalls dishes or cuisines"/></div><button class="btn btn-sm" type="submit">Search</button></form>
+<div class="info-benefits">${introCards.map(([i,title,detail])=>`<div class="benefit"><span class="benefit-icon">${ico(i)}</span><div><strong>${title}</strong><small>${detail}</small></div></div>`).join('')}</div></div>`;}
 function homePage(){
   const heroStalls=['Japanese Food','Canopy Greens','Hello Handmade Noodles'].map(name=>state.stalls.find(s=>s.name===name)).filter(Boolean);
   const tileCats=[['Local','bowl'],['Asian','cloche'],['Western','burger'],['Vegetarian','leaf'],['Beverages','drink'],['Snacks & Desserts','cupcake']];
@@ -607,6 +638,7 @@ async function scanPickupCamera(){
   }finally{stop();}
 }
 async function render() {
+  if (state.page === 'explore') { location.replace(MENU_URL); return; }
   if(closePickupCamera)closePickupCamera();
   const turn=++renderId;
   const root=$('#app');
@@ -790,13 +822,32 @@ document.addEventListener('change',event=>{
   if(target?.id==='loyalty-use'&&target.value&&$('#promo-use'))$('#promo-use').value='';
   if(target?.id==='promo-use'&&target.value&&$('#loyalty-use'))$('#loyalty-use').value='';
 });
-async function init(){try{await refreshMe();await loadCatalog();await refreshCount();const hash=location.hash.replace('#','').split('/');if(['home','explore','how','info','login','signup','profile','cart','orders','stall','order','vendor','admin'].includes(hash[0])){state.page=hash[0];if(state.page==='stall')state.stallId=Number(hash[1])||1;if(state.page==='order')state.orderId=Number(hash[1])||1;if(state.page==='forward'&&hash[1]==='claim')state.forwardClaimId=Number(hash[2])||null;}await render();}catch(error){errorReport(error);$('#app').innerHTML=`<main class="container"><div class="page-head"><h1>Unable to start the app.</h1><p>${esc(error.message)}</p><button class="btn" data-action="reload">Reload</button></div></main>`;}}
-init();
+async function init(){
+  try{
+    await Promise.allSettled([refreshMe(), loadCatalog()]);
+    await refreshCount().catch(()=>{});
+    const hash=location.hash.replace('#','').split('/');
+    if (hash[0] === 'explore') {
+        window.location.replace('/customer/menu.html');
+        return;
+      }
+    if(['home','explore','how','info','login','signup','profile','cart','orders','stall','order','vendor','admin'].includes(hash[0])){
+      state.page=hash[0];
+      if(state.page==='stall')state.stallId=Number(hash[1])||1;
+      if(state.page==='order')state.orderId=Number(hash[1])||1;
+    }
+    await render();
+  }catch(error){
+    errorReport(error);
+    $('#app').innerHTML=`<main class="container"><div class="page-head"><h1>Unable to start the app.</h1><p>${esc(error.message)}</p><button class="btn" data-action="reload">Reload</button></div></main>`;
+  }
+}
 
-// Refresh the vendor-sponsored-meal queue while it is on screen.
-document.addEventListener('change',event=>{
-
-});
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => { void init(); }, { once: true });
+} else {
+  void init();
+}
 let checkingOrders=false;
 async function refreshIncomingOrders(){
   if(checkingOrders || document.hidden || state.page!=='vendor' || state.vendorTab!=='orders' || $('#modal-root').firstChild)return;

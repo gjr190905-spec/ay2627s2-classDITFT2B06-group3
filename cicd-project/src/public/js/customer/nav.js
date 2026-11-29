@@ -1,7 +1,7 @@
 // ── 1. Constants ─────────────────────────────────────────
 const TOKEN_KEY = 'token';
 const CART_KEY  = 'cart';
-const LOGIN_PAGE = '../login.html';
+const LOGIN_PAGE = '/index.html#login';
 
 const PROTECTED_PAGES = ['orders.html', 'cart.html', 'checkout.html'];
 
@@ -69,13 +69,15 @@ function buildNavHTML() {
     <p class="promo-bar">MADE FOR SP STUDENTS &amp; STAFF &nbsp;|&nbsp; ORDER TOGETHER, SAVE MORE &nbsp;|&nbsp; COLLECT AT YOUR CAMPUS CANTEEN</p>
 
     <header class="site-header">
-      <a class="brand" href="menu.html">
+      <a class="brand" href="/index.html">
         <img class="brand__logo" src="/images/brand/makan-liao-logo.png" alt="Makan Liao" width="120" height="48" />
       </a>
 
       <nav class="site-nav" aria-label="Main">
         <ul class="site-nav__list">
+          <li><a href="/index.html">Home</a></li>
           <li><a href="menu.html"${stallsActive}>Food stalls</a></li>
+          <li><a href="/index.html#how">How It Works</a></li>
           ${hasToken ? `<li><a href="orders.html"${ordersActive}>My orders</a></li>` : ''}
           ${hasToken ? `<li>
             <a href="cart.html" aria-label="Cart, ${cartCount} item${cartCount !== 1 ? 's' : ''}">
@@ -95,7 +97,7 @@ function buildNavHTML() {
       <div class="site-user">
         ${hasToken
           ? `<button type="button" class="button button--outline" id="sign-out">Sign out</button>`
-          : `<a class="button button--outline" href="/index.html">Sign in</a>`
+          : `<a class="button button--outline" href="/index.html#login">Sign in</a>`
         }
       </div>
     </header>`;
@@ -111,7 +113,7 @@ function renderNav() {
   document.getElementById('sign-out')?.addEventListener('click', () => {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(CART_KEY);
-    window.location.href = LOGIN_PAGE;
+    window.location.href = '/index.html#login';
   });
 }
 
