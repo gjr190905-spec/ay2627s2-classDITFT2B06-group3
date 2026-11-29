@@ -398,7 +398,7 @@ async function seedFoodCourt6() {
       ((SELECT "id" FROM "Stall" WHERE "name" = 'Japanese Food'), 'Chicken Katsu Rice with Teriyaki Sauce',        400, true),
       ((SELECT "id" FROM "Stall" WHERE "name" = 'Japanese Food'), 'Chicken Udon Soup',                            400, true),
       ((SELECT "id" FROM "Stall" WHERE "name" = 'Japanese Food'), 'Kitsune Udon or Somen Soup',                   400, true),
-      ((SELECT "id" FROM "Stall" WHERE "name" = 'Japanese Food'), 'Fried Black Pepper Udon',                      400, true),
+      ((SELECT "id" FROM "Stall" WHERE "name" = 'Japanese Food'), 'Fried Black Pepper beef Udon',                 400, true),
       ((SELECT "id" FROM "Stall" WHERE "name" = 'Japanese Food'), 'Chicken Katsu Curry Udon',                     500, true),
       ((SELECT "id" FROM "Stall" WHERE "name" = 'Japanese Food'), 'Fish Katsu Curry Rice',                        500, true)
     ON CONFLICT DO NOTHING;

@@ -1,7 +1,7 @@
 // ── 1. Constants ─────────────────────────────────────────
 const TOKEN_KEY = 'token';
 const CART_KEY  = 'cart';
-const LOGIN_PAGE = '/index.html';
+const LOGIN_PAGE = '../login.html';
 
 const PROTECTED_PAGES = ['orders.html', 'cart.html', 'checkout.html'];
 
