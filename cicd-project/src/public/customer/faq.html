@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FAQ | Makan Liao</title>
+    <link rel="stylesheet" href="../customer-styles/orders.css" />
+    <link rel="stylesheet" href="../customer-styles/menu.css" />
+    <style>
+      .faq-controls { display: flex; flex-direction: column; gap: 0.75rem; margin: 1rem 0; }
+      .faq-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .faq-filter--active { background: var(--accent, #2563eb); color: #fff; border-color: var(--accent, #2563eb); }
+      .faq-list { list-style: none; padding: 0; margin: 0; }
+      .faq-item { border-bottom: 1px solid var(--line, #ddd); padding: 0.75rem 0; }
+      .faq-question { background: none; border: none; font: inherit; font-weight: 700; cursor: pointer; text-align: left; width: 100%; padding: 0.5rem 0; }
+      .faq-answer { padding: 0.5rem 0 0.5rem 1rem; color: #444; }
+      .faq-category { display: inline-block; font-size: 0.75rem; color: #888; margin-top: 0.25rem; }
+      @media (max-width: 600px) { .faq-filters { flex-direction: column; } }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <p class="promo-bar">Order before your break. Pay at the stall when you collect.</p>
+
+    <header class="site-header">
+      <a class="brand" href="menu.html">
+        <img class="brand__logo" src="../images/brand/makan-liao-logo.png" alt="Makan Liao" width="120" height="48" />
+      </a>
+
+      <nav class="site-nav" aria-label="Main">
+        <ul class="site-nav__list">
+          <li><a href="menu.html">Food stalls</a></li>
+          <li><a href="orders.html">My orders</a></li>
+          <li><a href="faq.html" aria-current="page">FAQ</a></li>
+          <li>
+            <a href="cart.html">
+              Cart
+              <span class="cart-badge" id="cart-count" aria-live="polite">0</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="site-user">
+        <button type="button" class="button button--outline" id="sign-out">Sign out</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <p class="message" id="faq-loading" role="status">Loading FAQs...</p>
+      <p class="message message--error" id="faq-error" role="alert" hidden></p>
+
+      <section class="page-intro" aria-labelledby="page-title">
+        <p class="orders-eyebrow">Help centre</p>
+        <h1 id="page-title">Frequently asked questions</h1>
+        <p>Answers to common questions about ordering, payment and pickup.</p>
+      </section>
+
+      <div class="faq-controls">
+        <input type="search" id="faq-search" placeholder="Search FAQs..." aria-label="Search FAQs" />
+        <div class="faq-filters" role="group" aria-label="Filter by category">
+          <button type="button" class="button button--outline faq-filter" data-category="">All</button>
+          <button type="button" class="button button--outline faq-filter" data-category="Ordering">Ordering</button>
+          <button type="button" class="button button--outline faq-filter" data-category="Payment">Payment</button>
+          <button type="button" class="button button--outline faq-filter" data-category="Pickup">Pickup</button>
+        </div>
+      </div>
+
+      <section class="card" aria-labelledby="faq-list-title">
+        <h2 id="faq-list-title" class="visually-hidden">FAQ list</h2>
+        <ul class="faq-list" id="faq-list" aria-live="polite"></ul>
+        <p class="message" id="faq-empty" hidden>No matching FAQs found.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>A campus food ordering platform for students and staff.</p>
+    </footer>
+
+    <script src="../js/customer-faq.js" defer></script>
+  </body>
+</html>
