@@ -100,7 +100,7 @@ test('invalid new order notification cannot write', async () => {
 });
 
 test('frontend exposes notification bell, mark-read, dismiss and refresh', () => {
-  const base=path.resolve(__dirname,'../../src/public/prototype-exact');
+  const base=path.resolve(__dirname,'../../src/public/makan-app');
   const app=fs.readFileSync(path.join(base,'app.js'),'utf8');
   const bridge=fs.readFileSync(path.join(base,'api-bridge.js'),'utf8');
   for(const text of ['data-notif-read','data-notif-dismiss','refreshOrderNotifications','roleNotificationSection']) {

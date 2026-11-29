@@ -745,7 +745,7 @@ document.addEventListener('click',event=>{
     case 'howItWorks':navTo('how');break;
     case 'dismissModal':if(e.classList.contains('dialog-backdrop')||e.closest('.dialog-box'))dismissModal();break;
     case 'confirmPending':{const action=pendingConfirm;pendingConfirm=null;dismissModal();if(action)run(action);break;}
-    case 'logout':run(async()=>{await request('/api/auth/logout',{method:'POST'});state.user=null;clearPickupBanner();state.csrf=null;state.cartCount=0;toast('Signed out successfully.');navTo('home');});break;
+    case 'logout':run(async()=>{try { localStorage.setItem('ml_signed_out', '1'); } catch {} await request('/api/auth/logout',{method:'POST'});state.user=null;clearPickupBanner();state.csrf=null;state.cartCount=0;toast('Signed out successfully.');navTo('home');});break;
     case 'clearCart':ask('Clear your basket?','All items will be removed from your basket.',async()=>{await request('/api/cart',{method:'DELETE'});await refreshCount();toast('Your basket is now empty.');render();},'Clear basket');break;
     case 'checkout':run(async()=>{const radio=$('input[name="pickupAt"]:checked');if(!radio){toast('Please choose a pickup time.',true);return;}const response=await request('/api/orders',{method:'POST',body:{pickupAt:radio.value,notes:$('#pickup-notes')?.value||'',loyaltyRewardId:$('#loyalty-use')?.value?Number($('#loyalty-use').value):null,promoVoucherId:$('#promo-use')?.value?Number($('#promo-use').value):null}});state.cartCount=0;toast('Order placed successfully.');await navTo('order',{orderId:response.order.id});await refreshOrderNotifications({announceOrderId:response.order.id});});break;
     case 'printOrder':window.print();break;
@@ -783,7 +783,7 @@ document.addEventListener('submit',event=>{
   switch(form.id){
     case 'homeSearchForm':{const q=String(data.search||'').trim();window.location.href='/customer/menu.html'+(q?'?q='+encodeURIComponent(q):'');break;}
     case 'searchForm':state.query=String(data.search||'').trim();state.cuisine='All';state.focusStalls=true;render();break;
-    case 'loginForm':run(async()=>{const result=await request('/api/auth/login',{method:'POST',body:{email:data.email,password:data.password}});state.user=result.user;state.csrf=result.csrfToken;await refreshProfileFromServer();await refreshCount();toast(`Welcome back, ${result.user.displayName.split(' ')[0]}.`);navTo(result.user.role==='vendor'?'vendor':result.user.role==='admin'?'admin':'home');});break;
+    case 'loginForm':run(async()=>{const result=await request('/api/auth/login',{method:'POST',body:{email:data.email,password:data.password}});try { localStorage.removeItem('ml_signed_out'); } catch {} state.user=result.user;state.csrf=result.csrfToken;await refreshProfileFromServer();await refreshCount();toast(`Welcome back, ${result.user.displayName.split(' ')[0]}.`);navTo(result.user.role==='vendor'?'vendor':result.user.role==='admin'?'admin':'home');});break;
 case 'signupForm':run(async()=>{ // ML_SIGNUP_VALIDATION_V2
   const passwordIssue=signupPasswordIssue(data.password);
   if(passwordIssue){toast(passwordIssue,true);return;}
@@ -792,6 +792,7 @@ case 'signupForm':run(async()=>{ // ML_SIGNUP_VALIDATION_V2
     method:'POST',
     body:{displayName:data.displayName,email:data.email,password:data.password,confirmPassword:data.confirm}
   });
+  try { localStorage.removeItem(SIGNED_OUT_KEY); } catch {}
   state.user=result.user;state.csrf=result.csrfToken;
   await refreshProfileFromServer();await refreshCount();
   toast('Account created successfully.');navTo('home');

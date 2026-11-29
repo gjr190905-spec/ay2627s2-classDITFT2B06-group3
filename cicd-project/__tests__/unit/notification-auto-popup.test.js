@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs');
 const path=require('node:path');
-const base=path.resolve(__dirname,'../../src/public/prototype-exact');
+const base=path.resolve(__dirname,'../../src/public/makan-app');
 const app=fs.readFileSync(path.join(base,'app.js'),'utf8');
 const styles=fs.readFileSync(path.join(base,'styles.css'),'utf8');
 describe('Day 11 auto-announcing shared notifications',()=>{

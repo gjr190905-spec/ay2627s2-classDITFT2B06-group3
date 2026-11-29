@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'../../');
 const read=rel=>fs.readFileSync(path.join(root,rel),'utf8');
 
 test('vendor scanner accepts PDF receipts and QR images',()=>{
-  const app=read('src/public/prototype-exact/app.js');
+  const app=read('src/public/makan-app/app.js');
   expect(app).toContain('application/pdf,.pdf,image/png,image/jpeg,image/webp');
   expect(app).toContain('Upload pickup receipt PDF or QR image');
   expect(app).toContain('pdfjs.getDocument');
@@ -14,7 +14,7 @@ test('vendor scanner accepts PDF receipts and QR images',()=>{
   expect(app).toContain('if(input.isConnected)await collectPickup(code)');
 });
 test('PDF input is capped and keeps PDF.js scripting and eval disabled',()=>{
-  const app=read('src/public/prototype-exact/app.js');
+  const app=read('src/public/makan-app/app.js');
   expect(app).toContain('file.size>10*1024*1024');
   expect(app).toContain('pdf.numPages>10');
   expect(app).toContain('isEvalSupported:false,enableScripting:false');
@@ -31,8 +31,8 @@ test('PDF.js browser modules are served from installed dependency, not third-par
   }
 });
 test('student can save a dedicated PDF containing the issued secure QR',()=>{
-  const page=read('src/public/prototype-exact/pickup-qr.js');
-  const html=read('src/public/prototype-exact/pickup-qr.html');
+  const page=read('src/public/makan-app/pickup-qr.js');
+  const html=read('src/public/makan-app/pickup-qr.html');
   expect(page).toContain('Print / Save pickup PDF');
   expect(page).toContain('window.print()');
   expect(page).toContain('.order-row.print-selected');
@@ -42,7 +42,7 @@ test('student can save a dedicated PDF containing the issued secure QR',()=>{
 });
 
 test('invalid or expired pickup QR preserves backend 404 rejection message',()=>{
-  const bridge=read('src/public/prototype-exact/api-bridge.js');
+  const bridge=read('src/public/makan-app/api-bridge.js');
   expect(bridge).toContain("endpoint === '/api/pickup/review' || endpoint === '/api/pickup/approve'");
   expect(bridge).toContain('throw bodyError(data, 404)');
 });
