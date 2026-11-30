@@ -1,6 +1,6 @@
 (() => {
   const STALL_IMAGES = {
-    Foodgonomy:
+    'Foodgonomy':
       'https://images.unsplash.com/photo-1603362548634-f26e6ce7237a?q=80&w=1074&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
     'Our Sweet Toast':
       'https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=600&h=400&fit=crop',
