@@ -1,4 +1,5 @@
 const express = require('express');
+const { requireAuthentication, requireRole } = require('../middleware/access-control');
 const {
   listPublishedFaqs,
   listAllFaqs,
@@ -8,7 +9,9 @@ const {
 } = require('../models/Faq.model');
 
 const router = express.Router();
+const adminOnly = [requireAuthentication, requireRole('admin')];
 
+// Public: get published FAQs
 router.get('/', async (req, res, next) => {
   try {
     const faqs = await listPublishedFaqs(req.query.category);
@@ -18,7 +21,8 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-router.get('/all', async (req, res, next) => {
+// Admin: get all FAQs, including unpublished
+router.get('/all', ...adminOnly, async (req, res, next) => {
   try {
     const faqs = await listAllFaqs();
     res.json(faqs);
@@ -27,7 +31,8 @@ router.get('/all', async (req, res, next) => {
   }
 });
 
-router.post('/', async (req, res, next) => {
+// Admin: create an FAQ
+router.post('/', ...adminOnly, async (req, res, next) => {
   try {
     const faq = await createFaq(req.body);
     res.status(201).json(faq);
@@ -36,7 +41,8 @@ router.post('/', async (req, res, next) => {
   }
 });
 
-router.put('/:id', async (req, res, next) => {
+// Admin: update an FAQ
+router.put('/:id', ...adminOnly, async (req, res, next) => {
   try {
     const faq = await updateFaq(req.params.id, req.body);
     res.json(faq);
@@ -45,7 +51,8 @@ router.put('/:id', async (req, res, next) => {
   }
 });
 
-router.delete('/:id', async (req, res, next) => {
+// Admin: delete an FAQ
+router.delete('/:id', ...adminOnly, async (req, res, next) => {
   try {
     await deleteFaq(req.params.id);
     res.json({ message: 'FAQ deleted successfully.' });
