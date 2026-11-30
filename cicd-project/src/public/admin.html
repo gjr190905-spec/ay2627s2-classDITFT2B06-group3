@@ -53,6 +53,17 @@
         <button type="submit" disabled>Assign stall</button>
         <p id="assignment-feedback" role="status"></p>
       </form>
+      <div class="stall-assignment">
+        <label for="account-role-filter">Filter by role</label>
+        <select id="account-role-filter">
+          <option value="">All roles</option>
+          <option value="customer">Customer</option>
+          <option value="staff">Staff</option>
+          <option value="vendor">Vendor</option>
+          <option value="admin">Admin</option>
+        </select>
+        <span id="account-filter-feedback" role="status"></span>
+      </div>
       <div class="account-table" hidden>
         <table aria-labelledby="accounts-title">
           <thead>

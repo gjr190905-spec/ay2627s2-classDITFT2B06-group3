@@ -28,6 +28,20 @@ const accountsLink = document.getElementById('accounts-link');
 const accountsStatus = document.getElementById('accounts-status');
 const accountsTable = accounts.querySelector('.account-table');
 const accountsList = document.getElementById('accounts-list');
+const roleFilter = document.getElementById('account-role-filter');
+const roleFilterFeedback = document.getElementById('account-filter-feedback');
+
+function applyRoleFilter() {
+  const selectedRole = roleFilter.value;
+  let visibleCount = 0;
+  for (const row of accountsList.rows) {
+    row.hidden = Boolean(selectedRole && row.dataset.role !== selectedRole);
+    if (!row.hidden) visibleCount++;
+  }
+  roleFilterFeedback.textContent = selectedRole && !visibleCount ? 'No accounts match this role.' : '';
+}
+
+roleFilter.addEventListener('change', applyRoleFilter);
 let accountsRequest;
 let savingAssignment = false;
 const assignmentForm = document.getElementById('assign-stall-form');
@@ -76,6 +90,7 @@ assignmentForm.addEventListener('submit', async event => {
 
 function addAccountRow(account) {
   const row = accountsList.insertRow();
+  row.dataset.role = account.role;
   row.insertCell().textContent = account.name;
   const roleCell = row.insertCell();
   const roleSelect = document.createElement('select');
@@ -128,10 +143,12 @@ function addAccountRow(account) {
         throw new Error(result.error || 'Request failed: ' + response.status);
       }
       account.role = result.role;
+      row.dataset.role = account.role;
       addVendorOption(account);
       syncAssignmentButton();
       roleSelect.value = result.role;
       feedback.textContent = 'Role saved.';
+      applyRoleFilter();
     } catch (error) {
       feedback.textContent = 'Could not save role. ' + error.message;
     } finally {
@@ -173,6 +190,7 @@ function addAccountRow(account) {
 
 async function loadAccounts() {
   accountsTable.hidden = true;
+  roleFilterFeedback.textContent = '';
   accountsStatus.hidden = false;
   accountsStatus.textContent = 'Loading accounts…';
 
@@ -193,6 +211,7 @@ async function loadAccounts() {
     }
 
     accountsTable.hidden = records.length === 0;
+    applyRoleFilter();
     accountsStatus.textContent = records.length === 0 ? 'No accounts found.' : '';
     await loadUnownedStalls();
   } catch (error) {
