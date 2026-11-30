@@ -354,13 +354,18 @@ function addStallActions(row, stall, badge) {
   const statusButton = document.createElement('button');
   statusButton.type = 'button';
   statusButton.className = 'stall-status-action';
-  actionGroup.append(editButton, statusButton);
+  const deleteButton = document.createElement('button');
+  deleteButton.type = 'button';
+  deleteButton.textContent = 'Delete';
+  deleteButton.setAttribute('aria-label', `Delete ${stall.stallName}`);
+  actionGroup.append(editButton, statusButton, deleteButton);
   row.insertCell().append(actionGroup);
 
   function renderStatus() {
     badge.dataset.status = stall.isActive ? (stall.isOpen ? 'Open' : 'Closed') : 'Inactive';
     badge.textContent = badge.dataset.status;
     statusButton.textContent = stall.isActive ? 'Deactivate' : 'Reactivate';
+    deleteButton.hidden = stall.isActive;
     statusButton.setAttribute('aria-label', `${statusButton.textContent} ${stall.stallName}`);
   }
 
@@ -392,6 +397,34 @@ function addStallActions(row, stall, badge) {
       stallsStatus.textContent = error.message;
     } finally {
       savingStall = false;
+      statusButton.disabled = false;
+      editButton.disabled = false;
+    }
+  });
+  deleteButton.addEventListener('click', async () => {
+    if (savingStall) return;
+    if (!window.confirm(`Permanently delete ${stall.stallName}? This cannot be undone.`)) return;
+    savingStall = true;
+    deleteButton.disabled = true;
+    statusButton.disabled = true;
+    editButton.disabled = true;
+    stallsStatus.hidden = false;
+    stallsStatus.textContent = 'Deleting stall...';
+    try {
+      const response = await writeAdmin(`/admin/stalls/${stall.id}`, { method: 'DELETE' });
+      if (!response.ok) {
+        const result = await response.json();
+        throw new Error(result.error || 'Could not delete stall.');
+      }
+      row.remove();
+      stallsTable.hidden = stallsList.rows.length === 0;
+      stallsStatus.textContent = `${stall.stallName} deleted.`;
+      addStallButton.focus();
+    } catch (error) {
+      stallsStatus.textContent = error.message;
+    } finally {
+      savingStall = false;
+      deleteButton.disabled = false;
       statusButton.disabled = false;
       editButton.disabled = false;
     }

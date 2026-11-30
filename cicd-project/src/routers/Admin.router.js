@@ -10,6 +10,7 @@ const {
   createStall,
   updateStall,
   updateStallStatus,
+  deleteStall,
   listAccounts,
   updateAccounts,
   updateAccountStatus,
@@ -29,6 +30,7 @@ router.get('/stalls', listStalls);
 router.post('/stalls', createStall);
 router.patch('/stalls/:id', updateStall);
 router.patch('/stalls/:id/status', updateStallStatus);
+router.delete('/stalls/:id', deleteStall);
 router.get('/stalls/unowned', listUnownedStalls);
 router.put('/accounts/:id/stalls/:stallId', assignStall);
 router.get('/alerts', listStallAlerts);

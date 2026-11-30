@@ -115,4 +115,12 @@ async function updateStallStatus(id, isActive) {
   return stall;
 }
 
-module.exports = { updateStallStatus, createStall, updateAccounts, listMetricRecords, getMetrics, assignStall, updateStall };
+async function deleteStall(id) {
+  const outcome = await Admin.deleteStall(id);
+  if (outcome === 'missing') throw createError(404, 'Stall not found.');
+  if (outcome === 'active') throw createError(409, 'Deactivate the stall before deleting it.');
+  if (outcome === 'assigned') throw createError(409, 'This stall is assigned to a vendor. Keep it inactive to preserve the assignment.');
+  if (outcome === 'in-use') throw createError(409, 'This stall has linked records. Keep it inactive to preserve them.');
+}
+
+module.exports = { deleteStall, updateStallStatus, createStall, updateAccounts, listMetricRecords, getMetrics, assignStall, updateStall };

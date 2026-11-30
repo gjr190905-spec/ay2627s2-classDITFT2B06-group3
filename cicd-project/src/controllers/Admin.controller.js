@@ -108,4 +108,9 @@ async function listStallAlerts(req, res) {
   res.json(await Admin.listStallAlerts());
 }
 
-module.exports = { updateStallStatus, createStall, listStallAlerts, updateAccounts, listMetricRecords, listFoodCourts, updateStall, listStalls, listUnownedStalls, assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };
+async function deleteStall(req, res) {
+  await adminService.deleteStall(parseStallId(req.params.id));
+  res.status(204).end();
+}
+
+module.exports = { deleteStall, updateStallStatus, createStall, listStallAlerts, updateAccounts, listMetricRecords, listFoodCourts, updateStall, listStalls, listUnownedStalls, assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };
