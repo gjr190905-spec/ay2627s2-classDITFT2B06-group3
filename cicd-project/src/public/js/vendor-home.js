@@ -32,19 +32,21 @@ const el = {};
  * A ?vendorId= query param is also accepted (handy for demos and tests)
  * and is saved so the id survives navigating to other vendor pages.
  */
-function resolveVendorId() {
-  const fromQuery = new URLSearchParams(window.location.search).get('vendorId');
-  if (fromQuery) {
-    sessionStorage.setItem(SESSION_KEY, fromQuery);
-  }
-  const raw = fromQuery || sessionStorage.getItem(SESSION_KEY);
-  const id = Number(raw);
-  return Number.isInteger(id) && id > 0 ? id : null;
+async function resolveVendorId() {
+  const response=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});
+  if(!response.ok) return null;
+  const {user}=await response.json();
+  if(user?.role!=='vendor'||!Number.isSafeInteger(user.stallId)||user.stallId<=0) return null;
+  sessionStorage.setItem(SESSION_KEY,String(user.stallId));
+  return user.stallId;
 }
 
-function logout() {
-  sessionStorage.removeItem(SESSION_KEY);
-  window.location.assign(LOGIN_PAGE);
+async function logout() {
+  const me=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'}).then(r=>r.json());
+  const response=await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':me.csrfToken||''},body:'{}'});
+  if(!response.ok) { window.alert('Sign out failed. Please try again.'); return; }
+  sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem('token');localStorage.removeItem('cart');
+  window.location.replace('/index.html#login');
 }
 
 /* ── API ────────────────────────────────────────────────── */
@@ -364,7 +366,7 @@ async function init() {
   cacheElements();
   bindEvents();
 
-  state.vendorId = resolveVendorId();
+  state.vendorId = await resolveVendorId();
   if (state.vendorId === null) {
     showSignedOut();
     return;

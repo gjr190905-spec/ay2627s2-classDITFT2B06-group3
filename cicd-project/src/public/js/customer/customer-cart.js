@@ -1,4 +1,3 @@
-requireCustomerAuth();
 const ORDERS_PAGE = 'orders.html';
 const MAX_QUANTITY = 20;
 
@@ -64,7 +63,7 @@ async function apiRequest(path, { method = 'GET', body, requiresAuth = false } =
     headers['Content-Type'] = 'application/json';
   }
 
-  const response = await fetch(path, {
+  const response = await mlCustomerFetch(path, {
     method,
     headers,
     body: body ? JSON.stringify(body) : undefined,
@@ -512,10 +511,7 @@ document.getElementById('clear-confirm').addEventListener('click', () => {
 
 // ── Page load ────────────────────────────────────────────
 async function loadPage() {
-  if (!localStorage.getItem(TOKEN_KEY)) {
-    window.location.href = LOGIN_PAGE;
-    return;
-  }
+  if (!await requireCustomerAuth()) return;
 
   cart = readCart();
 

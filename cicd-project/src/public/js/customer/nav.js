@@ -53,37 +53,22 @@ function hasValidToken() {
   }
 }
 
-function requireCustomerAuth() {
-  if (!hasValidToken()) {
-    window.location.replace(LOGIN_PAGE);
-    throw new Error('Redirecting to login.');
-  }
+function portalFor(user) {
+  return user?.role==='vendor'?'/index.html#vendor':user?.role==='admin'?'/index.html#admin':user?.role==='staff'?'/index.html#profile':LOGIN_PAGE;
 }
-
 function enforceRouteGuard() {
-  if (!hasValidToken() && PROTECTED_PAGES.includes(currentPage())) {
-    window.location.replace(LOGIN_PAGE);
-  }
+  if (mlNavUser && mlNavUser.role!=='customer') { window.location.replace(portalFor(mlNavUser)); return false; }
+  if (!mlNavUser && PROTECTED_PAGES.includes(currentPage())) { window.location.replace(LOGIN_PAGE); return false; }
+  return true;
 }
-
-window.addEventListener('popstate', () => {
-  enforceRouteGuard();
-  if (!window.location.hash) renderNav();
-});
-
-window.addEventListener('pageshow', (event) => {
-  if (!event.persisted) return;
-  enforceRouteGuard();
-  renderNav();
-});
-
-window.addEventListener('storage', (event) => {
-  if (event.key === TOKEN_KEY) {
-    enforceRouteGuard();
-    renderNav();
-  } else if (event.key === CART_KEY) {
-    refreshCartBadge();
-  }
+async function requireCustomerAuth() {
+  await mlNavSession();
+  return !!mlNavUser && mlNavUser.role==='customer' && enforceRouteGuard();
+}
+window.addEventListener('popstate',()=>{void mlNavSession();});
+window.addEventListener('storage',event=>{
+  if(event.key===TOKEN_KEY||event.key===SIGNED_OUT_KEY) void mlNavSession();
+  if(event.key===CART_KEY) refreshCartBadge();
 });
 
 // ── 3. Nav HTML ──────────────────────────────────────────
@@ -105,7 +90,7 @@ const mlNavIcon = (d) =>
 
 function buildNavHTML() {
   const page = currentPage(),
-    signed = !isSignedOutLocked() && (!!mlNavUser || hasValidToken()),
+    signed = mlNavUser?.role === 'customer',
     count = getCartCount();
   const active = (p) => (p ? ' aria-current="page"' : '');
   return `<a class="skip-link" href="#main">Skip to main content</a>
@@ -113,7 +98,7 @@ function buildNavHTML() {
   <header class="ml-header"><div class="ml-header-inner">
   <a class="ml-brand" href="/index.html" aria-label="Makan Liao homepage"><img src="/makan-app/makan-liao-logo.png" alt="Makan Liao?" /></a>
   <nav class="ml-links" id="ml-main-links" aria-label="Main navigation">
-  <a href="/index.html">Home</a><a href="/customer/menu.html"${active(['menu.html', 'stall-menu.html'].includes(page))}>Food Stalls</a><a href="/index.html#how">How It Works</a><a href="/customer/orders.html"${active(page === 'orders.html')}>Orders</a>
+  <a href="/index.html">Home</a><a href="/customer/menu.html"${active(['menu.html', 'stall-menu.html'].includes(page))}>Food Stalls</a><a href="/index.html#how">How It Works</a>${signed?`<a href="/customer/orders.html"${active(page === 'orders.html')}>Orders</a>`:''}
   ${signed ? '' : '<a class="ml-mobile-auth" href="/index.html#login">Sign In</a><a class="ml-mobile-auth" href="/index.html#signup">Sign Up</a>'}</nav>
   <div class="ml-actions">${
     signed
@@ -150,79 +135,61 @@ async function mlNavRequest(url, method = 'GET') {
 }
 
 // ── 4. Auth: session sync + backend validation ───────────
-async function syncAuthWithBackend() {
-  if (!hasValidToken()) {
-    localStorage.removeItem(TOKEN_KEY);
-    return;
-  }
-  if (!window.MakanLiveBridge?.request) return;
-  try {
-    const res = await window.MakanLiveBridge.request('/api/auth/me', { method: 'GET' });
-    if (!res?.user || !hasValidToken()) {
-      localStorage.removeItem(TOKEN_KEY);
-      renderNav();
-    }
-  } catch {}
+let mlSessionPromise = null;
+async function mlRefreshBearer() {
+  if (!mlNavUser || !mlNavCsrf) return null;
+  const auth = await mlNavRequest('/api/auth/token','POST');
+  if (!auth.accessToken) throw new Error('Server did not issue a token.');
+  localStorage.setItem(TOKEN_KEY,auth.accessToken);
+  return auth.accessToken;
 }
-
-async function mlNavSession() {
-  if (isSignedOutLocked()) {
-    const wasShowingUser = !!mlNavUser;
-    mlNavUser = null;
-    if (wasShowingUser) renderNav();
-    return;
-  }
-  try {
-    const data = await mlNavRequest('/api/auth/me');
-    const previous = !!mlNavUser;
-    mlNavUser = data.user || null;
-    mlNavCsrf = data.csrfToken || null;
-
-    if (mlNavUser && !hasValidToken()) {
-      try {
-        const auth = await mlNavRequest('/api/auth/token', 'POST');
-        if (auth.accessToken) localStorage.setItem(TOKEN_KEY, auth.accessToken);
-      } catch {
-      }
-    }
-
-    if (previous !== !!mlNavUser || (mlNavUser && !document.getElementById('ml-avatar')))
+function mlNavSession() {
+  if (mlSessionPromise) return mlSessionPromise;
+  mlSessionPromise=(async()=>{
+    try {
+      const data=await mlNavRequest('/api/auth/me');
+      mlNavUser=data.user||null;
+      mlNavCsrf=data.csrfToken||null;
+      if(mlNavUser) localStorage.removeItem(SIGNED_OUT_KEY);
+      if (!mlNavUser) localStorage.removeItem(TOKEN_KEY);
+      if (!enforceRouteGuard()) return false;
+      if (mlNavUser && !hasValidToken()) await mlRefreshBearer();
       renderNav();
-    if (!mlNavUser) return;
-
-    const name = mlNavUser.displayName || mlNavUser.name || 'My Profile';
-    const avatar = document.getElementById('ml-avatar'),
-      username = document.getElementById('ml-username');
-    if (username) username.textContent = name.split(' ')[0];
-    if (avatar) {
-      avatar.textContent = name.charAt(0).toUpperCase();
-      try {
-        const profile = await mlNavRequest('/api/profile');
-        const src = profile.user?.avatarUrl || profile.profile?.avatarUrl || profile.avatarUrl;
-        if (typeof src === 'string' && src.startsWith('/api/profile/avatar?v=')) {
-          const img = document.createElement('img');
-          img.src = src;
-          img.alt = '';
-          avatar.replaceChildren(img);
-        }
-      } catch {
-        /* initial remains */
+      if (!mlNavUser) return true;
+      const name=mlNavUser.displayName||mlNavUser.name||'My Profile';
+      const avatar=document.getElementById('ml-avatar'), username=document.getElementById('ml-username');
+      if(username) username.textContent=name.split(' ')[0];
+      if(avatar) {
+        avatar.textContent=name.charAt(0).toUpperCase();
+        try {
+          const profile=await mlNavRequest('/api/profile');
+          const src=profile.user?.avatarUrl;
+          if(typeof src==='string'&&src.startsWith('/api/profile/avatar?v=')) {
+            const img=document.createElement('img');img.src=src;img.alt='';avatar.replaceChildren(img);
+          }
+        } catch {}
       }
+      void mlNavRefreshNotes();
+      return true;
+    } catch(error) {
+      // A network/server failure is not proof of authentication; do not unlock private pages.
+      mlNavUser=null;mlNavCsrf=null;renderNav();
+      if(PROTECTED_PAGES.includes(currentPage())) {
+        document.querySelector('main')?.setAttribute('inert','');
+        document.getElementById('site-nav-mount')?.insertAdjacentHTML('afterend','<p role="alert">Could not verify your session. Refresh to try again.</p>');
+      }
+      return false;
     }
-    await mlNavRefreshNotes();
-  } catch (err) {
-    if (err && err.status === 401) {
-      // Backend says we're not signed in: believe it.
-      mlNavUser = null;
-      mlNavCsrf = null;
-      try {
-        localStorage.removeItem(TOKEN_KEY);
-      } catch {}
-      renderNav();
-      enforceRouteGuard();
-    }
-    /* any other error: retain existing navigation during server failure */
-  }
+  })().finally(()=>{mlSessionPromise=null;});
+  return mlSessionPromise;
+}
+async function mlCustomerFetch(path, options={}) {
+  if (!await requireCustomerAuth()) throw new Error('Customer session required.');
+  const token = await mlRefreshBearer();
+  const headers = new Headers(options.headers||{});
+  headers.set('Authorization',`Bearer ${token}`);
+  if(mlNavCsrf) headers.set('X-CSRF-Token',mlNavCsrf);
+  return fetch(path,{...options,headers,credentials:'same-origin',cache:'no-store'});
 }
 
 async function mlNavRefreshNotes() {
@@ -377,9 +344,7 @@ const mlStyle = document.createElement('link');
 mlStyle.rel = 'stylesheet';
 mlStyle.href = '/customer-styles/shared-navigation.css';
 document.head.append(mlStyle);
-enforceRouteGuard();
 renderNav();
 mlNavSession();
-syncAuthWithBackend();
 setInterval(mlNavRefreshNotes, 4000);
 window.addEventListener('pageshow', mlNavSession);

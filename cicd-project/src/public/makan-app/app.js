@@ -119,7 +119,19 @@ async function uploadProfilePhoto(file) {
   }
 }
 async function refreshCount(){if(state.user?.role==='customer'){try{state.cartCount=(await request('/api/cart')).count;}catch{state.cartCount=0;}}else state.cartCount=0;}
+function portalPage(page) {
+  const role=state.user?.role;
+  if(role==='vendor'||role==='admin'||role==='staff') {
+    const own=role==='staff'?'profile':role;
+    return ['profile','info',own].includes(page) ? page : own;
+  }
+  if (['vendor','admin'].includes(page)) return role==='customer'?'home':'login';
+  if (!role && ['cart','orders','order','profile'].includes(page)) return 'login';
+  if (role==='customer' && ['login','signup'].includes(page)) return 'home';
+  return page;
+}
 function navTo(page,opts={}){
+  page=portalPage(page);
   if(page==='cart'){
     window.location.href='/customer/cart.html';
     return;
@@ -154,15 +166,16 @@ function navItem(page, label) {
 }
 function shell(content){
   const user=state.user,role=user?.role;
-  const mainNav=`${navItem('home','Home')}${navItem('explore','Food Stalls')}${navItem('how','How It Works')}${navItem('orders','Orders')}${role==='vendor'?navItem('vendor','Vendor Desk'):''}${role==='admin'?navItem('admin','Admin'):''}${!user?`<button class="nav-link nav-auth" data-page="login">Sign In</button><button class="nav-link nav-auth" data-page="signup">Sign Up</button>`:''}`;
+  const customerNav=`${navItem('home','Home')}${navItem('explore','Food Stalls')}${navItem('how','How It Works')}${role==='customer'?navItem('orders','Orders'):''}`;
+  const mainNav=role==='vendor'?`${navItem('vendor','Vendor Desk')}${user.stallId?'<a class="nav-link" href="/vendor/dashboard.html">Stall Orders</a>':''}${navItem('profile','My Profile')}`:role==='admin'?`${navItem('admin','Admin')}${navItem('profile','My Profile')}`:role==='staff'?navItem('profile','My Profile'):`${customerNav}${!user?`<button class="nav-link nav-auth" data-page="login">Sign In</button><button class="nav-link nav-auth" data-page="signup">Sign Up</button>`:''}`;
   return `<div class="topbar">MADE FOR SP STUDENTS & STAFF <span>|</span> ORDER TOGETHER, SAVE MORE <span>|</span> COLLECT AT YOUR CAMPUS CANTEEN</div>
   <header class="site-header"><div class="container header-inner">
-    <button class="brand" data-page="home" aria-label="Makan Liao homepage"><img src="/makan-app/makan-liao-logo.png" alt="Makan Liao?" /></button>
+    <button class="brand" data-page="${role==='vendor'?'vendor':role==='admin'?'admin':role==='staff'?'profile':'home'}" aria-label="Makan Liao homepage"><img src="/makan-app/makan-liao-logo.png" alt="Makan Liao?" /></button>
     <nav class="nav-links ${state.mobileOpen?'open':''}" aria-label="Main navigation">${mainNav}</nav>
-    <div class="header-actions"><button class="icon-btn header-search" data-action="focusSearch" title="Search stalls" aria-label="Search stalls">${ico('search')}</button>
+    <div class="header-actions">${!role||role==='customer'?`<button class="icon-btn header-search" data-action="focusSearch" title="Search stalls" aria-label="Search stalls">${ico('search')}</button>`:''}
 ${user?`<button type="button" class="icon-btn pickup-bell" aria-label="Pickup notifications" aria-expanded="false" aria-controls="pickup-list"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20a2 2 0 0 0 4 0"/></svg><span class="pickup-count"></span></button><section id="pickup-list" aria-label="Pickup notifications" hidden></section>`:''}${role==='customer'?`<button class="icon-btn" data-page="cart" aria-label="Shopping cart">${ico('basket')}${state.cartCount?`<span class="cart-count">${state.cartCount}</span>`:''}</button>`:''}
     ${user?`<button class="avatar-btn" data-page="profile" title="My profile"><span class="avatar">${user.avatarUrl?`<img src="${esc(user.avatarUrl)}" alt="" />`:esc(user.displayName.charAt(0).toUpperCase())}</span><span class="username">${esc(user.displayName.split(' ')[0])}</span></button>`:`<button class="btn btn-outline btn-sm" data-page="login">Sign In</button><button class="btn btn-sm signup-nav" data-page="signup">Sign Up</button>`}
-    <button class="icon-btn mobile-menu" data-action="toggleMenu" aria-label="Toggle menu">${ico('menu')}</button></div>
+    ${user&&state.page!=='profile'?`<button class="btn btn-outline btn-sm" data-action="logout">Sign out</button>`:''}<button class="icon-btn mobile-menu" data-action="toggleMenu" aria-label="Toggle menu">${ico('menu')}</button></div>
   </div></header><main class="main" id="content">${content}</main>
   <footer class="site-footer"><div class="container footer-inner"><button class="footer-brand" data-page="home"><img src="/makan-app/makan-liao-logo.png" alt="Makan Liao?"/></button><span class="footer-brief">A campus food ordering platform for Singapore Polytechnic students and staff.</span><div class="footer-links"><button data-info="about">About</button><button data-info="help">Help & Support</button><button data-info="terms">Terms</button><button data-info="privacy">Privacy</button></div></div></footer>`;
 }
@@ -512,7 +525,7 @@ function vendorPage(d){
   return `<tr><td><strong>${esc(o.order_number)}</strong><div class="muted tiny">${esc(o.customer_name)}</div></td><td>${esc(prettyTime(o.pickup_at))}</td><td><strong>${money(o.total_cents)}</strong></td><td>${tagStatus(o.status)}</td><td><div class="row-actions">${next?`<button class="btn btn-sm ${next[0]==='READY'?'btn-green':''}" data-vendorstatus="${o.id}" data-status="${next[0]}">${esc(next[1])}</button>`:''}<button class="btn btn-sm btn-secondary" data-order="${o.id}">Details</button>${['PLACED','ACCEPTED','PREPARING'].includes(o.status)?`<button class="btn btn-sm btn-quiet" data-vendorstatus="${o.id}" data-status="CANCELLED">Cancel</button>`:''}</div></td></tr>`;}).join('')}</tbody></table></div>`:empty('No orders yet','New orders from customers will appear here.','vendor','Refresh dashboard')}</section>`:
   state.vendorTab==='menu'?`<section class="panel"><div class="panel-header"><div><h2>Menu management</h2><p>Edit prices, availability and descriptions.</p></div><button class="btn btn-sm" data-action="addMenu">${ico('plus')} Add item</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Available</th><th>Manage</th></tr></thead><tbody>${d.menu.map(i=>`<tr><td><strong>${esc(i.name)}</strong><div class="tiny muted" style="max-width:250px">${esc(i.description)}</div></td><td>${esc(i.category)}</td><td>${money(i.price_cents)}</td><td>${i.is_available?'<span class="tag tag-green">Available</span>':'<span class="tag tag-grey">Paused</span>'}</td><td><div class="row-actions"><button class="btn btn-sm btn-secondary" data-editmenu="${i.id}">${ico('edit')} Edit</button><button class="btn btn-sm btn-quiet" data-togglemenu="${i.id}" data-available="${i.is_available?'false':'true'}">${i.is_available?'Pause':'Enable'}</button></div></td></tr>`).join('')}</tbody></table></div></section>`:
   `<section class="panel"><div class="panel-header"><div><h2>Stall operations</h2><p>Control availability and per-slot pickup capacity.</p></div></div><form id="vendorSettingsForm"><div class="form-field"><label for="vendor-open">Accepting orders</label><select id="vendor-open" name="isOpen"><option value="true" ${d.stall.is_open?'selected':''}>Open for orders</option><option value="false" ${!d.stall.is_open?'selected':''}>Temporarily closed</option></select></div><div class="form-field"><label for="vendor-capacity">Maximum orders per pickup slot</label><input id="vendor-capacity" name="capacityPerSlot" type="number" min="1" max="60" value="${d.stall.capacity_per_slot}" required/><span class="form-help">This controls how many orders customers can reserve in each 30-minute pickup slot.</span></div><button class="btn" type="submit">Save stall settings ${ico('check')}</button></form></section>`;
-  return `<div class="container desk desk-vendor"><div class="dashboard-head"><div><div class="overline">Vendor desk · ${esc(d.stall.court_name)}</div><h1>${esc(d.stall.name)}</h1><p>${counts.new===1?'1 order awaits acceptance.':counts.new+' orders await acceptance.'}</p></div><div class="flex-wrap">${d.stall.is_open?'<span class="tag tag-green">Accepting orders</span>':'<span class="tag tag-grey">Orders paused</span>'}<button class="btn btn-secondary btn-sm" data-stall="${d.stall.id}">View storefront ${ico('external')}</button></div></div><div class="stat-grid"><div class="stat"><span class="desk-metric-label">${ico('receipt')} New orders</span><strong>${counts.new}</strong></div><div class="stat"><span class="desk-metric-label">${ico('clock')} Active orders</span><strong>${counts.active}</strong></div><div class="stat"><span class="desk-metric-label">${ico('cloche')} Ready for pickup</span><strong>${counts.ready}</strong></div><div class="stat"><span class="desk-metric-label">${ico('check')} Collected</span><strong>${counts.completed}</strong></div></div><div class="tab-row">${[['orders','Orders'],['scanner','Collection Scanner'],['menu','Menu & availability'],['settings','Stall settings'],['feedback','Reviews']].map(([id,label])=>`<button class="tab-btn ${state.vendorTab===id?'active':''}" aria-pressed="${state.vendorTab===id}" data-vendortab="${id}">${ico(({orders:'receipt',scanner:'phone',menu:'bowl',settings:'sliders',overview:'shop',accounts:'user',stalls:'shop',feedback:'receipt'})[id])} ${label}</button>`).join('')}</div>${integrationBanner}${state.vendorTab==='scanner'?scannerPage():section}${vendorWeeklyPanel(d.weeklyStats,d.weeklyStatsError)}</div>`;
+  return `<div class="container desk desk-vendor"><div class="dashboard-head"><div><div class="overline">Vendor desk · ${esc(d.stall.court_name)}</div><h1>${esc(d.stall.name)}</h1><p>${counts.new===1?'1 order awaits acceptance.':counts.new+' orders await acceptance.'}</p></div><div class="flex-wrap">${d.stall.is_open?'<span class="tag tag-green">Accepting orders</span>':'<span class="tag tag-grey">Orders paused</span>'}<button class="btn btn-secondary btn-sm" data-stall="${d.stall.id}">View storefront ${ico('external')}</button></div></div><div class="stat-grid"><div class="stat"><span class="desk-metric-label">${ico('receipt')} New orders</span><strong>${counts.new}</strong></div><div class="stat"><span class="desk-metric-label">${ico('clock')} Active orders</span><strong>${counts.active}</strong></div><div class="stat"><span class="desk-metric-label">${ico('cloche')} Ready for pickup</span><strong>${counts.ready}</strong></div><div class="stat"><span class="desk-metric-label">${ico('check')} Collected</span><strong>${counts.completed}</strong></div></div><div class="tab-row">${state.user?.stallId?'<a class="btn btn-secondary btn-sm" href="/vendor/home.html">Stall operations</a>':''}${[['orders','Orders'],['scanner','Collection Scanner'],['menu','Menu & availability'],['settings','Stall settings'],['feedback','Reviews']].map(([id,label])=>`<button class="tab-btn ${state.vendorTab===id?'active':''}" aria-pressed="${state.vendorTab===id}" data-vendortab="${id}">${ico(({orders:'receipt',scanner:'phone',menu:'bowl',settings:'sliders',overview:'shop',accounts:'user',stalls:'shop',feedback:'receipt'})[id])} ${label}</button>`).join('')}</div>${integrationBanner}${state.vendorTab==='scanner'?scannerPage():section}${vendorWeeklyPanel(d.weeklyStats,d.weeklyStatsError)}</div>`;
 }
 function adminPage(d){const integrationBanner=d._integrationPending?'<div class="note-box" role="status">Administrator account and order totals are unavailable. Displayed metrics are not live.</div>':'';const section=state.adminTab==='feedback'?'<div data-role-review-slot="admin"></div>':state.adminTab==='overview'?`<section class="panel"><div class="panel-header"><div><h2>Platform overview</h2><p>Metrics loaded from the connected backend where available.</p></div></div><div class="stat-grid" style="margin-bottom:0"><div class="stat"><span class="desk-metric-label">${ico('user')} Accounts</span><strong>${d.counts.users}</strong></div><div class="stat"><span class="desk-metric-label">${ico('shop')} Stalls</span><strong>${d.counts.stalls}</strong></div><div class="stat"><span class="desk-metric-label">${ico('receipt')} All orders</span><strong>${d.counts.orders}</strong></div><div class="stat"><span class="desk-metric-label">${ico('clock')} Active orders</span><strong>${d.counts.active_orders}</strong></div></div><div class="note-box" style="margin-top:20px">Only connected endpoints provide live figures. Unavailable features remain pending until their backend is merged.</div></section>`:
   state.adminTab==='accounts'?`<section class="panel"><div class="panel-header"><div><h2>Account permissions</h2><p>Manage roles and vendor stall assignments.</p></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Account</th><th>Role</th><th>Assigned stall</th><th>Enabled</th><th>Action</th></tr></thead><tbody>${d.users.map(u=>`<tr data-userrow="${u.id}"><td><strong>${esc(u.displayName)}</strong><div class="muted tiny">${esc(u.email)}</div></td><td><select class="role-select" aria-label="Role for ${esc(u.displayName)}">${['customer','vendor','admin'].map(role=>`<option value="${role}" ${u.role===role?'selected':''}>${titleCase(role)}</option>`).join('')}</select></td><td><select class="stall-select" aria-label="Assigned stall for ${esc(u.displayName)}"><option value="">None</option>${d.stalls.map(s=>`<option value="${s.id}" ${u.stallId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></td><td><select class="active-select" aria-label="Account status for ${esc(u.displayName)}"><option value="true" ${u.active?'selected':''}>Enabled</option><option value="false" ${!u.active?'selected':''}>Disabled</option></select></td><td><button class="btn btn-sm btn-secondary" data-saveuser="${u.id}" ${u.id===state.user.id?'disabled':''}>Save</button></td></tr>`).join('')}</tbody></table></div><p class="help-note">Your own admin account cannot be modified through this form. Inactive accounts cannot sign in.</p></section>`:
@@ -611,14 +624,11 @@ async function render() {
   if(closePickupCamera)closePickupCamera();
   const turn=++renderId;
   const root=$('#app');
-  if(state.page==='orders' && state.user?.role==='vendor'){
-    state.page='vendor';state.vendorTab='orders';
+  const allowedPage=portalPage(state.page);
+  if (allowedPage!==state.page) {
+    state.page=allowedPage;
+    window.history.replaceState(null,'',`#${allowedPage}`);
   }
-  if(['cart','orders'].includes(state.page)&&state.user?.role!=='customer'){state.page='login';}
-  if(state.page==='order' && !state.user){state.page='login';}
-  if(state.page==='profile'&&!state.user)state.page='login';
-  if(state.page==='vendor'&&state.user?.role!=='vendor')state.page=state.user?'profile':'login';
-  if(state.page==='admin'&&state.user?.role!=='admin')state.page=state.user?'profile':'login';
   root.innerHTML=shell('<div class="loading">Preparing the page…</div>');
   try {
     let html='';
@@ -697,8 +707,8 @@ document.addEventListener('click',event=>{
   if(d.page){if(d.page==='forward'){state.forwardReceiptId=null;state.forwardClaimId=null;}if(d.page==='explore'){state.query='';state.selectedCourt=0;state.cuisine='All';navTo('explore',{court:d.catalogueCourt||''});return;}navTo(d.page);return;}
   if(d.courtBack!==undefined){state.cuisine='All';state.query='';navTo('explore',{selectedCourt:Number(d.courtBack)||0,focusStalls:true});return;}
   if(d.court){state.selectedCourt=Number(d.court);state.cuisine='All';state.query='';navTo('explore',{focusStalls:true});return;}
-  if(d.stall){window.location.href='/customer/stall-menu.html?id='+Number(d.stall);return;}
-  if(d.order){navTo('order',{orderId:Number(d.order)});return;}
+  if(d.stall){if(state.user?.role==='vendor'){window.location.href='/stall.html?vendorId='+Number(state.user.stallId);return;}window.location.href='/customer/stall-menu.html?id='+Number(d.stall);return;}
+  if(d.order){if(state.user?.role==='vendor'){window.location.href='/vendor/dashboard.html';return;}navTo('order',{orderId:Number(d.order)});return;}
   if(d.dish){run(()=>openDish(Number(d.dish),e));return;}
   if(d.dishsize&&state.dish){state.dish.selection.size=d.dishsize;renderDish();return;}
   if(d.action==='closeDish'){if(e.classList.contains('dish-scrim')||e.closest('.dish-close'))closeDish();return;}
@@ -846,7 +856,7 @@ if(signupRoot){
 async function init(){
   try{
     await refreshMe();
-    await loadCatalog();
+    if(!state.user || state.user.role==='customer') await loadCatalog();
     await refreshCount();
     
     const urlPage = new URLSearchParams(location.search).get('page');
@@ -869,6 +879,13 @@ async function init(){
     $('#app').innerHTML=`<main class="container"><div class="page-head"><h1>Unable to start the app.</h1><p>${esc(error.message)}</p><button class="btn" data-action="reload">Reload</button></div></main>`;
   }
 }
+window.addEventListener('hashchange',()=>{
+  const [page,id]=location.hash.slice(1).split('/');
+  if(['home','how','info','login','signup','profile','cart','orders','stall','order','vendor','admin'].includes(page)) {
+    navTo(page,{...(page==='stall'?{stallId:Number(id)||1}:{}),...(page==='order'?{orderId:Number(id)||1}:{})});
+  }
+});
+window.addEventListener('pageshow',event=>{if(event.persisted) run(async()=>{await refreshMe();await render();});});
 init();
 
 // Refresh the vendor-sponsored-meal queue while it is on screen.
