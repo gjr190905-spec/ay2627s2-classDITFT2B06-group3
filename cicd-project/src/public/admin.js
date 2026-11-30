@@ -521,6 +521,9 @@ function showAdminSection() {
   accounts.hidden = !showAccounts;
   stalls.hidden = !showStalls;
   if (!overview.hidden) loadStallAlerts();
+  if (window.location.hash === '#orders' && !overviewDetail.open) {
+    void showOverviewDetail(overview.querySelector('[data-metric=active]'));
+  }
 
   const currentLink = showReviews ? reviewsLink : showStalls ? stallsLink : showAccounts ? accountsLink : overviewLink;
   for (const link of [overviewLink, accountsLink, stallsLink, reviewsLink]) {

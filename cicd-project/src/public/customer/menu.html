@@ -67,20 +67,30 @@
           <p class="stalls__count" id="stall-count" role="status">6 stalls found</p>
         </div>
 
-        <form class="search" id="search-form" role="search">
-          <label class="search__label" for="stall-search">Search for a stall or cuisine</label>
-          <input
-            class="search__input"
-            id="stall-search"
-            name="q"
-            type="search"
-            placeholder="Search for a stall or cuisine"
-            autocomplete="off"
-            maxlength="100"
-          />
-          <button type="submit" class="button button--primary">Search</button>
-        </form>
-
+        <section class="result-filter-panel" aria-labelledby="filter-panel-title">
+          <div class="result-filter-heading">
+            <div>
+              <p class="result-filter-kicker">FIND YOUR NEXT FAVOURITE</p>
+              <h3 id="filter-panel-title">Make it your meal.</h3>
+              <p class="result-filter-hint">Find a stall, dish or cuisine that suits your break.</p>
+            </div>
+            <button type="button" class="result-reset" id="clear-filters">Clear all filters</button>
+          </div>
+          <div class="result-filter-fields">
+            <div class="result-court-filter">
+              <label for="result-court">Food court</label>
+              <select id="result-court"><option value="">All food courts</option></select>
+            </div>
+            <form class="search" id="search-form" role="search">
+              <label class="result-field-label" for="stall-search">Search stalls &amp; dishes</label>
+              <div class="result-search-box">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5" stroke-linecap="round"/></svg>
+                <input class="search__input" id="stall-search" name="q" type="search" placeholder="Try yogurt, noodles or Japanese" autocomplete="off" maxlength="100" />
+                <button type="submit" class="button button--primary">Search <span aria-hidden="true">→</span></button>
+              </div>
+            </form>
+          </div>
+          <div class="result-cuisine-heading">Browse by cuisine</div>
         <ul class="chip-list" id="cuisine-list" aria-label="Filter by cuisine">
           <li><button type="button" class="chip" data-cuisine="all" aria-pressed="true">All</button></li>
           <li><button type="button" class="chip" data-cuisine="breakfast" aria-pressed="false">Breakfast</button></li>
@@ -89,7 +99,17 @@
           <li><button type="button" class="chip" data-cuisine="japanese" aria-pressed="false">Japanese</button></li>
           <li><button type="button" class="chip" data-cuisine="western" aria-pressed="false">Western</button></li>
           <li><button type="button" class="chip" data-cuisine="noodles" aria-pressed="false">Noodles</button></li>
+          <li><button type="button" class="chip" data-cuisine="local" aria-pressed="false">Local</button></li>
+          <li><button type="button" class="chip" data-cuisine="asian" aria-pressed="false">Asian</button></li>
+          <li><button type="button" class="chip" data-cuisine="vegetarian" aria-pressed="false">Vegetarian</button></li>
+          <li><button type="button" class="chip" data-cuisine="beverages" aria-pressed="false">Beverages</button></li>
+          <li><button type="button" class="chip" data-cuisine="snacks-desserts" aria-pressed="false">Snacks &amp; Desserts</button></li>
         </ul>
+          <div class="result-active-row">
+            <span class="result-active-label">Active filters</span>
+            <div class="result-filter-summary" id="result-filter-summary" aria-live="polite">All stalls</div>
+          </div>
+        </section>
 
         <!-- Messages for loading, empty and failed states. JS toggles the hidden attribute. -->
         <p class="message" id="stall-loading" role="status">Loading stalls...</p>

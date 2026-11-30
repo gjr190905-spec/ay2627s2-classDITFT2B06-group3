@@ -1245,3 +1245,27 @@
   height: 100%;
   object-fit: cover;
 }
+
+/* Match the shared Makan Liao account header; vendor body and tabs are unchanged. */
+.vd-page .vd-header{position:relative;top:auto;z-index:40;background:#fffdfb;border:0;border-bottom:1px solid #f1e7df;backdrop-filter:none;font-family:var(--ml-font-ui)}
+.vd-header .vd-topbar{background:#b91213;color:#fff;text-align:center;font-size:10px;font-weight:800;letter-spacing:.055em;padding:11px 16px;line-height:1.2}
+.vd-header .vd-topbar span{padding:0 15px;color:rgba(255,255,255,.7)}
+.vd-page .vd-header .vh-header__inner{width:min(1160px,calc(100% - 84px));max-width:none;height:74px;min-height:74px;padding:0;margin:0 auto;gap:25px;flex-wrap:nowrap;justify-content:initial}
+.vd-header .vd-brand{display:flex;align-items:center;width:194px;height:62px;flex:none}
+.vd-header .vd-brand img{width:186px;height:66px;max-width:100%;object-fit:contain;object-position:left center;mix-blend-mode:multiply}
+.vd-header .vd-nav{display:flex;align-items:center;justify-content:center;gap:5px;padding:0;flex:1;min-width:0}
+.vd-header .vd-nav__link{font-size:12px;font-weight:700;letter-spacing:normal;line-height:1.5;padding:11px 15px;white-space:nowrap;color:#211c1c;border-radius:40px}
+.vd-header .vd-nav__link[aria-current="page"]{background:#ba080d;color:#fff}
+.vd-header .vd-nav__link:hover:not([aria-current="page"]){background:#faeee7;color:#ba080d}
+.vd-header .vd-actions{gap:9px;flex:none}
+.vd-header .vd-bell{width:43px;height:43px;background:#fff;border:1px solid #ebddd1}
+.vd-header .vd-bell svg{width:20px;height:20px}
+.vd-header .vd-user{gap:9px;padding:8px 10px;background:#fff5ee;border-color:#eeded9;font-size:12px;font-weight:800;line-height:1.5;white-space:nowrap}
+.vd-header .vd-user__avatar{width:29px;height:29px;font-size:12px;border-radius:10px;background:#ba080d}
+.vd-header .vd-user__name{display:inline}
+.vd-header .vh-logout{min-height:37px;padding:9px 16px;border:1px solid #ba080d;border-radius:11px;background:transparent;color:#ba080d;font-size:12px;font-weight:800;line-height:1.5;white-space:nowrap}
+.vd-header .vh-logout:hover{background:#fff0ea;color:#ba080d}
+@media(max-width:1100px){.vd-page .vd-header .vh-header__inner{width:calc(100% - 52px);gap:12px}.vd-header .vd-nav__link{font-size:11px;padding:10px 11px}}
+@media(max-width:900px){.vd-page .vd-header .vh-header__inner{height:auto;min-height:70px;flex-wrap:wrap;gap:8px;padding:8px 0}.vd-header .vd-nav{order:3;flex:0 0 100%;width:100%;justify-content:flex-start;overflow-x:auto;padding:0 0 3px}.vd-header .vd-actions{margin-left:auto}.vd-header .vd-nav__link{font-size:12px}}
+@media(max-width:680px){.vd-header .vd-topbar{font-size:8px;padding:9px 7px;line-height:1.55}.vd-header .vd-topbar span{padding:0 4px}.vd-page .vd-header .vh-header__inner{width:calc(100% - 30px)}.vd-header .vd-brand{width:126px;height:52px}.vd-header .vd-brand img{width:126px;height:51px}.vd-header .vd-user__name{display:none}.vd-header .vd-actions{gap:5px}.vd-header .vd-bell{width:37px;height:37px}.vd-header .vd-user{padding:6px}.vd-header .vh-logout{padding:7px 9px}}
+@media print{.vd-page .vd-header{display:none}}
