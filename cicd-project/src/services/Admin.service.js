@@ -1,0 +1,87 @@
+const createError = require('http-errors');
+const Admin = require('../models/Admin.model');
+
+function getMetrics() {
+  return Admin.getMetrics();
+}
+
+async function assignStall(accountId, stallId) {
+  const stall = await Admin.assignStall(accountId, stallId);
+  if (!stall) {
+    throw createError(409, 'Choose an existing vendor account and a stall without another owner.');
+  }
+  return stall;
+}
+
+async function updateStall(id, input) {
+  const { stallName, foodCourtId, pickupLocation, description, isOpen, capacityPerSlot } = input;
+  if (typeof stallName !== 'string' || !stallName.trim()) {
+    throw createError(400, 'Stall name is required.');
+  }
+  if (!Number.isInteger(foodCourtId) || foodCourtId < 1 || foodCourtId > 2147483647) {
+    throw createError(400, 'Choose a food court.');
+  }
+  if (typeof pickupLocation !== 'string' || !pickupLocation.trim()) {
+    throw createError(400, 'Pickup location is required.');
+  }
+  if (description != null && typeof description !== 'string') {
+    throw createError(400, 'Description must be text.');
+  }
+  if (isOpen !== undefined && typeof isOpen !== 'boolean') {
+    throw createError(400, 'Choose Open or Closed.');
+  }
+  if (capacityPerSlot !== undefined && (
+    !Number.isInteger(capacityPerSlot) || capacityPerSlot < 1 || capacityPerSlot > 2147483647
+  )) {
+    throw createError(400, 'Default orders per slot must be a positive whole number.');
+  }
+  let updated;
+  try {
+    updated = await Admin.updateStall(id, {
+      stallName: stallName.trim(),
+      foodCourtId,
+      pickupLocation: pickupLocation.trim(),
+      description: description?.trim() || null,
+      isOpen,
+      capacityPerSlot,
+    });
+  } catch (error) {
+    if (error.code === '23503') throw createError(400, 'The selected food court does not exist.');
+    throw error;
+  }
+  if (updated.outcome === 'missing') throw createError(404, 'Stall not found.');
+  if (updated.outcome === 'inactive') throw createError(409, 'An inactive stall cannot be opened.');
+  return updated.stall;
+}
+
+function listMetricRecords(metric) {
+  if (!['accounts', 'stalls', 'today', 'active'].includes(metric)) {
+    throw createError(404, 'Overview metric not found.');
+  }
+  return Admin.listMetricRecords(metric);
+}
+
+async function updateAccounts(changes) {
+  if (!Array.isArray(changes) || !changes.length) {
+    throw createError(400, 'Choose at least one account change.');
+  }
+  const seen = new Set();
+  for (const change of changes) {
+    const { id, role, isActive } = change ?? {};
+    if (!Number.isInteger(id) || id < 1 || id > 2147483647 || seen.has(id)) {
+      throw createError(400, 'Each account must have a unique valid ID.');
+    }
+    if (role !== undefined && !['customer', 'staff', 'vendor', 'admin'].includes(role)) {
+      throw createError(400, 'Role must be customer, staff, vendor, or admin.');
+    }
+    if ((isActive !== undefined && typeof isActive !== 'boolean') || (role === undefined && isActive === undefined)) {
+      throw createError(400, 'Provide a role or a valid active status for each account.');
+    }
+    seen.add(id);
+  }
+  const saved = await Admin.updateAccounts([...changes].sort((a, b) => a.id - b.id));
+  if (!saved) throw createError(409, 'An account no longer exists. No changes were saved.');
+  return { updated: changes.length };
+}
+
+module.exports = { updateAccounts, listMetricRecords, getMetrics, assignStall, updateStall };

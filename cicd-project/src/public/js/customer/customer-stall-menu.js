@@ -354,7 +354,7 @@ async function syncCustomerAuth() {
 }
 
 async function loadPage() {
-  if (!await mlNavSession()) return;
+  void mlNavSession();
   const stallId = new URLSearchParams(window.location.search).get('id');
   if (!stallId || !/^[1-9]\d{0,9}$/.test(stallId)) {
     showPageError('That stall link is not valid.');
