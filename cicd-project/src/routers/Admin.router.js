@@ -7,7 +7,10 @@ const {
   listUnownedStalls,
   listStalls,
   listFoodCourts,
+  createStall,
   updateStall,
+  updateStallStatus,
+  deleteStall,
   listAccounts,
   updateAccounts,
   updateAccountStatus,
@@ -24,7 +27,10 @@ router.patch('/accounts/:id/role', updateAccountRole);
 
 router.get('/food-courts', listFoodCourts);
 router.get('/stalls', listStalls);
+router.post('/stalls', createStall);
 router.patch('/stalls/:id', updateStall);
+router.patch('/stalls/:id/status', updateStallStatus);
+router.delete('/stalls/:id', deleteStall);
 router.get('/stalls/unowned', listUnownedStalls);
 router.put('/accounts/:id/stalls/:stallId', assignStall);
 router.get('/alerts', listStallAlerts);

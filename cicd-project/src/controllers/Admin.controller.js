@@ -74,12 +74,24 @@ async function listFoodCourts(req, res) {
   res.json(await Admin.listFoodCourts());
 }
 
-async function updateStall(req, res) {
-  const { id } = req.params;
+async function createStall(req, res) {
+  const stall = await adminService.createStall(req.body ?? {});
+  res.status(201).json(stall);
+}
+
+function parseStallId(id) {
   if (!/^[1-9]\d*$/.test(id) || Number(id) > 2147483647) {
     throw createError(400, 'Stall ID must be a positive integer.');
   }
-  res.json(await adminService.updateStall(Number(id), req.body ?? {}));
+  return Number(id);
+}
+
+async function updateStall(req, res) {
+  res.json(await adminService.updateStall(parseStallId(req.params.id), req.body ?? {}));
+}
+
+async function updateStallStatus(req, res) {
+  res.json(await adminService.updateStallStatus(parseStallId(req.params.id), req.body?.isActive));
 }
 
 async function listMetricRecords(req, res) {
@@ -96,4 +108,9 @@ async function listStallAlerts(req, res) {
   res.json(await Admin.listStallAlerts());
 }
 
-module.exports = { listStallAlerts, updateAccounts, listMetricRecords, listFoodCourts, updateStall, listStalls, listUnownedStalls, assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };
+async function deleteStall(req, res) {
+  await adminService.deleteStall(parseStallId(req.params.id));
+  res.status(204).end();
+}
+
+module.exports = { deleteStall, updateStallStatus, createStall, listStallAlerts, updateAccounts, listMetricRecords, listFoodCourts, updateStall, listStalls, listUnownedStalls, assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };

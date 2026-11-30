@@ -120,6 +120,32 @@ async function listFoodCourts() {
   return rows;
 }
 
+async function createStall({ stallName, foodCourtId, pickupLocation, description, capacityPerSlot }) {
+  const { rows } = await pool.query(
+    `INSERT INTO "Vendor"
+       ("stallName", "foodCourtId", "pickupLocation", "description", "capacityPerSlot", "isOpen")
+     VALUES ($1, $2, $3, $4, $5, FALSE)
+     RETURNING "id", "stallName", "isOpen"`,
+    [stallName, foodCourtId, pickupLocation, description, capacityPerSlot],
+  );
+  return rows[0];
+}
+
+async function updateStallStatus(id, isActive) {
+  const { rows } = await pool.query(
+    `UPDATE "Vendor"
+     SET "isActive" = $2,
+         "isOpen" = CASE WHEN $2 AND "isActive" THEN "isOpen" ELSE FALSE END,
+         "statusUpdatedAt" = CASE
+           WHEN "isActive" <> $2 OR (NOT $2 AND "isOpen") THEN NOW()
+           ELSE "statusUpdatedAt" END
+     WHERE "id" = $1
+     RETURNING "id", "isActive", "isOpen"`,
+    [id, isActive],
+  );
+  return rows[0];
+}
+
 async function updateStall(id, { stallName, foodCourtId, pickupLocation, description, isOpen, capacityPerSlot }) {
   const { rows } = await pool.query(
     `UPDATE "Vendor"
@@ -200,4 +226,45 @@ async function listStallAlerts() {
   return rows;
 }
 
-module.exports = { listStallAlerts, updateAccounts, listMetricRecords, listFoodCourts, updateStall, listStalls, listUnownedStalls, assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };
+async function deleteStall(id) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { rows: [stall] } = await client.query(
+      'SELECT "isActive", "ownerUserId" FROM "Vendor" WHERE "id" = $1 FOR UPDATE',
+      [id],
+    );
+    let outcome;
+    if (!stall) {
+      outcome = 'missing';
+    } else if (stall.isActive) {
+      outcome = 'active';
+    } else if (stall.ownerUserId !== null) {
+      outcome = 'assigned';
+    } else {
+      // Guard against cascades. Restrictive foreign keys protect orders and pickup windows.
+      const { rowCount } = await client.query(
+        `DELETE FROM "Vendor" WHERE "id" = $1
+           AND NOT EXISTS (SELECT 1 FROM "VendorLogo" WHERE "vendorId" = $1)
+           AND NOT EXISTS (SELECT 1 FROM "StoreClosure" WHERE "vendorId" = $1)
+           AND NOT EXISTS (SELECT 1 FROM "MenuItem" WHERE "vendorId" = $1)
+           AND NOT EXISTS (SELECT 1 FROM "MenuBanner" WHERE "vendorId" = $1)
+           AND NOT EXISTS (SELECT 1 FROM "Cart" WHERE "vendorId" = $1)
+           AND NOT EXISTS (SELECT 1 FROM "VendorSettings" WHERE "vendorId" = $1)
+           AND NOT EXISTS (SELECT 1 FROM "VendorNotification" WHERE "vendorId" = $1)`,
+        [id],
+      );
+      outcome = rowCount ? 'deleted' : 'in-use';
+    }
+    await client.query('COMMIT');
+    return outcome;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    if (error.code === '23503') return 'in-use';
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+module.exports = { deleteStall, updateStallStatus, createStall, listStallAlerts, updateAccounts, listMetricRecords, listFoodCourts, updateStall, listStalls, listUnownedStalls, assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };

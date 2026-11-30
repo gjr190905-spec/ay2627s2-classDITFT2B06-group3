@@ -13,7 +13,7 @@ async function assignStall(accountId, stallId) {
   return stall;
 }
 
-async function updateStall(id, input) {
+function validateStallDetails(input) {
   const { stallName, foodCourtId, pickupLocation, description, isOpen, capacityPerSlot } = input;
   if (typeof stallName !== 'string' || !stallName.trim()) {
     throw createError(400, 'Stall name is required.');
@@ -35,19 +35,41 @@ async function updateStall(id, input) {
   )) {
     throw createError(400, 'Default orders per slot must be a positive whole number.');
   }
+  return {
+    stallName: stallName.trim(),
+    foodCourtId,
+    pickupLocation: pickupLocation.trim(),
+    description: description?.trim() || null,
+    isOpen,
+    capacityPerSlot,
+  };
+}
+
+function stallWriteError(error) {
+  if (error.code === '23503') return createError(400, 'The selected food court does not exist.');
+  if (error.code === '23505' && error.constraint === 'Vendor_stallName_unique') {
+    return createError(409, 'A stall with that name already exists.');
+  }
+  return error;
+}
+
+async function createStall(input) {
+  const stall = validateStallDetails(input);
+  stall.capacityPerSlot ??= 5;
+  try {
+    return await Admin.createStall(stall);
+  } catch (error) {
+    throw stallWriteError(error);
+  }
+}
+
+async function updateStall(id, input) {
+  const stall = validateStallDetails(input);
   let updated;
   try {
-    updated = await Admin.updateStall(id, {
-      stallName: stallName.trim(),
-      foodCourtId,
-      pickupLocation: pickupLocation.trim(),
-      description: description?.trim() || null,
-      isOpen,
-      capacityPerSlot,
-    });
+    updated = await Admin.updateStall(id, stall);
   } catch (error) {
-    if (error.code === '23503') throw createError(400, 'The selected food court does not exist.');
-    throw error;
+    throw stallWriteError(error);
   }
   if (updated.outcome === 'missing') throw createError(404, 'Stall not found.');
   if (updated.outcome === 'inactive') throw createError(409, 'An inactive stall cannot be opened.');
@@ -84,4 +106,21 @@ async function updateAccounts(changes) {
   return { updated: changes.length };
 }
 
-module.exports = { updateAccounts, listMetricRecords, getMetrics, assignStall, updateStall };
+async function updateStallStatus(id, isActive) {
+  if (typeof isActive !== 'boolean') {
+    throw createError(400, 'Stall activation status must be true or false.');
+  }
+  const stall = await Admin.updateStallStatus(id, isActive);
+  if (!stall) throw createError(404, 'Stall not found.');
+  return stall;
+}
+
+async function deleteStall(id) {
+  const outcome = await Admin.deleteStall(id);
+  if (outcome === 'missing') throw createError(404, 'Stall not found.');
+  if (outcome === 'active') throw createError(409, 'Deactivate the stall before deleting it.');
+  if (outcome === 'assigned') throw createError(409, 'This stall is assigned to a vendor. Keep it inactive to preserve the assignment.');
+  if (outcome === 'in-use') throw createError(409, 'This stall has linked records. Keep it inactive to preserve them.');
+}
+
+module.exports = { deleteStall, updateStallStatus, createStall, updateAccounts, listMetricRecords, getMetrics, assignStall, updateStall };
