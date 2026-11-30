@@ -256,6 +256,8 @@ const stallsTable = stalls.querySelector('.account-table');
 const stallsList = document.getElementById('stalls-list');
 let stallsRequest;
 const stallEditor = document.getElementById('stall-editor');
+const stallEditorTitle = document.getElementById('stall-editor-title');
+const addStallButton = document.getElementById('add-stall');
 const stallEditForm = document.getElementById('stall-edit-form');
 const stallEditFeedback = document.getElementById('stall-edit-feedback');
 const stallEditSave = stallEditForm.querySelector('[type=submit]');
@@ -264,16 +266,20 @@ const stallOperatingHelp = document.getElementById('stall-operating-help');
 let editingStall;
 let savingStall = false;
 
-async function openStallEditor(stall) {
+async function openStallEditor(stall = {}) {
+  if (savingStall) return;
   editingStall = stall;
+  const creating = !stall.id;
+  stallEditorTitle.textContent = creating ? 'Add stall' : 'Edit stall details';
+  stallEditSave.textContent = creating ? 'Add stall' : 'Save changes';
   const fields = stallEditForm.elements;
-  fields.stallName.value = stall.stallName;
-  fields.pickupLocation.value = stall.pickupLocation;
+  fields.stallName.value = stall.stallName ?? '';
+  fields.pickupLocation.value = stall.pickupLocation ?? 'Stall counter';
   fields.description.value = stall.description ?? '';
   fields.capacityPerSlot.value = stall.capacityPerSlot ?? 5;
-  fields.isOpen.value = String(stall.isActive && stall.isOpen);
+  fields.isOpen.value = String(Boolean(stall.isActive && stall.isOpen));
   fields.isOpen.disabled = !stall.isActive;
-  stallOperatingHelp.textContent = stall.isActive ? '' : 'This stall is inactive.';
+  stallOperatingHelp.textContent = creating ? 'New stalls start closed.' : stall.isActive ? '' : 'This stall is inactive.';
   fields.foodCourtId.replaceChildren(new Option('Loading food courts...', ''));
   stallEditSave.disabled = true;
   stallEditFeedback.textContent = '';
@@ -285,13 +291,14 @@ async function openStallEditor(stall) {
     if (!stallEditor.open || editingStall !== stall) return;
     fields.foodCourtId.replaceChildren(new Option('Choose food court', ''));
     for (const court of courts) fields.foodCourtId.add(new Option(court.name, court.id));
-    fields.foodCourtId.value = String(stall.foodCourtId);
+    fields.foodCourtId.value = stall.foodCourtId ? String(stall.foodCourtId) : '';
     stallEditSave.disabled = false;
   } catch (error) {
     if (stallEditor.open && editingStall === stall) stallEditFeedback.textContent = error.message;
   }
 }
 
+addStallButton.addEventListener('click', () => openStallEditor());
 stallEditCancel.addEventListener('click', () => stallEditor.close());
 stallEditor.addEventListener('cancel', event => {
   if (savingStall) event.preventDefault();
@@ -299,6 +306,7 @@ stallEditor.addEventListener('cancel', event => {
 stallEditForm.addEventListener('submit', async event => {
   event.preventDefault();
   if (stallEditSave.disabled) return;
+  const creating = !editingStall.id;
   const payload = Object.fromEntries(new FormData(stallEditForm));
   payload.foodCourtId = Number(payload.foodCourtId);
   if (payload.isOpen !== undefined) {
@@ -312,8 +320,9 @@ stallEditForm.addEventListener('submit', async event => {
   stallEditCancel.disabled = true;
   stallEditFeedback.textContent = 'Saving changes...';
   try {
-    const response = await writeAdmin(`/admin/stalls/${editingStall.id}`, {
-      method: 'PATCH',
+    const url = creating ? '/admin/stalls' : `/admin/stalls/${editingStall.id}`;
+    const response = await writeAdmin(url, {
+      method: creating ? 'POST' : 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
@@ -322,7 +331,7 @@ stallEditForm.addEventListener('submit', async event => {
     stallEditor.close();
     await loadStalls();
     if (stallsStatus.hidden) {
-      stallsStatus.textContent = 'Stall changes saved.';
+      stallsStatus.textContent = creating ? 'Stall added.' : 'Stall changes saved.';
       stallsStatus.hidden = false;
     }
   } catch (error) {

@@ -74,6 +74,11 @@ async function listFoodCourts(req, res) {
   res.json(await Admin.listFoodCourts());
 }
 
+async function createStall(req, res) {
+  const stall = await adminService.createStall(req.body ?? {});
+  res.status(201).json(stall);
+}
+
 async function updateStall(req, res) {
   const { id } = req.params;
   if (!/^[1-9]\d*$/.test(id) || Number(id) > 2147483647) {
@@ -96,4 +101,4 @@ async function listStallAlerts(req, res) {
   res.json(await Admin.listStallAlerts());
 }
 
-module.exports = { listStallAlerts, updateAccounts, listMetricRecords, listFoodCourts, updateStall, listStalls, listUnownedStalls, assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };
+module.exports = { createStall, listStallAlerts, updateAccounts, listMetricRecords, listFoodCourts, updateStall, listStalls, listUnownedStalls, assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };
