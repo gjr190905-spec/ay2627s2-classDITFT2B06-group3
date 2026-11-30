@@ -512,18 +512,23 @@ async function loadStallAlerts() {
 refreshStallAlerts.addEventListener('click', loadStallAlerts);
 
 function showAdminSection() {
+  const showReviews = window.location.hash === '#reviews';
+  const reviews = document.getElementById('reviews');
+  const reviewsLink = document.getElementById('reviews-link');
+  reviews.hidden = !showReviews;
   const showAccounts = window.location.hash === '#accounts';
   const showStalls = window.location.hash === '#stalls';
-  overview.hidden = showAccounts || showStalls;
+  overview.hidden = showAccounts || showStalls || showReviews;
   accounts.hidden = !showAccounts;
   stalls.hidden = !showStalls;
   if (!overview.hidden) loadStallAlerts();
 
-  const currentLink = showStalls ? stallsLink : showAccounts ? accountsLink : overviewLink;
-  for (const link of [overviewLink, accountsLink, stallsLink]) {
+  const currentLink = showReviews ? reviewsLink : showStalls ? stallsLink : showAccounts ? accountsLink : overviewLink;
+  for (const link of [overviewLink, accountsLink, stallsLink, reviewsLink]) {
     link.removeAttribute('aria-current');
   }
   currentLink.setAttribute('aria-current', 'location');
+  if (showReviews) void window.MakanReviewSuite.mountRole(document.getElementById('ml-admin-review-panel'), 'admin');
 
   if (showStalls && !stallsRequest && !savingStall) {
     stallsRequest = loadStalls().finally(() => {
@@ -617,6 +622,38 @@ for (const button of overview.querySelectorAll('[data-metric]')) {
   button.addEventListener('click', () => showOverviewDetail(button));
 }
 
-window.addEventListener('hashchange', showAdminSection);
-showAdminSection();
-loadAdminMetrics();
+// Use the existing cookie-backed session and the existing CSRF protection.
+async function startAdminPortal() {
+  const status = document.getElementById('ml-admin-session-status');
+  try {
+    const response = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' });
+    if (!response.ok) throw new Error('Could not verify your session. Refresh to try again.');
+    const { user } = await response.json();
+    if (user?.role !== 'admin') { window.location.replace('/index.html#login'); return; }
+    document.getElementById('ml-admin-name').textContent = String(user.displayName || user.name || 'Admin').split(' ')[0];
+    document.getElementById('ml-admin-signout').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try {
+        await window.MakanReviewSuite.sessionRequest('/api/auth/logout', { method: 'POST', body: {} });
+        try { localStorage.removeItem('token'); localStorage.setItem('ml_signed_out', '1'); sessionStorage.removeItem('vendorId'); } catch {}
+        window.location.replace('/index.html#login');
+      } catch (error) { status.hidden = false; status.textContent = error.message; button.disabled = false; }
+    });
+    const refreshUnread = async () => {
+      const badge = document.getElementById('ml-admin-unread');
+      try {
+        const data = await window.MakanReviewSuite.sessionRequest('/api/activity-notifications');
+        const count = Number(data.unreadCount);
+        badge.hidden = !(Number.isSafeInteger(count) && count > 0);
+        badge.textContent = badge.hidden ? '' : String(count);
+      } catch { badge.hidden = true; }
+    };
+    void refreshUnread();
+    window.setInterval(() => { if (!document.hidden) void refreshUnread(); }, 10000);
+    window.addEventListener('hashchange', showAdminSection);
+    showAdminSection();
+    loadAdminMetrics();
+  } catch (error) { status.hidden = false; status.textContent = error.message; }
+}
+void startAdminPortal();

@@ -165,7 +165,7 @@ function navItem(page, label) {
 function shell(content){
   const user=state.user,role=user?.role;
   const customerNav=`${navItem('home','Home')}${navItem('explore','Food Stalls')}${navItem('how','How It Works')}${role==='customer'?navItem('orders','Orders'):''}`;
-  const mainNav=role==='vendor'?`${navItem('vendor','Vendor Desk')}${user.stallId?'<a class="nav-link" href="/vendor/dashboard.html">Stall Orders</a>':''}${navItem('profile','My Profile')}`:role==='admin'?`${navItem('admin','Admin')}${navItem('profile','My Profile')}`:role==='staff'?navItem('profile','My Profile'):`${customerNav}${!user?`<button class="nav-link nav-auth" data-page="login">Sign In</button><button class="nav-link nav-auth" data-page="signup">Sign Up</button>`:''}`;
+  const mainNav=role==='vendor'?`${navItem('vendor','Vendor Desk')}${user.stallId?'<a class="nav-link" href="/vendor/dashboard.html">Stall Orders</a>':''}${navItem('profile','My Profile')}`:role==='admin'?`${navItem('admin','Admin')}${navItem('profile','My Profile')}${navItem('notifications','Notifications')}`:role==='staff'?navItem('profile','My Profile'):`${customerNav}${!user?`<button class="nav-link nav-auth" data-page="login">Sign In</button><button class="nav-link nav-auth" data-page="signup">Sign Up</button>`:''}`;
   return `<div class="topbar">MADE FOR SP STUDENTS & STAFF <span>|</span> ORDER TOGETHER, SAVE MORE <span>|</span> COLLECT AT YOUR CAMPUS CANTEEN</div>
   <header class="site-header"><div class="container header-inner">
     <button class="brand" data-page="${role==='vendor'?'vendor':role==='admin'?'admin':role==='staff'?'profile':'home'}" aria-label="Makan Liao homepage"><img src="/makan-app/makan-liao-logo.png" alt="Makan Liao?" /></button>
@@ -587,6 +587,10 @@ async function render() {
     window.history.replaceState(null,'',`#${allowedPage}`);
   }
   if(state.page==='vendor'){goVendorHome(state.user);return;}
+  if(state.page==='admin'){
+    const section=state.adminTab==='feedback'?'reviews':state.adminTab==='stalls'?'stalls':state.adminTab==='accounts'?'accounts':'overview';
+    window.location.replace('/admin.html#'+section);return;
+  }
   root.innerHTML=shell('<div class="loading">Preparing the page…</div>');
   try {
     let html='';
@@ -623,7 +627,7 @@ async function render() {
       if (reviewMount && window.MakanReviewSuite) void window.MakanReviewSuite.mountCustomer(reviewMount, reviewMount.dataset.mlrCustomerOrder, {request});
       if(state.focusStalls&&state.page==='explore'){state.focusStalls=false;$('#stall-list')?.scrollIntoView({behavior:'smooth'});}
     }
-  }catch(error){if(turn===renderId){root.innerHTML=shell(`<div class="container"><div class="page-head"><h1>We couldn't load that page.</h1><p>${esc(error.message)}</p><button class="btn" data-page="explore">Back to Explore</button></div></div>`);errorReport(error);}}
+  }catch(error){if(turn===renderId){root.innerHTML=shell(`<div class="container"><div class="page-head"><h1>We couldn't load that page.</h1><p>${esc(error.message)}</p><button class="btn" data-page="${state.user?.role==='admin'?'admin':state.user?.role==='vendor'?'vendor':state.user?.role==='staff'?'profile':'explore'}">${state.user?.role==='admin'||state.user?.role==='vendor'?'Back to dashboard':state.user?.role==='staff'?'Retry profile':'Back to Explore'}</button></div></div>`);errorReport(error);}}
 }
 async function loadCatalog(){const [c,s,f]=await Promise.all([request('/api/food-courts'),request('/api/stalls'),request('/api/featured')]);state.courts=c.courts;state.stalls=s.stalls;state.featured=f.items;}
 
@@ -650,7 +654,7 @@ async function enterAuthenticatedPage(page, message) {
     for(const letter of text){target.textContent+=letter;await authPause(60);}
     await authPause(2000);
     overlay.classList.add('ml-auth-welcome-exit');
-    if(portalPage(page)==='vendor'){await authPause(540);navigation=navTo(page);}
+    if(['vendor','admin'].includes(portalPage(page))){await authPause(540);navigation=navTo(page);}
     else {navigation=navTo(page);await authPause(540);}
   } finally {
     overlay.remove();
