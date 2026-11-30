@@ -14,19 +14,20 @@ function currentPage() {
 function isSignedOutLocked() {
   try {
     if (localStorage.getItem(SIGNED_OUT_KEY) !== '1') return false;
-    if (localStorage.getItem(TOKEN_KEY)) {
-      localStorage.removeItem(SIGNED_OUT_KEY);
-      return false;
-    }
-    return true;
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) return true;
+    // If there's a valid token, the user logged back in — clear the lock
+    const parts = token.split('.');
+    if (parts.length !== 3) return true;
+    const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+    if (typeof payload.exp === 'number' && payload.exp < Date.now() / 1000) return true;
+    localStorage.removeItem(SIGNED_OUT_KEY);
+    return false;
   } catch {
     return false;
   }
 }
-
 function hasValidToken() {
-  if (isSignedOutLocked()) return false;
-
   const token = localStorage.getItem(TOKEN_KEY);
   if (!token) return false;
 
@@ -339,37 +340,49 @@ function refreshCartBadge() {
 
 // ── 5. Sign-out ──────────────────────────────────────────
 async function handleSignOut() {
+  let csrf = mlNavCsrf;
+  if (!csrf) {
+    try { csrf = (await mlNavRequest('/api/auth/me')).csrfToken || null; } catch {}
+  }
   try {
-    localStorage.setItem(SIGNED_OUT_KEY, '1');
-  } catch {}
+    const res = await fetch('/api/auth/logout', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        ...(csrf ? { 'X-CSRF-Token': csrf } : {}),
+      },
+      body: '{}',
+    });
+    if (!res.ok) console.error('Logout failed with status', res.status);
+  } catch (e) {
+    console.error('Logout request failed:', e);
+  }
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(CART_KEY);
   mlNavUser = null;
-  try {
-    if (window.MakanLiveBridge?.request) {
-      await window.MakanLiveBridge.request('/api/auth/logout', { method: 'POST' });
-    } else {
-      let csrf = mlNavCsrf;
-      if (!csrf) {
-        try {
-          csrf = (await mlNavRequest('/api/auth/me')).csrfToken || null;
-        } catch {}
-      }
-      await fetch('/api/auth/logout', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          ...(csrf ? { 'X-CSRF-Token': csrf } : {}),
-        },
-        body: '{}',
-      });
-    }
-  } catch {
-  } finally {
-    window.location.href = LOGIN_PAGE;
-  }
+  window.location.href = LOGIN_PAGE;
+}
+
+// ── 3b. API Request Helper ───────────────────────────────
+async function mlNavRequest(path, method = 'GET', body) {
+  const token = localStorage.getItem(TOKEN_KEY);
+  const headers = {
+    'Accept': 'application/json',
+    'Content-Type': 'application/json',
+    ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+    ...(mlNavCsrf ? { 'X-CSRF-Token': mlNavCsrf } : {}),
+  };
+  const res = await fetch(path, {
+    method,
+    headers,
+    credentials: 'same-origin',
+    cache: 'no-store',
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+  });
+  if (!res.ok) throw new Error(`${method} ${path} → ${res.status}`);
+  return res.json();
 }
 
 // ── 6. Init ──────────────────────────────────────────────
