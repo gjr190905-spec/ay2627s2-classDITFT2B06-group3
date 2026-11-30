@@ -14,19 +14,20 @@ function currentPage() {
 function isSignedOutLocked() {
   try {
     if (localStorage.getItem(SIGNED_OUT_KEY) !== '1') return false;
-    if (localStorage.getItem(TOKEN_KEY)) {
-      localStorage.removeItem(SIGNED_OUT_KEY);
-      return false;
-    }
-    return true;
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) return true;
+    // If there's a valid token, the user logged back in — clear the lock
+    const parts = token.split('.');
+    if (parts.length !== 3) return true;
+    const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+    if (typeof payload.exp === 'number' && payload.exp < Date.now() / 1000) return true;
+    localStorage.removeItem(SIGNED_OUT_KEY);
+    return false;
   } catch {
     return false;
   }
 }
-
 function hasValidToken() {
-  if (isSignedOutLocked()) return false;
-
   const token = localStorage.getItem(TOKEN_KEY);
   if (!token) return false;
 
@@ -63,8 +64,9 @@ function enforceRouteGuard() {
 }
 async function requireCustomerAuth() {
   await mlNavSession();
-  return !!mlNavUser && mlNavUser.role==='customer' && enforceRouteGuard();
+  return mlNavUser?.role === 'customer';
 }
+
 window.addEventListener('popstate',()=>{void mlNavSession();});
 window.addEventListener('storage',event=>{
   if(event.key===TOKEN_KEY||event.key===SIGNED_OUT_KEY) void mlNavSession();
@@ -111,9 +113,6 @@ function buildNavHTML() {
   <button type="button" class="ml-icon ml-mobile" id="ml-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="ml-main-links">${mlNavIcon('<path d="M4 6h16M4 12h16M4 18h16"/>')}</button></div></div></header>`;
 }
 
-  const stallsActive = page === 'menu.html'   ? ' aria-current="page"' : '';
-  const ordersActive = page === 'orders.html' ? ' aria-current="page"' : '';
-
 // ── 4. Auth: session sync + backend validation ───────────
 let mlSessionPromise = null;
 async function mlRefreshBearer() {
@@ -125,51 +124,65 @@ async function mlRefreshBearer() {
 }
 function mlNavSession() {
   if (mlSessionPromise) return mlSessionPromise;
-  mlSessionPromise=(async()=>{
+  mlSessionPromise = (async () => {
+    let data;
     try {
-      const data=await mlNavRequest('/api/auth/me');
-      mlNavUser=data.user||null;
-      mlNavCsrf=data.csrfToken||null;
-      if(mlNavUser) localStorage.removeItem(SIGNED_OUT_KEY);
-      if (!mlNavUser) localStorage.removeItem(TOKEN_KEY);
-      if (!enforceRouteGuard()) return false;
-      if (mlNavUser && !hasValidToken()) await mlRefreshBearer();
+      data = await mlNavRequest('/api/auth/me');
+    } catch (error) {
+      console.error('Session check failed:', error);
+      mlNavUser = null;
+      mlNavCsrf = null;
       renderNav();
-      if (!mlNavUser) return true;
-      const name=mlNavUser.displayName||mlNavUser.name||'My Profile';
-      const avatar=document.getElementById('ml-avatar'), username=document.getElementById('ml-username');
-      if(username) username.textContent=name.split(' ')[0];
-      if(avatar) {
-        avatar.textContent=name.charAt(0).toUpperCase();
-        try {
-          const profile=await mlNavRequest('/api/profile');
-          const src=profile.user?.avatarUrl;
-          if(typeof src==='string'&&src.startsWith('/api/profile/avatar?v=')) {
-            const img=document.createElement('img');img.src=src;img.alt='';avatar.replaceChildren(img);
-          }
-        } catch {}
-      }
-      void mlNavRefreshNotes();
-      return true;
-    } catch(error) {
-      // A network/server failure is not proof of authentication; do not unlock private pages.
-      mlNavUser=null;mlNavCsrf=null;renderNav();
-      if(PROTECTED_PAGES.includes(currentPage())) {
-        document.querySelector('main')?.setAttribute('inert','');
-        document.getElementById('site-nav-mount')?.insertAdjacentHTML('afterend','<p role="alert">Could not verify your session. Refresh to try again.</p>');
+      if (PROTECTED_PAGES.includes(currentPage()) && !document.getElementById('ml-session-alert')) {
+        document.querySelector('main')?.setAttribute('inert', '');
+        document.getElementById('site-nav-mount')?.insertAdjacentHTML(
+          'afterend',
+          '<p id="ml-session-alert" role="alert">Could not verify your session. Refresh to try again.</p>'
+        );
       }
       return false;
     }
-  })().finally(()=>{mlSessionPromise=null;});
+
+    mlNavUser = data.user || null;
+    mlNavCsrf = data.csrfToken || null;
+    if (!mlNavUser) localStorage.removeItem(TOKEN_KEY);
+    if (!enforceRouteGuard()) return false;
+    renderNav();
+    if (!mlNavUser) return true;
+
+    if (!hasValidToken()) {
+      try { await mlRefreshBearer(); } catch (e) { console.error('Token refresh failed:', e); }
+    }
+
+    const name = mlNavUser.displayName || mlNavUser.name || 'My Profile';
+    const avatar = document.getElementById('ml-avatar');
+    const username = document.getElementById('ml-username');
+    if (username) username.textContent = name.split(' ')[0];
+    if (avatar) {
+      avatar.textContent = name.charAt(0).toUpperCase();
+      try {
+        const profile = await mlNavRequest('/api/profile');
+        const src = profile.user?.avatarUrl;
+        if (typeof src === 'string' && src.startsWith('/api/profile/avatar?v=')) {
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = '';
+          avatar.replaceChildren(img);
+        }
+      } catch {}
+    }
+    void mlNavRefreshNotes();
+    return true;
+  })().finally(() => { mlSessionPromise = null; });
   return mlSessionPromise;
 }
-async function mlCustomerFetch(path, options={}) {
-  if (!await requireCustomerAuth()) throw new Error('Customer session required.');
-  const token = await mlRefreshBearer();
-  const headers = new Headers(options.headers||{});
-  headers.set('Authorization',`Bearer ${token}`);
-  if(mlNavCsrf) headers.set('X-CSRF-Token',mlNavCsrf);
-  return fetch(path,{...options,headers,credentials:'same-origin',cache:'no-store'});
+async function mlCustomerFetch(path, options = {}) {
+  if (!mlNavUser && !(await requireCustomerAuth())) throw new Error('Customer session required.');
+  const token = hasValidToken() ? localStorage.getItem(TOKEN_KEY) : await mlRefreshBearer();
+  const headers = new Headers(options.headers || {});
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+  if (mlNavCsrf) headers.set('X-CSRF-Token', mlNavCsrf);
+  return fetch(path, { ...options, headers, credentials: 'same-origin', cache: 'no-store' });
 }
 
 async function mlNavRefreshNotes() {
@@ -286,37 +299,49 @@ function refreshCartBadge() {
 
 // ── 5. Sign-out ──────────────────────────────────────────
 async function handleSignOut() {
+  let csrf = mlNavCsrf;
+  if (!csrf) {
+    try { csrf = (await mlNavRequest('/api/auth/me')).csrfToken || null; } catch {}
+  }
   try {
-    localStorage.setItem(SIGNED_OUT_KEY, '1');
-  } catch {}
+    const res = await fetch('/api/auth/logout', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        ...(csrf ? { 'X-CSRF-Token': csrf } : {}),
+      },
+      body: '{}',
+    });
+    if (!res.ok) console.error('Logout failed with status', res.status);
+  } catch (e) {
+    console.error('Logout request failed:', e);
+  }
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(CART_KEY);
   mlNavUser = null;
-  try {
-    if (window.MakanLiveBridge?.request) {
-      await window.MakanLiveBridge.request('/api/auth/logout', { method: 'POST' });
-    } else {
-      let csrf = mlNavCsrf;
-      if (!csrf) {
-        try {
-          csrf = (await mlNavRequest('/api/auth/me')).csrfToken || null;
-        } catch {}
-      }
-      await fetch('/api/auth/logout', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          ...(csrf ? { 'X-CSRF-Token': csrf } : {}),
-        },
-        body: '{}',
-      });
-    }
-  } catch {
-  } finally {
-    window.location.href = LOGIN_PAGE;
-  }
+  window.location.href = LOGIN_PAGE;
+}
+
+// ── 3b. API Request Helper ───────────────────────────────
+async function mlNavRequest(path, method = 'GET', body) {
+  const token = localStorage.getItem(TOKEN_KEY);
+  const headers = {
+    'Accept': 'application/json',
+    'Content-Type': 'application/json',
+    ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+    ...(mlNavCsrf ? { 'X-CSRF-Token': mlNavCsrf } : {}),
+  };
+  const res = await fetch(path, {
+    method,
+    headers,
+    credentials: 'same-origin',
+    cache: 'no-store',
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+  });
+  if (!res.ok) throw new Error(`${method} ${path} → ${res.status}`);
+  return res.json();
 }
 
 // ── 6. Init ──────────────────────────────────────────────

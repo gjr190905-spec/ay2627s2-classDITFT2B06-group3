@@ -382,8 +382,5 @@ async function loadPage() {
   );
 }
 
-window.addEventListener('pageshow', event => {
-  if (event.persisted) void requireCustomerAuth();
-});
 
 loadPage();
