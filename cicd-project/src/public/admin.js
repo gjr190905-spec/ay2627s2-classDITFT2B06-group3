@@ -343,6 +343,62 @@ stallEditForm.addEventListener('submit', async event => {
   }
 });
 
+function addStallActions(row, stall, badge) {
+  const actionGroup = document.createElement('div');
+  actionGroup.className = 'stall-row-actions';
+  const editButton = document.createElement('button');
+  editButton.type = 'button';
+  editButton.textContent = 'Edit';
+  editButton.setAttribute('aria-label', `Edit ${stall.stallName}`);
+  editButton.addEventListener('click', () => openStallEditor(stall));
+  const statusButton = document.createElement('button');
+  statusButton.type = 'button';
+  statusButton.className = 'stall-status-action';
+  actionGroup.append(editButton, statusButton);
+  row.insertCell().append(actionGroup);
+
+  function renderStatus() {
+    badge.dataset.status = stall.isActive ? (stall.isOpen ? 'Open' : 'Closed') : 'Inactive';
+    badge.textContent = badge.dataset.status;
+    statusButton.textContent = stall.isActive ? 'Deactivate' : 'Reactivate';
+    statusButton.setAttribute('aria-label', `${statusButton.textContent} ${stall.stallName}`);
+  }
+
+  statusButton.addEventListener('click', async () => {
+    if (savingStall) return;
+    const isActive = !stall.isActive;
+    const confirmation = isActive
+      ? `Reactivate ${stall.stallName} as a closed stall?`
+      : `Deactivate ${stall.stallName}? It will close and be hidden from customer browsing.`;
+    if (!window.confirm(confirmation)) return;
+    savingStall = true;
+    statusButton.disabled = true;
+    editButton.disabled = true;
+    stallsStatus.hidden = false;
+    stallsStatus.textContent = 'Updating stall status...';
+    try {
+      const response = await writeAdmin(`/admin/stalls/${stall.id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not update stall status.');
+      stall.isActive = result.isActive;
+      stall.isOpen = result.isOpen;
+      renderStatus();
+      stallsStatus.textContent = `${stall.stallName} ${result.isActive ? "reactivated as Closed" : "deactivated"}.`;
+    } catch (error) {
+      stallsStatus.textContent = error.message;
+    } finally {
+      savingStall = false;
+      statusButton.disabled = false;
+      editButton.disabled = false;
+    }
+  });
+  renderStatus();
+}
+
 async function loadStalls() {
   stallsTable.hidden = true;
   stallsStatus.hidden = false;
@@ -359,18 +415,10 @@ async function loadStalls() {
       row.insertCell().textContent = stall.capacityPerSlot === null
         ? '5 / slot (default)'
         : `${stall.capacityPerSlot} / slot`;
-      const openStatus = stall.isOpen ? 'Open' : 'Closed';
       const badge = document.createElement('span');
       badge.className = 'status-badge';
-      badge.dataset.status = stall.isActive ? openStatus : 'Inactive';
-      badge.textContent = badge.dataset.status;
       row.insertCell().append(badge);
-      const editButton = document.createElement('button');
-      editButton.type = 'button';
-      editButton.textContent = 'Edit';
-      editButton.setAttribute('aria-label', `Edit ${stall.stallName}`);
-      editButton.addEventListener('click', () => openStallEditor(stall));
-      row.insertCell().append(editButton);
+      addStallActions(row, stall, badge);
     }
     stallsTable.hidden = records.length === 0;
     stallsStatus.hidden = records.length > 0;

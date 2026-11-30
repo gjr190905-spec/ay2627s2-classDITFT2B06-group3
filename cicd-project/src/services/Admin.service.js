@@ -106,4 +106,13 @@ async function updateAccounts(changes) {
   return { updated: changes.length };
 }
 
-module.exports = { createStall, updateAccounts, listMetricRecords, getMetrics, assignStall, updateStall };
+async function updateStallStatus(id, isActive) {
+  if (typeof isActive !== 'boolean') {
+    throw createError(400, 'Stall activation status must be true or false.');
+  }
+  const stall = await Admin.updateStallStatus(id, isActive);
+  if (!stall) throw createError(404, 'Stall not found.');
+  return stall;
+}
+
+module.exports = { updateStallStatus, createStall, updateAccounts, listMetricRecords, getMetrics, assignStall, updateStall };

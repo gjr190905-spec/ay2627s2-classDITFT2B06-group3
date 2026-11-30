@@ -131,6 +131,21 @@ async function createStall({ stallName, foodCourtId, pickupLocation, description
   return rows[0];
 }
 
+async function updateStallStatus(id, isActive) {
+  const { rows } = await pool.query(
+    `UPDATE "Vendor"
+     SET "isActive" = $2,
+         "isOpen" = CASE WHEN $2 AND "isActive" THEN "isOpen" ELSE FALSE END,
+         "statusUpdatedAt" = CASE
+           WHEN "isActive" <> $2 OR (NOT $2 AND "isOpen") THEN NOW()
+           ELSE "statusUpdatedAt" END
+     WHERE "id" = $1
+     RETURNING "id", "isActive", "isOpen"`,
+    [id, isActive],
+  );
+  return rows[0];
+}
+
 async function updateStall(id, { stallName, foodCourtId, pickupLocation, description, isOpen, capacityPerSlot }) {
   const { rows } = await pool.query(
     `UPDATE "Vendor"
@@ -211,4 +226,4 @@ async function listStallAlerts() {
   return rows;
 }
 
-module.exports = { createStall, listStallAlerts, updateAccounts, listMetricRecords, listFoodCourts, updateStall, listStalls, listUnownedStalls, assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };
+module.exports = { updateStallStatus, createStall, listStallAlerts, updateAccounts, listMetricRecords, listFoodCourts, updateStall, listStalls, listUnownedStalls, assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };

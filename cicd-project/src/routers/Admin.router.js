@@ -9,6 +9,7 @@ const {
   listFoodCourts,
   createStall,
   updateStall,
+  updateStallStatus,
   listAccounts,
   updateAccounts,
   updateAccountStatus,
@@ -27,6 +28,7 @@ router.get('/food-courts', listFoodCourts);
 router.get('/stalls', listStalls);
 router.post('/stalls', createStall);
 router.patch('/stalls/:id', updateStall);
+router.patch('/stalls/:id/status', updateStallStatus);
 router.get('/stalls/unowned', listUnownedStalls);
 router.put('/accounts/:id/stalls/:stallId', assignStall);
 router.get('/alerts', listStallAlerts);
