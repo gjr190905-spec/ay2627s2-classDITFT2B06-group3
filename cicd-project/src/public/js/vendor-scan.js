@@ -15,6 +15,7 @@ const usbCode = document.getElementById('usb-code');
 const orderPanel = document.getElementById('order-panel');
 const orderNumber = document.getElementById('order-number');
 const orderStatus = document.getElementById('order-status');
+const orderPayment = document.getElementById('order-payment');
 const orderMessage = document.getElementById('order-message');
 const handoverBox = document.getElementById('handover');
 const paymentBox = document.getElementById('payment');
@@ -135,6 +136,7 @@ async function reviewCode(code) {
     const result = await api(`${API_BASE}/review`, 'POST', { code });
     orderNumber.textContent = result.orderNumber || '-';
     orderStatus.textContent = result.orderStatus || '-';
+    orderPayment.textContent = 'Payment: ' + (result.paymentStatus || 'Unknown');
     orderMessage.textContent = result.message || 'Verified.';
     orderPanel.hidden = false;
     setStatus('Order verified. Confirm collection below.');

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Card payment | Makan Liao</title>
+    <link rel="stylesheet" href="../customer-styles/orders.css" />
+    <link rel="stylesheet" href="../customer-styles/menu.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <p class="promo-bar">Order before your break. Pay at the stall when you collect.</p>
+
+    <header class="site-header">
+      <a class="brand" href="menu.html">
+        <img class="brand__logo" src="../images/brand/makan-liao-logo.png" alt="Makan Liao" width="120" height="48" />
+      </a>
+
+      <nav class="site-nav" aria-label="Main">
+        <ul class="site-nav__list">
+          <li><a href="menu.html">Food stalls</a></li>
+          <li><a href="orders.html">My orders</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li>
+            <a href="cart.html">
+              Cart
+              <span class="cart-badge" id="cart-count" aria-live="polite">0</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="site-user">
+        <button type="button" class="button button--outline" id="sign-out">Sign out</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <p class="message" id="loading" role="status">Loading your order...</p>
+      <p class="message message--error" id="error" role="alert" hidden></p>
+
+      <div id="content" hidden>
+        <section class="card order-detail" aria-labelledby="title">
+          <div class="detail-head">
+            <div>
+              <p class="orders-eyebrow">Card payment</p>
+              <h1 id="title"></h1>
+            </div>
+          </div>
+          <p class="detail-total">
+            <span>Total</span>
+            <strong id="total"></strong>
+          </p>
+          <p class="card__hint">Demo only: card details below are not sent or stored.</p>
+        </section>
+
+        <section class="card" aria-labelledby="card-title">
+          <h2 id="card-title">Card details</h2>
+
+          <div class="form-field">
+            <label for="cardName">Cardholder name</label>
+            <input id="cardName" type="text" value="Demo Customer" />
+          </div>
+
+          <div class="form-field">
+            <label for="cardNumber">Card number</label>
+            <input id="cardNumber" type="text" value="4242 4242 4242 4242" maxlength="19" />
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="expiryDate">Expiry (MM/YY)</label>
+              <input id="expiryDate" type="text" value="12/34" maxlength="5" />
+            </div>
+            <div class="form-field">
+              <label for="cvv">CVV</label>
+              <input id="cvv" type="password" value="123" maxlength="4" />
+            </div>
+          </div>
+
+          <p class="message message--error" id="payment-message" role="alert" hidden></p>
+
+          <button type="button" class="button button--primary" id="pay-button">Pay Now</button>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>A campus food ordering platform for students and staff.</p>
+    </footer>
+
+    <script src="../js/customer/customer-card-payment.js" defer></script>
+  </body>
+</html>

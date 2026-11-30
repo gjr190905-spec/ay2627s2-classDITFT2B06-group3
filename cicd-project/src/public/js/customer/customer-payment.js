@@ -105,6 +105,11 @@ payButton.addEventListener('click', async () => {
   payButton.disabled = true;
   payButton.textContent = 'Processing...';
 
+  if (method === 'Card') {
+    window.location.href = `cardPayment.html?id=${encodeURIComponent(orderId)}`;
+    return;
+  }
+
   try {
     const result = await apiPost(`/payments/${orderId}/simulate`, {
       paymentMethod: method.toUpperCase(),

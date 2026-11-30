@@ -75,15 +75,36 @@ async function inspectForVendor(vendorStallId, code, confirm = false, vendorUser
     const s = await columns(db);
     const { rows } = await db.query(`SELECT o.${s.id}::text AS id, o.${s.stall}::text AS stall_id,
          UPPER(o.${s.status}::text) AS status, ${orderNumberExpr(s)} AS order_number,
-         p.collected_at AS redeemed_at
-       FROM pickup_collection_passes p JOIN orders o ON o.${s.id}=p.order_id
+         p.collected_at AS redeemed_at,
+          pay.payment_status AS payment_status, pay.payment_method AS payment_method
+               FROM pickup_collection_passes p JOIN orders o ON o.${s.id}=p.order_id
+        LEFT JOIN payments pay ON pay.order_id = o.${s.id}
       WHERE p.token_hash=$1 FOR UPDATE OF p, o`, [digest(code)]);
     if (!rows.length) throw problem(404, 'Pickup code not found or replaced.');
     const order = rows[0];
     if (Number(order.stall_id) !== stallId) throw problem(403, 'This order belongs to a different stall.');
     if (order.redeemed_at || order.status === 'COLLECTED') throw problem(409, 'Order has already been collected.');
     if (order.status !== 'READY') throw problem(409, 'Only READY orders can be collected.');
+    const paymentStatus = order.payment_status;
+    const paymentMethod = order.payment_method;
     if (confirm) {
+      if (paymentStatus === 'FAILED') throw problem(409, 'Payment has failed. Collection is not allowed.');
+      if (paymentMethod && ['CARD', 'PAYNOW'].includes(String(paymentMethod).toUpperCase()) && paymentStatus !== 'PAID') {
+        throw problem(409, 'Payment has not been completed. Collection is not allowed.');
+      }
+      // Record cash payment confirmed at the counter.
+      if (paymentMethod === 'CASH' && paymentStatus !== 'PAID') {
+        await db.query(
+          `UPDATE payments
+           SET payment_status = 'PAID',
+               payment_method = 'CASH',
+               transaction_reference = $2,
+               paid_at = NOW()
+           WHERE order_id = $1
+             AND payment_status = 'PENDING'`,
+          [order.id, `CASH-${order.id}-${Date.now()}`]
+        );
+      }
       const { rowCount } = await db.query(`UPDATE orders SET ${s.status}='COLLECTED'
         WHERE ${s.id}=$1 AND UPPER(${s.status}::text)='READY'`, [order.id]);
       if (rowCount !== 1) throw problem(409, 'Order status changed; collection was not recorded.');
@@ -91,8 +112,10 @@ async function inspectForVendor(vendorStallId, code, confirm = false, vendorUser
         [order.id, vendorUserId]);
     }
     await db.query('COMMIT');
+    const finalPaymentStatus = confirm && paymentMethod === 'CASH' ? 'PAID' : (order.payment_status || null);
     return { orderId: Number(order.id), orderNumber: order.order_number,
-      orderStatus: confirm ? 'COLLECTED' : 'READY', message: confirm ? `${order.order_number} marked collected.` : 'Ready order verified. Confirm handover before collecting.' };
+      orderStatus: confirm ? 'COLLECTED' : 'READY', paymentStatus: finalPaymentStatus,
+      message: confirm ? `${order.order_number} marked collected.` : 'Ready order verified. Confirm handover before collecting.' };
   } catch (error) { await db.query('ROLLBACK'); throw error; }
   finally { db.release(); }
 }
