@@ -189,10 +189,27 @@ hashes come from the role-access account model.
 ### 6. Start the server
 
 ```bash
-npm run start
+npm run dev
 ```
 
-The app runs at `http://localhost:3000` by default.
+The app runs at `http://localhost:3000` by default. With a prepared local development PostgreSQL database, this command verifies or creates a JWT secret and automatically seeds the eight FC6 demonstration accounts before starting the server. No separate `npm run seed:demo` is needed. The first-time database setup in step 4 is for a new, empty database only; never reset an existing database just to add demo accounts.
+
+#### Local assessment demo logins
+
+These published credentials are for isolated local development/assessment databases only. Never use them on production or a shared live system.
+
+| Role / stall | Email | Demo password |
+| --- | --- | --- |
+| Our Sweet Toast | `vendor6@demo.makanliao.test` | `DemoPass!2026` |
+| Canopy Greens | `stall17@demo.makanliao.test` | `DemoPass!2026` |
+| Foodgonomy | `foodgonomy@demo.makanliao.test` | `Foodgonomy@2026` |
+| Japanese Food | `stall19@demo.makanliao.test` | `DemoPass!2026` |
+| Western Food | `stall20@demo.makanliao.test` | `DemoPass!2026` |
+| Hello Handmade Noodles | `stall21@demo.makanliao.test` | `DemoPass!2026` |
+| Admin | `admin.fc6@demo.makanliao.test` | `MakanAdmin!2026` |
+| Student | `student.fc6@demo.makanliao.test` | `MakanStudent!2026` |
+
+The seeder stores password hashes in PostgreSQL and checks the existing stall ownership. If an account conflicts with existing data, startup reports the conflict rather than replacing passwords or owners. Automatic demo seeding is skipped for non-local databases or non-development modes. To run a local development database without published demo credentials, set `MAKAN_DEMO_ACCOUNTS=off` in `.env.dev`. This does not delete previously seeded accounts.
 
 ---
 
@@ -200,7 +217,7 @@ The app runs at `http://localhost:3000` by default.
 
 | Script                     | Description                              |
 | -------------------------- | ---------------------------------------- |
-| `npm run start`            | Start the dev server (`.env.dev`)        |
+| `npm run dev`              | Start dev server and initialize local demo accounts |
 | `npm run seed`             | Seed database with sample data           |
 | `npm run migration:reset`  | Reset database schema using `schema.sql` |
 | `npm run test`             | Run all tests (unit + integration + E2E) |
