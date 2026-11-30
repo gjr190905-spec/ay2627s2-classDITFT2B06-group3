@@ -36,6 +36,7 @@ app.use(express.json({ limit: '1mb' }));
 // Resolve only server-side sessions; do not trust a client-supplied user role.
 app.use(loadSession);
 
+app.use(require('./middleware/portal-access').portalAccess);
 app.use(express.static(path.join(__dirname, 'public')));
 // Serve only the two pinned PDF.js browser modules; parsing stays client-side.
 app.get('/prototype-exact/pdfjs/:filename', (req, res, next) => {

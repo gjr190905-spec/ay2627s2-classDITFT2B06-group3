@@ -254,8 +254,7 @@ or that an admin has deactivated the stall (`isActive = false`), which can't be 
 stored in the database (`VendorLogo` table, one row per vendor), not as a file in the project.
 `logoUrl` then points at `GET /vendors/:id/logo?v=<upload time>`.
 
-The page itself is at `/vendor/home.html`. Until the login page exists, open it as
-`/vendor/home.html?vendorId=1` (the id is then kept in `sessionStorage`).
+Sign in with an assigned vendor account and open `/vendor/home.html` from Vendor Desk. The authenticated database session determines the stall; a `vendorId` URL cannot switch stalls. Run `npm run dev` to initialize a missing local JWT secret automatically (never commit `.env.dev`).
 
 ### Menu (vendor menu page, customer stall page, checkout validation)
 

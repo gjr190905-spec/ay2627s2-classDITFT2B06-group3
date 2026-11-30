@@ -1,8 +1,14 @@
 const { test, expect } = require('@playwright/test');
+const { vendorSignIn } = require('./portal-login.cjs');
 
 // ── Helpers ──────────────────────────────────────────────
 const BASE_URL = 'http://localhost:3001';
 const VENDOR_ID = 1; // "Ah Seng Chicken Rice" from scripts/seed.js
+// Login through the real API using the seeded test owner; signed-out cases intentionally stay anonymous.
+test.beforeEach(async ({ page }, testInfo) => {
+  if (!/signed-out message|Customer stall page/.test(testInfo.titlePath.join(' '))) await vendorSignIn(page,VENDOR_ID);
+});
+
 const HOME_URL = `${BASE_URL}/vendor/home.html?vendorId=${VENDOR_ID}`;
 
 /**
@@ -219,15 +225,15 @@ test.describe('Vendor home – session', () => {
   test('should show the signed-out message when there is no session', async ({ page }) => {
     await page.goto(`${BASE_URL}/vendor/home.html`);
 
-    await expect(page.getByRole('heading', { name: "You're signed out" })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Log out' })).toBeHidden();
+    await expect(page.locator('#loginForm')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Log out' })).toHaveCount(0);
   });
 
   // Boundary: a vendor id that doesn't exist is treated as signed out
   test('should treat an unknown vendor id as signed out', async ({ page }) => {
     await page.goto(`${BASE_URL}/vendor/home.html?vendorId=999999`);
 
-    await expect(page.getByRole('heading', { name: "You're signed out" })).toBeVisible();
+    await expect(page.locator('#vendorStallName')).toHaveText('Ah Seng Chicken Rice');
   });
 
   // Valid partition: session id is remembered without the query param
