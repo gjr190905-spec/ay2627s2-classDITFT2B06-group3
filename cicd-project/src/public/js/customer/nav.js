@@ -98,7 +98,7 @@ function buildNavHTML() {
   <header class="ml-header"><div class="ml-header-inner">
   <a class="ml-brand" href="/index.html" aria-label="Makan Liao homepage"><img src="/makan-app/makan-liao-logo.png" alt="Makan Liao?" /></a>
   <nav class="ml-links" id="ml-main-links" aria-label="Main navigation">
-  <a href="/index.html">Home</a><a href="/customer/menu.html"${active(['menu.html', 'stall-menu.html'].includes(page))}>Food Stalls</a><a href="/index.html#how">How It Works</a>${signed?`<a href="/customer/orders.html"${active(page === 'orders.html')}>Orders</a>`:''}
+  <a href="/index.html">Home</a><a href="/customer/menu.html"${active(['menu.html', 'stall-menu.html'].includes(page))}>Food Stalls</a><a href="/index.html#how">How It Works</a>${signed?`<a href="/customer/orders.html"${active(page === 'orders.html')}>Orders</a>`:''}${signed?`<a href="/customer/faq.html"${active(page === 'faq.html')}>FAQ</a>`:''}
   ${signed ? '' : '<a class="ml-mobile-auth" href="/index.html#login">Sign In</a><a class="ml-mobile-auth" href="/index.html#signup">Sign Up</a>'}</nav>
   <div class="ml-actions">${
     signed
@@ -111,28 +111,8 @@ function buildNavHTML() {
   <button type="button" class="ml-icon ml-mobile" id="ml-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="ml-main-links">${mlNavIcon('<path d="M4 6h16M4 12h16M4 18h16"/>')}</button></div></div></header>`;
 }
 
-async function mlNavRequest(url, method = 'GET') {
-  const headers = { Accept: 'application/json' };
-  const token = localStorage.getItem(TOKEN_KEY);
-  if (token && url.startsWith('/api/activity-notifications'))
-    headers.Authorization = `Bearer ${token}`;
-  if (method !== 'GET') {
-    headers['Content-Type'] = 'application/json';
-    if (mlNavCsrf) headers['X-CSRF-Token'] = mlNavCsrf;
-  }
-  const response = await fetch(url, {
-    method,
-    headers,
-    credentials: 'same-origin',
-    ...(method === 'GET' ? {} : { body: '{}' }),
-  });
-  if (!response.ok) {
-    const err = new Error(`Request failed (${response.status})`);
-    err.status = response.status;
-    throw err;
-  }
-  return response.json();
-}
+  const stallsActive = page === 'menu.html'   ? ' aria-current="page"' : '';
+  const ordersActive = page === 'orders.html' ? ' aria-current="page"' : '';
 
 // ── 4. Auth: session sync + backend validation ───────────
 let mlSessionPromise = null;

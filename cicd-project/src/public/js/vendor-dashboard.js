@@ -511,7 +511,9 @@ function orderCard(order) {
 
   const foot = make('div', 'db-order__foot');
   foot.append(make('span', 'db-order__total', formatMoney(order.totalCents)));
-  if (isPaidOnline(order)) foot.append(make('span', 'db-order__paid', 'Paid online'));
+  const paymentStatus = order.payment && order.payment.status ? order.payment.status : 'UNPAID';
+  const paymentLabel = paymentStatus === 'PAID' ? 'Paid' : paymentStatus === 'FAILED' ? 'Payment failed' : 'Unpaid';
+  foot.append(make('span', 'db-order__paid', paymentLabel));
   const readiness = readinessText(order);
   if (readiness) {
     const note = make('span', `db-order__ready${order.readyOnTime ? '' : ' is-late'}`, readiness);

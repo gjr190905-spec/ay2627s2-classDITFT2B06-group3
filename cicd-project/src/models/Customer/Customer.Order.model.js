@@ -25,6 +25,8 @@ async function selectOrders(db, customerId, orderId) {
         v."stallName"         AS "stallName",
         v."pickupLocation"    AS "pickupLocation",
         f."name"              AS "foodCourtName",
+        p.payment_status      AS "paymentStatus",
+        p.payment_method      AS "paymentMethod",
         o."pickupWindowStart" AS "pickupStart",
         o."pickupWindowEnd"   AS "pickupEnd",
         COALESCE(
@@ -43,8 +45,9 @@ async function selectOrders(db, customerId, orderId) {
     JOIN "Vendor" v     ON v."id" = o."vendorId"
     JOIN "FoodCourt" f  ON f."id" = v."foodCourtId"
     LEFT JOIN "OrderItem" oi ON oi."orderId" = o."id"
+    LEFT JOIN payments p ON p.order_id = o."id"
   WHERE o."customerId" = $1${extraFilter}
-  GROUP BY o."id", v."id", f."id"
+  GROUP BY o."id", v."id", f."id", p.payment_status, p.payment_method
   ORDER BY o."createdAt" DESC, o."id" DESC`,
     params,
   );
@@ -199,6 +202,11 @@ module.exports.createOrder = async function createOrder({
         );
       }
     }
+
+    await client.query(
+      'INSERT INTO payments (order_id, amount, payment_status) VALUES ($1, $2, $3)',
+      [orderId, (totalCents / 100).toFixed(2), 'PENDING'],
+    );
 
     await client.query('COMMIT');
   } catch (error) {

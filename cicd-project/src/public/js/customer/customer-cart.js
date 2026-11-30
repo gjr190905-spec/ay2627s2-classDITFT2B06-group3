@@ -120,7 +120,9 @@ function readCart() {
         };
       }
     }
-  } catch {}
+  } catch {
+    // ignore parse errors
+  }
   return emptyCart();
 }
 
@@ -161,7 +163,9 @@ function renderCartBadge() {
         0,
       );
     }
-  } catch {}
+  } catch {
+    // ignore
+  }
   badge.textContent = String(count);
 }
 
@@ -473,7 +477,7 @@ async function placeOrder() {
     });
 
     saveCart(emptyCart());
-    window.location.href = `${ORDERS_PAGE}?placed=${encodeURIComponent(order.id)}`;
+    window.location.href = `payment.html?id=${encodeURIComponent(order.id)}`;
     return;
   } catch (error) {
     if (error.redirecting) {
