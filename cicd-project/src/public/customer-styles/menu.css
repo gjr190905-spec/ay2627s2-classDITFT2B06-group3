@@ -765,3 +765,43 @@ main h2 {
   .site-nav a { padding: 9px 10px; font-size: .82rem; }
 }
 @media (max-width: 380px) { .site-header .brand__logo { width: 115px; } }
+
+
+/* Premium results controls; scoped to the catalogue, not stall or checkout pages. */
+.stalls .result-filter-panel {
+  position: relative; margin: 1.2rem 0 1.6rem; padding: clamp(1rem, 2.4vw, 1.65rem);
+  background: linear-gradient(145deg, #fff 45%, #fff5eb); border: 1px solid #ead5c8;
+  border-radius: 24px; box-shadow: 0 12px 35px rgba(91, 42, 26, .08); overflow: hidden;
+}
+.stalls .result-filter-panel::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg,#a90b10,#d92d23,#f3b794); }
+.stalls .result-filter-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+.stalls .result-filter-kicker { color: #aa1016; font-size: .69rem; font-weight: 900; letter-spacing: .14em; }
+.stalls .result-filter-heading h3 { font-size: clamp(1.35rem,2.4vw,1.85rem); line-height: 1.2; letter-spacing: -.035em; margin: .25rem 0; }
+.stalls .result-filter-hint { color: var(--muted); font-size: .9rem; }
+.stalls .result-reset { border: 0; background: transparent; font: inherit; font-size: .85rem; font-weight: 800; color: #a90b10; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; padding: .5rem 0; }
+.stalls .result-filter-fields { display: grid; grid-template-columns: minmax(170px, .8fr) minmax(0, 2fr); gap: 1rem; align-items: end; }
+.stalls .result-court-filter { display: grid; gap: .4rem; margin: 0; }
+.stalls .result-court-filter label, .stalls .result-field-label, .stalls .result-cuisine-heading { font-size: .82rem; font-weight: 800; color: #42302b; }
+.stalls .result-court-filter select { width: 100%; height: 54px; border: 1px solid #e7d2c4; border-radius: 13px; padding: 0 .85rem; background: #fffaf5; font: inherit; color: var(--ink); cursor: pointer; }
+.stalls .result-filter-panel #search-form { display: grid !important; gap: .4rem; background: none; padding: 0; border: 0; box-shadow: none; margin: 0; outline: none; }
+.stalls .result-search-box { display: flex; align-items: center; gap: .45rem; min-width: 0; height: 54px; border: 1px solid #e7d2c4; border-radius: 13px; background: #fff; padding: 4px 4px 4px .8rem; }
+.stalls .result-search-box:focus-within { border-color: #b8100f; box-shadow: 0 0 0 3px #b8100f17; }
+.stalls .result-search-box svg { width: 20px; height: 20px; flex: none; color: #a90b10; }
+.stalls .result-search-box .search__input { padding: .45rem .15rem; font-size: .91rem; }
+.stalls .result-search-box .button { flex: none; align-self: stretch; padding: 0 1rem; border-radius: 10px; background: #b8100f; color: white; font-size: .84rem; font-weight: 800; }
+.stalls .result-cuisine-heading { margin-top: 1.25rem; }
+.stalls .result-filter-panel #cuisine-list { display: flex !important; gap: .5rem; margin: .55rem 0 0; }
+.stalls .result-filter-panel .chip { padding: .5rem .9rem; font-size: .84rem; color: #47352e; background: #fffaf5; border-color: #ead6c8; }
+.stalls .result-filter-panel .chip[aria-pressed='true'] { color: #fff; background: #b8100f; border-color: #b8100f; box-shadow: 0 3px 8px #b8100f22; }
+.stalls .result-active-row { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; padding-top: .9rem; margin-top: 1.1rem; border-top: 1px solid #eadbd0; }
+.stalls .result-active-label { font-size: .73rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+.stalls .result-filter-summary { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: .4rem; min-width: 0; font-size: .83rem; font-weight: 600; color: var(--muted); background: none; border: 0; margin: 0; padding: 0; }
+.stalls .result-active-chip { display: inline-flex; align-items: center; gap: .55rem; max-width: 100%; padding: .33rem .65rem; border: 1px solid #ecc8bb; border-radius: 999px; background: #fff0e9; font: inherit; font-weight: 700; color: #8d1015; cursor: pointer; }
+.stalls .result-active-chip span:first-child { overflow-wrap: anywhere; min-width: 0; text-align: left; }
+.stalls .result-active-chip span:last-child { font-size: 1.2rem; line-height: 1; }
+@media(max-width: 680px) {
+  .stalls .result-filter-fields { grid-template-columns: minmax(0,1fr); gap: .75rem; }
+  .stalls .result-filter-heading { gap: .4rem; }
+  .stalls .result-search-box .button { padding: 0 .65rem; }
+  .stalls .result-filter-panel .chip { padding: .44rem .72rem; }
+}

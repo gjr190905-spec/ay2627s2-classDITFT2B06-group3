@@ -166,7 +166,7 @@ function navItem(page, label) {
 function shell(content){
   const user=state.user,role=user?.role;
   const customerNav=`${navItem('home','Home')}${navItem('explore','Food Stalls')}${navItem('how','How It Works')}${role==='customer'?navItem('orders','Orders'):''}`;
-  const mainNav=role==='vendor'?`${navItem('vendor','Vendor Desk')}${user.stallId?'<a class="nav-link" href="/vendor/dashboard.html">Stall Orders</a>':''}${navItem('profile','My Profile')}${navItem('how','How It Works')}`:role==='admin'?`${navItem('admin','Admin')}${navItem('how','How It Works')}${navItem('profile','My Profile')}`:role==='staff'?`${navItem('profile','My Profile')}${navItem('how','How It Works')}`:`${customerNav}${!user?`<button class="nav-link nav-auth" data-page="login">Sign In</button><button class="nav-link nav-auth" data-page="signup">Sign Up</button>`:''}`;
+  const mainNav=role==='vendor'?`${navItem('vendor','Vendor Desk')}${user.stallId?'<a class="nav-link" href="/vendor/dashboard.html">Stall Orders</a>':''}<a class="nav-link" href="/vendor/reviews.html">Reviews</a>${navItem('profile','My Profile')}${navItem('how','How It Works')}`:role==='admin'?`<a class="nav-link" href="/index.html">Home</a><a class="nav-link" href="/admin.html#stalls">Food Stalls</a>${navItem('how','How It Works')}<a class="nav-link" href="/admin.html#orders">Orders</a><a class="nav-link" href="/admin.html#overview">Admin</a>`:role==='staff'?`${navItem('profile','My Profile')}${navItem('how','How It Works')}`:`${customerNav}${!user?`<button class="nav-link nav-auth" data-page="login">Sign In</button><button class="nav-link nav-auth" data-page="signup">Sign Up</button>`:''}`;
   return `<div class="topbar">MADE FOR SP STUDENTS & STAFF <span>|</span> ORDER TOGETHER, SAVE MORE <span>|</span> COLLECT AT YOUR CAMPUS CANTEEN</div>
   <header class="site-header"><div class="container header-inner">
     <button class="brand" data-page="${role==='vendor'?'vendor':role==='admin'?'admin':role==='staff'?'profile':'home'}" aria-label="Makan Liao homepage"><img src="/makan-app/makan-liao-logo.png" alt="Makan Liao?" /></button>
@@ -174,7 +174,7 @@ function shell(content){
     <div class="header-actions">${!role||role==='customer'?`<button class="icon-btn header-search" data-action="focusSearch" title="Search stalls" aria-label="Search stalls">${ico('search')}</button>`:''}
 ${user?`<button type="button" class="icon-btn pickup-bell" aria-label="Pickup notifications" aria-expanded="false" aria-controls="pickup-list"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20a2 2 0 0 0 4 0"/></svg><span class="pickup-count"></span></button><section id="pickup-list" aria-label="Pickup notifications" hidden></section>`:''}${role==='customer'?`<button class="icon-btn" data-page="cart" aria-label="Shopping cart">${ico('basket')}${state.cartCount?`<span class="cart-count">${state.cartCount}</span>`:''}</button>`:''}
     ${user?`<button class="avatar-btn" data-page="profile" title="My profile"><span class="avatar">${user.avatarUrl?`<img src="${esc(user.avatarUrl)}" alt="" />`:esc(user.displayName.charAt(0).toUpperCase())}</span><span class="username">${esc(user.displayName.split(' ')[0])}</span></button>`:`<button class="btn btn-outline btn-sm" data-page="login">Sign In</button><button class="btn btn-sm signup-nav" data-page="signup">Sign Up</button>`}
-    ${user&&state.page!=='profile'?`<button class="btn btn-outline btn-sm" data-action="logout">Sign out</button>`:''}<button class="icon-btn mobile-menu" data-action="toggleMenu" aria-label="Toggle menu">${ico('menu')}</button></div>
+    ${user&&(state.page!=='profile'||role==='vendor')?`<button class="btn btn-outline btn-sm" data-action="logout">Sign out</button>`:''}<button class="icon-btn mobile-menu" data-action="toggleMenu" aria-label="Toggle menu">${ico('menu')}</button></div>
   </div></header><main class="main" id="content">${content}</main>
   <footer class="site-footer"><div class="container footer-inner"><button class="footer-brand" data-page="home"><img src="/makan-app/makan-liao-logo.png" alt="Makan Liao?"/></button><span class="footer-brief">A campus food ordering platform for Singapore Polytechnic students and staff.</span><div class="footer-links"><button data-info="about">About</button><button data-info="help">Help & Support</button><button data-info="terms">Terms</button><button data-info="privacy">Privacy</button></div></div></footer>`;
 }
@@ -186,7 +186,7 @@ function imageForItem(item){
   return `/makan-app/media/${encodeURI(path)}`;
 }
 function homeHero(){return `<div class="campaign-section"><section class="campaign-hero"><div class="campaign-content"><div class="eyebrow campaign-eyebrow"><span></span> GOOD FOOD, RIGHT ON CAMPUS</div><h1>CRAVING FOR <strong>SMTH?</strong></h1><div class="hero-brush" aria-hidden="true"></div><p>Browse FC6 stalls, order ahead and collect at your preferred pickup time.</p><div class="hero-actions"><button data-page="explore" class="btn">Explore Food Stalls ${ico('arrow')}</button><button class="btn btn-outline" data-page="how">How It Works</button></div></div><div class="campaign-photo" role="img" aria-label="Chicken rice, noodles and iced milk tea" ><img src="/makan-app/media/hero-food.webp" alt="Chicken rice, noodles and iced tea"/></div></section>
-  <form class="home-search" id="homeSearchForm" inert><div class="home-court-select">${ico('pin')}<select name="courtId" aria-label="Choose food court"><option value="0">SP Food Courts</option>${state.courts.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>${ico('down')}</div><div class="home-search-divider"></div><div class="home-search-input">${ico('search')}<input type="search" name="search" placeholder="Search for stalls, dishes or cuisines..." aria-label="Search stalls dishes or cuisines"/></div><button class="btn btn-sm" type="submit">Search</button></form>
+  <form class="home-search" id="homeSearchForm"><div class="home-court-select">${ico('pin')}<select name="courtId" aria-label="Choose food court"><option value="0">SP Food Courts</option>${state.courts.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>${ico('down')}</div><div class="home-search-divider"></div><div class="home-search-input">${ico('search')}<input type="search" name="search" maxlength="100" placeholder="Search for stalls, dishes or cuisines..." aria-label="Search stalls dishes or cuisines"/></div><button class="btn btn-sm" type="submit">Search</button></form>
   <div class="info-benefits">${introCards.map(([i,title,detail])=>`<div class="benefit"><span class="benefit-icon">${ico(i)}</span><div><strong>${title}</strong><small>${detail}</small></div></div>`).join('')}</div></div>`;}
 function homePage(){
   const heroStalls=[
@@ -196,7 +196,7 @@ function homePage(){
 ];
   const tileCats=[['Local','bowl'],['Asian','cloche'],['Western','burger'],['Vegetarian','leaf'],['Beverages','drink'],['Snacks & Desserts','cupcake']];
   return `${homeHero()}<div class="container home-sections"><section class="home-featured"><div class="section-top"><div><h2 class="section-title">Featured Stalls</h2><p class="section-sub">Popular picks from SP canteens.</p></div><button class="text-action" data-page="explore">View All Stalls ${ico('arrow')}</button></div><div class="home-stall-grid">${heroStalls.map((stall,i)=>`<button data-stall="${stall.id}" class="home-stall-card"><div class="home-stall-photo"><img src="/makan-app/media/${featuredStallPhotos[i]}" alt="${esc(stall.name)} speciality"/><span class="photo-label">Food Court 6</span></div><div class="home-stall-info"><div><h3>${esc(stall.name)}</h3><p>${esc(stall.cuisine)} <span>·</span> ${esc(stall.court_name)}</p></div><span class="round-arrow">${ico('arrow')}</span></div></button>`).join('')}</div></section>
-  <section class="home-cuisines"><div class="section-top"><div><h2 class="section-title">Browse by Cuisine</h2><p class="section-sub">Find something you love, faster.</p></div></div><div class="home-cuisine-grid">${tileCats.map(([name,ic])=>`<button type="button" class="cuisine-tile" tabindex="-1" aria-disabled="true" style="pointer-events:none;cursor:default">${ico(ic)}<strong>${name}</strong></button>`).join('')}</div></section>
+  <section class="home-cuisines"><div class="section-top"><div><h2 class="section-title">Browse by Cuisine</h2><p class="section-sub">Find something you love, faster.</p></div></div><div class="home-cuisine-grid">${tileCats.map(([name,ic])=>`<button type="button" class="cuisine-tile" data-homecuisine="${esc(name)}">${ico(ic)}<strong>${name}</strong></button>`).join('')}</div></section>
   <section class="pool-banner"><div class="pool-banner-image"><img src="/makan-app/media/food-pool-pack.webp" alt="Meals packed for pickup"/></div><div class="pool-banner-copy"><h2>Order Ahead. Collect On Time.</h2><p>Choose a FC6 stall, add your meal and select a pickup window. Pay at pickup.</p><button class="btn btn-sm" data-page="explore">Explore FC6 ${ico('arrow')}</button></div></section>
   </div>`;
 }
@@ -745,7 +745,7 @@ document.addEventListener('click',event=>{
   if(d.action==='dishPools'){closeDish();navTo('pools');return;}
   if(d.add){run(()=>addItem(Number(d.add)));return;}
   if(d.cuisine){state.cuisine=d.cuisine;state.focusStalls=true;render();return;}
-  if(d.homecuisine){state.cuisine=d.homecuisine;state.selectedCourt=0;state.query='';navTo('explore',{focusStalls:true});return;}
+  if(d.homecuisine){const cuisine=d.homecuisine==='Snacks & Desserts'?'snacks-desserts':d.homecuisine.toLowerCase().replace(/[^a-z0-9]+/g,'-');window.location.href='/customer/menu.html?'+new URLSearchParams({cuisine,court:''});return;}
   if(d.demo){toast('Use your registered account to sign in.',true);return;}
   if(d.cartqty){const id=Number(d.cartqty),qty=Number(d.quantity);run(async()=>{if(qty<=0){await request(`/api/cart/items/${id}`,{method:'DELETE'});}else if(qty<=20){await request(`/api/cart/items/${id}`,{method:'PATCH',body:{quantity:qty}});}else{toast('Maximum 20 of each item.');return;}await refreshCount();render();});return;}
   if(d.cartremove){run(async()=>{await request(`/api/cart/items/${d.cartremove}`,{method:'DELETE'});await refreshCount();toast('Item removed.');render();});return;}
@@ -762,7 +762,7 @@ document.addEventListener('click',event=>{
     case 'toggleMenu':state.mobileOpen=!state.mobileOpen;render();break;
     case 'clearCourt':state.selectedCourt=0;state.cuisine='All';state.query='';navTo('explore',{focusStalls:true});break;
     case 'browseStalls':navTo('explore',{focusStalls:true});break;
-    case 'focusSearch':if(state.page!=='home')navTo('home');else $('#homeSearchForm input[name=search]')?.focus();break;
+    case 'focusSearch':if(state.page!=='home'){window.location.href='/customer/menu.html?q=';}else $('#homeSearchForm input[name=search]')?.focus();break;
     case 'howItWorks':navTo('how');break;
     case 'dismissModal':if(e.classList.contains('dialog-backdrop')||e.closest('.dialog-box'))dismissModal();break;
     case 'confirmPending':{const action=pendingConfirm;pendingConfirm=null;dismissModal();if(action)run(action);break;}
@@ -814,7 +814,7 @@ document.addEventListener('submit',event=>{
       }catch(error){status.textContent=error.message;errorReport(error);}
       finally{button.disabled=false;}
     });break;
-    case 'homeSearchForm':{const q=String(data.search||'').trim();window.location.href='/customer/menu.html'+(q?'?q='+encodeURIComponent(q):'');break;}
+    case 'homeSearchForm':{const q=String(data.search||'').trim().slice(0,100);const court=state.courts.find(c=>Number(c.id)===Number(data.courtId))?.name||'';window.location.href='/customer/menu.html?'+new URLSearchParams({q,court});break;}
     case 'searchForm':state.query=String(data.search||'').trim();state.cuisine='All';state.focusStalls=true;render();break;
     case 'loginForm':runAuthSubmission(form,async()=>{const result=await request('/api/auth/login',{method:'POST',body:{email:data.email,password:data.password}});try { localStorage.removeItem('ml_signed_out'); } catch {} state.user=result.user;state.csrf=result.csrfToken;await refreshProfileFromServer();await refreshCount();await enterAuthenticatedPage(result.user.role==='vendor'?'vendor':result.user.role==='admin'?'admin':'home',`Welcome back, ${result.user.displayName.split(' ')[0]}.`);});break;
 case 'signupForm':runAuthSubmission(form,async()=>{ // ML_SIGNUP_VALIDATION_V2
@@ -825,7 +825,7 @@ case 'signupForm':runAuthSubmission(form,async()=>{ // ML_SIGNUP_VALIDATION_V2
     method:'POST',
     body:{displayName:data.displayName,email:data.email,password:data.password,confirmPassword:data.confirm}
   });
-  try { localStorage.removeItem(SIGNED_OUT_KEY); } catch {}
+  try { localStorage.removeItem('ml_signed_out'); } catch {}
   state.user=result.user;state.csrf=result.csrfToken;
   await refreshProfileFromServer();await refreshCount();
   await enterAuthenticatedPage('home','Account created successfully.');
