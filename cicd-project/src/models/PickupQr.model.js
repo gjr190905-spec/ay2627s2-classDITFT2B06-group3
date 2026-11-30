@@ -47,7 +47,18 @@ async function issueForCustomer(customerId, orderId) {
     const { rows } = await db.query(`SELECT UPPER(o.${s.status}::text) AS status, ${orderNumberExpr(s)} AS order_number
       FROM public."Order" o WHERE o.${s.id}=$1 AND o.${s.customer}=$2 FOR UPDATE`, [oid, uid]);
     if (!rows.length) throw problem(404, 'Order not found in your account.');
-    if (rows[0].status !== 'READY') throw problem(409, 'Pickup QR is available only when your order is READY.');
+    if (rows[0].status === 'COLLECTED') throw problem(409, 'Order has already been collected.');
+    if (rows[0].status === 'CANCELLED') throw problem(409, 'Order has been cancelled.');
+
+    const payRes = await db.query('SELECT payment_status, payment_method FROM payments WHERE order_id = $1', [oid]);
+    if (payRes.rows.length) {
+      const p = payRes.rows[0];
+      const method = p.payment_method;
+      const status = p.payment_status;
+      if (method && ['CARD', 'PAYNOW'].includes(String(method).toUpperCase()) && status !== 'PAID') {
+        throw problem(409, 'Payment must be completed before a pickup QR can be issued.');
+      }
+    }
 
     const existing = await db.query(`SELECT collected_at FROM pickup_collection_passes WHERE order_id=$1 FOR UPDATE`, [oid]);
     if (existing.rows.length) {
@@ -84,7 +95,7 @@ async function inspectForVendor(vendorStallId, code, confirm = false, vendorUser
     const order = rows[0];
     if (Number(order.stall_id) !== stallId) throw problem(403, 'This order belongs to a different stall.');
     if (order.redeemed_at || order.status === 'COLLECTED') throw problem(409, 'Order has already been collected.');
-    if (order.status !== 'READY') throw problem(409, 'Only READY orders can be collected.');
+    if (order.status !== 'READY') throw problem(409, 'Order is not ready for collection yet.');
     const paymentStatus = order.payment_status;
     const paymentMethod = order.payment_method;
     if (confirm) {

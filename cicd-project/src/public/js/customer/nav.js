@@ -249,7 +249,3 @@ mlStyle.href = '/customer-styles/shared-navigation.css';
 document.head.append(mlStyle);
 enforceRouteGuard();
 renderNav();
-mlNavSession();
-syncAuthWithBackend();
-setInterval(mlNavRefreshNotes, 4000);
-window.addEventListener('pageshow', mlNavSession);

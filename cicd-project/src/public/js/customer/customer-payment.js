@@ -91,8 +91,25 @@ async function loadOrder() {
     detailTotal.textContent = money.format(order.totalCents / 100);
     payNote.textContent = 'Select a payment method below and pay now.';
 
+    // Check existing payment status from the database.
+    let payment = null;
+    try {
+      payment = await apiGet(`/payments/${orderId}`);
+    } catch {
+      // No payment record yet; proceed with payment form.
+    }
+
     loading.hidden = true;
     content.hidden = false;
+
+    if (payment && payment.payment_status === 'PAID') {
+      resultMessage.textContent = 'Payment already completed.';
+      resultDetail.textContent = `Transaction: ${payment.transaction_reference || '-'}`;
+      hide(retryButton);
+      show(receiptButton);
+      resultSection.hidden = false;
+      payButton.hidden = true;
+    }
   } catch (error) {
     if (error.redirecting) return;
     showError('We could not load this order.');
@@ -124,6 +141,15 @@ payButton.addEventListener('click', async () => {
     payButton.hidden = true;
   } catch (error) {
     if (error.redirecting) return;
+    if (/already been (completed|processed)/i.test(error.message || '')) {
+      resultMessage.textContent = 'Payment already completed.';
+      resultDetail.textContent = error.message;
+      hide(retryButton);
+      show(receiptButton);
+      resultSection.hidden = false;
+      payButton.hidden = true;
+      return;
+    }
     resultMessage.textContent = 'Payment failed.';
     resultDetail.textContent = error.message || 'Please try again.';
     resultSection.hidden = false;

@@ -124,8 +124,8 @@ async function loadReceipt() {
     const cacheKey = `pickupQr_${orderId}`;
     const cachedQr = sessionStorage.getItem(cacheKey);
 
-    // QR: reuse existing pickup QR workflow only when order is ready
-    if (order.status === 'READY') {
+    // QR: issue/reuse pickup QR for eligible (non-collected, non-cancelled) orders
+    if (order.status !== 'COLLECTED' && order.status !== 'CANCELLED') {
       if (cachedQr) {
         qrImage.src = cachedQr;
         qrImage.alt = `Pickup QR for ${order.orderNumber}`;
@@ -145,7 +145,7 @@ async function loadReceipt() {
             sessionStorage.setItem(cacheKey, result.pickup.qrCode);
             qrImage.src = result.pickup.qrCode;
             qrImage.alt = `Pickup QR for ${order.orderNumber}`;
-            qrNote.textContent = 'Show this QR to the vendor when collecting. Keep it available.';
+            qrNote.textContent = 'Show this QR to the vendor when collecting. Collection is allowed once your order is ready.';
             qrSection.hidden = false;
             qrUnavailable.hidden = true;
           } else {
@@ -160,7 +160,10 @@ async function loadReceipt() {
     } else {
       qrSection.hidden = true;
       qrUnavailable.hidden = false;
-      qrUnavailable.textContent = 'Your pickup QR will be available here once your order is ready.';
+      qrUnavailable.textContent =
+        order.status === 'COLLECTED'
+          ? 'This order has already been collected.'
+          : 'This order has been cancelled.';
     }
   } catch (error) {
     if (error.redirecting) return;
