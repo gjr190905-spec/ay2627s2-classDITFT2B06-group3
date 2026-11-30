@@ -71,4 +71,22 @@ async function getMetrics() {
   return rows[0];
 }
 
-module.exports = { getMetrics, listAccounts, updateAccountStatus, updateAccountRole };
+async function assignStall(accountId, stallId) {
+  const { rows } = await pool.query(
+    `WITH vendor_account AS (
+       SELECT "id" FROM "Person"
+       WHERE "id" = $1 AND "role" = 'vendor'
+       FOR UPDATE
+     )
+     UPDATE "Vendor" AS stall
+     SET "ownerUserId" = vendor_account."id"
+     FROM vendor_account
+     WHERE stall."id" = $2
+       AND (stall."ownerUserId" IS NULL OR stall."ownerUserId" = vendor_account."id")
+     RETURNING stall."id", stall."stallName", stall."ownerUserId"`,
+    [accountId, stallId],
+  );
+  return rows[0];
+}
+
+module.exports = { assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };

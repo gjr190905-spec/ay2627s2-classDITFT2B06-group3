@@ -57,4 +57,17 @@ async function getMetrics(req, res) {
   res.json(metrics);
 }
 
-module.exports = { getMetrics, listAccounts, updateAccountStatus, updateAccountRole };
+async function assignStall(req, res) {
+  if (process.env.NODE_ENV === 'production' || !loopbackAddresses.includes(req.socket.remoteAddress)) {
+    throw createError(403, 'Stall assignment is available only from the local development server.');
+  }
+  const accountId = parseAccountId(req.params.id);
+  const { stallId } = req.params;
+  if (!/^[1-9]\d*$/.test(stallId) || Number(stallId) > 2147483647) {
+    throw createError(400, 'Stall ID must be a positive integer.');
+  }
+  const stall = await adminService.assignStall(accountId, Number(stallId));
+  res.json(stall);
+}
+
+module.exports = { assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };
