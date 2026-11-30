@@ -19,7 +19,9 @@ const ordersRouter = require('./routers/ordersRouter');
 const paymentRouter = require('./routers/paymentRouter.js');
 const pickupWindowRouter = require('./routers/pickupWindowRouter');
 const vendorOrderStatusRouter = require('./routers/VendorOrdersStatusRouter.js');
-const { loadSession } = require('./middleware/auth-session');
+const { loadSession, requireSameOrigin, requireCsrf } = require('./middleware/auth-session');
+const { requireRole } = require('./middleware/access-control');
+const adminRouter = require('./routers/Admin.router');
 const pickupQrRouter = require('./routers/PickupQr.router');
 const liveCheckoutRouter = require('./routers/LiveCheckout.router');
 const customerReviewRouter = require('./routers/CustomerReview.router');
@@ -36,7 +38,6 @@ app.use(express.json({ limit: '1mb' }));
 // Resolve only server-side sessions; do not trust a client-supplied user role.
 app.use(loadSession);
 
-app.use(require('./middleware/portal-access').portalAccess);
 app.use(express.static(path.join(__dirname, 'public')));
 // Serve only the two pinned PDF.js browser modules; parsing stays client-side.
 app.get('/prototype-exact/pdfjs/:filename', (req, res, next) => {
@@ -58,6 +59,11 @@ app.use('/api/profile', profileRouter);
 app.use('/api/vendor/weekly-stats', weeklyStatsRouter);
 app.use('/somethings', somethingRouter);
 app.use('/persons', personRouter);
+
+app.use('/admin', requireRole('admin'), (req, res, next) => {
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
+  return requireSameOrigin(req, res, () => requireCsrf(req, res, next));
+}, adminRouter);
 app.use('/stalls', CustomerStallRouter);
 app.use('/customer-orders', CustomerOrderRouter);
 

@@ -312,7 +312,7 @@ return token;
     const path=endpoint.split('?')[0];
     if(path==='/api/auth/me'&&method==='GET'){
       const result=await http(path);me=publicUser(result.user);csrfToken=result.csrfToken||null;
-if (!me) forgetAccessToken();  
+if (!me && result.user) forgetAccessToken();  
 return {...result,user:me};
     }
     if(path==='/api/auth/signup'&&method==='POST'){

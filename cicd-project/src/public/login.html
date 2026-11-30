@@ -37,7 +37,13 @@
         }
         if (json.accessToken) localStorage.setItem('token', json.accessToken);
         const role = json.user?.role;
-        if (role === 'vendor' || role === 'admin') {
+        if (role === 'vendor') {
+          const stallId = Number(json.user?.stallId);
+          if (Number.isSafeInteger(stallId) && stallId > 0) {
+            sessionStorage.setItem('vendorId', String(stallId));
+          }
+          window.location.replace('/vendor/home.html');
+        } else if (role === 'admin') {
           window.location.replace('/index.html');
         } else {
           const redirect = sessionStorage.getItem('redirectAfterLogin') || '/customer/menu.html';

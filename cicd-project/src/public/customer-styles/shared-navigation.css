@@ -28,7 +28,7 @@
 #site-nav-mount #ml-inbox .ml-unread{background:#fff7f2;border-left:3px solid #ba080d;border-radius:8px}
 #site-nav-mount #ml-inbox p{font-size:13px;margin:7px 0;overflow-wrap:anywhere}
 #site-nav-mount #ml-inbox button{font:700 12px MLNavDM,Arial,sans-serif;background:white;color:#841823;border:1px solid #e6d7d7;border-radius:8px;padding:7px;margin-right:5px;cursor:pointer}
-
+#search-form,#cuisine-list{display:none!important}
 @media(max-width:1100px){#site-nav-mount .ml-header-inner{width:calc(100% - 52px);gap:12px}#site-nav-mount .ml-links a{font-size:11px;padding:10px 11px}}
 @media(max-width:900px){#site-nav-mount .ml-header-inner{height:70px}#site-nav-mount .ml-links{display:none;position:absolute;top:70px;left:0;right:0;background:#fffaf5;padding:12px 25px;flex-direction:column;align-items:stretch;box-shadow:0 18px 23px #0001}#site-nav-mount .ml-links.ml-open{display:flex}#site-nav-mount .ml-mobile{display:grid}#site-nav-mount .ml-actions{margin-left:auto}#site-nav-mount .ml-links a{font-size:14px}#site-nav-mount .ml-mobile-auth{display:block}}
 @media(max-width:680px){#site-nav-mount .ml-header-inner{width:calc(100% - 30px);height:65px;gap:6px}#site-nav-mount .ml-brand{width:145px}#site-nav-mount .ml-brand img{width:145px;height:51px}#site-nav-mount .ml-topbar{font-size:8px;padding:9px 7px}#site-nav-mount .ml-topbar span{padding:0 4px}#site-nav-mount .ml-actions{gap:5px}#site-nav-mount .ml-icon{width:37px;height:37px}#site-nav-mount .ml-auth,#site-nav-mount #ml-username{display:none}#site-nav-mount .ml-avatar-btn{padding:4px}#site-nav-mount .ml-links{top:65px}}
