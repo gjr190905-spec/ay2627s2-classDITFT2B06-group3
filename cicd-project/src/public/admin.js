@@ -46,6 +46,7 @@ function addAccountRow(account) {
   saveRole.disabled = true;
   saveRole.setAttribute('aria-label', 'Save role for ' + account.name);
   roleCell.append(roleSelect, saveRole);
+  row.insertCell().textContent = account.assignedStalls.join(', ') || 'None';
   const status = row.insertCell();
   const action = row.insertCell();
   const button = document.createElement('button');

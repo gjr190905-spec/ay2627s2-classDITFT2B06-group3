@@ -2,9 +2,15 @@ const pool = require('./db');
 
 async function listAccounts() {
   const { rows } = await pool.query(`
-    SELECT "id", "name", "role", "isActive"
-    FROM "Person"
-    ORDER BY "name", "id"
+    SELECT account."id", account."name", account."role", account."isActive",
+      ARRAY(
+        SELECT stall."stallName"
+        FROM "Vendor" AS stall
+        WHERE stall."ownerUserId" = account."id"
+        ORDER BY stall."stallName", stall."id"
+      ) AS "assignedStalls"
+    FROM "Person" AS account
+    ORDER BY account."name", account."id"
   `);
   return rows;
 }
