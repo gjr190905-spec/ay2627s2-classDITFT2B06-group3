@@ -2,16 +2,25 @@
 <html lang="en">
 <head>
 <script>
-  if(location.hash.startsWith('#explore')||location.hash==='#explore'){
-    location.replace('/customer/menu.html');
+  // Old Explore bookmarks use the same live catalogue as Food Stalls.
+  function redirectLegacyExplore() {
+    const hash = location.hash.slice(1);
+    if (!/^explore(?:[/?]|$)/.test(hash)) return;
+    const params = new URLSearchParams(location.search);
+    const hashQuery = hash.indexOf('?');
+    if (hashQuery !== -1) {
+      for (const [key, value] of new URLSearchParams(hash.slice(hashQuery + 1))) {
+        if (['q', 'cuisine', 'court'].includes(key)) params.set(key, value);
+      }
+    }
+    const target = new URLSearchParams({ court: params.get('court') || '' });
+    for (const key of ['q', 'cuisine']) {
+      if (params.has(key)) target.set(key, params.get(key));
+    }
+    location.replace('/customer/menu.html?' + target);
   }
-  window.addEventListener('hashchange',function(){
-    if(location.hash.startsWith('#explore')) location.replace('/customer/menu.html');
-  });
-  window.addEventListener('click',function(e){
-    var t=e.target.closest('[data-page="explore"]');
-    if(t){e.preventDefault();e.stopImmediatePropagation();location.href='/customer/menu.html';}
-  },true);
+  redirectLegacyExplore();
+  window.addEventListener('hashchange', redirectLegacyExplore);
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />

@@ -25,7 +25,6 @@
             <button type="button" class="court-card" data-court="1" aria-pressed="false">
                 <span class="court-card__name">Food Court 1</span>
                 <span class="court-card__count">0 stalls</span>
-              </span>
             </button>
           </li>
           <li>
@@ -58,23 +57,24 @@
               <span class="court-card__count">6 stalls</span>
             </button>
           </li>
+          <li><button type="button" class="court-card" data-court="all" aria-pressed="false"><span class="court-card__name">All food courts</span><span class="court-card__count">0 stalls</span></button></li>
         </ul>
       </section>
 
       <section class="stalls" aria-labelledby="stalls-title">
         <div class="stalls__head">
           <h2 id="stalls-title">All food stalls</h2>
-          <p class="stalls__count" id="stall-count" role="status">6 stalls found</p>
+          <p class="stalls__count" id="stall-count" role="status">Loading stalls…</p>
         </div>
 
         <form class="search" id="search-form" role="search">
-          <label class="search__label" for="stall-search">Search for a stall or cuisine</label>
+          <label class="search__label" for="stall-search">Search for a stall, dish or cuisine</label>
           <input
             class="search__input"
             id="stall-search"
             name="q"
             type="search"
-            placeholder="Search for a stall or cuisine"
+            placeholder="Search for a stall, dish or cuisine"
             autocomplete="off"
             maxlength="100"
           />
@@ -89,7 +89,13 @@
           <li><button type="button" class="chip" data-cuisine="japanese" aria-pressed="false">Japanese</button></li>
           <li><button type="button" class="chip" data-cuisine="western" aria-pressed="false">Western</button></li>
           <li><button type="button" class="chip" data-cuisine="noodles" aria-pressed="false">Noodles</button></li>
+          <li><button type="button" class="chip" data-cuisine="local" aria-pressed="false">Local</button></li>
+          <li><button type="button" class="chip" data-cuisine="asian" aria-pressed="false">Asian</button></li>
+          <li><button type="button" class="chip" data-cuisine="vegetarian" aria-pressed="false">Vegetarian</button></li>
+          <li><button type="button" class="chip" data-cuisine="beverages" aria-pressed="false">Beverages</button></li>
+          <li><button type="button" class="chip" data-cuisine="snacks-desserts" aria-pressed="false">Snacks &amp; Desserts</button></li>
         </ul>
+        <button type="button" class="button" id="clear-filters">Clear filters</button>
 
         <!-- Messages for loading, empty and failed states. JS toggles the hidden attribute. -->
         <p class="message" id="stall-loading" role="status">Loading stalls...</p>
@@ -98,32 +104,7 @@
         </p>
         <p class="message" id="stall-empty" hidden>No stalls match your search. Try another word or clear the filters.</p>
 
-        <ul class="stall-grid" id="stall-grid">
-          <li>
-            <article class="stall-card">
-              <img
-                class="stall-card__image"
-                src="images/stalls/placeholder.webp"
-                alt=""
-                width="400"
-                height="240"
-                loading="lazy"
-              />
-              <div class="stall-card__body">
-                <div class="stall-card__tags">
-                  <span class="tag">Western</span>
-                  <span class="status status--closed">Closed</span>
-                </div>
-                <h3 class="stall-card__name">Western Food</h3>
-                <p class="stall-card__blurb">Chops, pasta and burgers.</p>
-                <div class="stall-card__foot">
-                  <p class="stall-card__meta">Food Court 6, 39 items</p>
-                  <span class="stall-card__link stall-card__link--disabled" aria-disabled="true">Not taking orders</span>
-                </div>
-              </div>
-            </article>
-          </li>
-        </ul>
+        <ul class="stall-grid" id="stall-grid" aria-busy="true"></ul>
       </section>
     </main>
 
