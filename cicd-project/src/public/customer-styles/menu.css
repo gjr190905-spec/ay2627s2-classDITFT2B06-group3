@@ -374,6 +374,12 @@ main h2 {
 .court-list li:nth-child(6) .court-card::before {
   background-image: url('https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=200&h=200&fit=crop');
 }
+.court-list li:nth-child(7) .court-card::before {
+  background-image: url('https://plus.unsplash.com/premium_photo-1663089316730-3f5b393f6bc0?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D?w=200&h=200&fit=crop');
+}
+.court-list li:nth-child(8) .court-card::before {
+  background-image: url('../images/makanLiao_logo.png');
+}
 
 .court-card__count {
   color: var(--red);

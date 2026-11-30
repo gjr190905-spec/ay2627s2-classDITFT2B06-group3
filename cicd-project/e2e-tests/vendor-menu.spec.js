@@ -1,10 +1,16 @@
 const { test, expect } = require('@playwright/test');
+const { vendorSignIn } = require('./portal-login.cjs');
 
 // ── Helpers ──────────────────────────────────────────────
 const BASE_URL = 'http://localhost:3001';
 // "Mdm Lim Laksa" from scripts/seed.js. The vendor home tests use vendor 1, so the two
 // spec files can run side by side without touching each other's data.
 const VENDOR_ID = 2;
+// Login through the real API using the seeded test owner; signed-out cases intentionally stay anonymous.
+test.beforeEach(async ({ page }, testInfo) => {
+  if (!/signed-out message|Customer stall page/.test(testInfo.titlePath.join(' '))) await vendorSignIn(page,VENDOR_ID);
+});
+
 const API = `${BASE_URL}/vendors/${VENDOR_ID}/menu`;
 const MENU_URL = `${BASE_URL}/vendor/menu.html?vendorId=${VENDOR_ID}`;
 const STALL_URL = `${BASE_URL}/stall.html?vendorId=${VENDOR_ID}`;
@@ -85,14 +91,14 @@ test.describe('Vendor menu – page load', () => {
   // Error handling: no session → signed-out panel
   test('should show the signed-out message when there is no session', async ({ page }) => {
     await page.goto(`${BASE_URL}/vendor/menu.html`);
-    await expect(page.getByRole('heading', { name: "You're signed out" })).toBeVisible();
-    await expect(page.locator('#menuPanel')).toBeHidden();
+    await expect(page.locator('#loginForm')).toBeVisible();
+    await expect(page.locator('#menuPanel')).toHaveCount(0);
   });
 
   // Boundary: unknown vendor id is treated as signed out
-  test('should treat an unknown vendor as signed out', async ({ page }) => {
+  test('should ignore an untrusted vendor id and retain the authenticated stall', async ({ page }) => {
     await page.goto(`${BASE_URL}/vendor/menu.html?vendorId=999999`);
-    await expect(page.getByRole('heading', { name: "You're signed out" })).toBeVisible();
+    await expect(page.locator('#vendorStallName')).toHaveText('Mdm Lim Laksa');
   });
 });
 

@@ -1,10 +1,16 @@
 const { test, expect } = require('@playwright/test');
+const { vendorSignIn } = require('./portal-login.cjs');
 
 // ── Helpers ──────────────────────────────────────────────
 const BASE_URL = 'http://localhost:3001';
 // "Kopi Corner" from scripts/seed.js (open). The home tests use vendor 1 and the
 // menu tests vendor 2, so the three spec files never touch each other's data.
 const VENDOR_ID = 3;
+// Login through the real API using the seeded test owner; signed-out cases intentionally stay anonymous.
+test.beforeEach(async ({ page }, testInfo) => {
+  if (!/signed-out message|Customer stall page/.test(testInfo.titlePath.join(' '))) await vendorSignIn(page,VENDOR_ID);
+});
+
 const API = `${BASE_URL}/vendors/${VENDOR_ID}`;
 const DASHBOARD_URL = `${BASE_URL}/vendor/dashboard.html?vendorId=${VENDOR_ID}`;
 
@@ -87,7 +93,7 @@ test.describe('Vendor dashboard – figures', () => {
   // Error handling: no session
   test('should show the signed-out message without a session', async ({ page }) => {
     await page.goto(`${BASE_URL}/vendor/dashboard.html`);
-    await expect(page.getByRole('heading', { name: "You're signed out" })).toBeVisible();
+    await expect(page.locator('#loginForm')).toBeVisible();
   });
 });
 

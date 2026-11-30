@@ -47,11 +47,13 @@ const el = {};
 
 /* ── Session ────────────────────────────────────────────── */
 
-function resolveVendorId() {
-  const fromQuery = new URLSearchParams(window.location.search).get('vendorId');
-  if (fromQuery) sessionStorage.setItem(SESSION_KEY, fromQuery);
-  const id = Number(fromQuery || sessionStorage.getItem(SESSION_KEY));
-  return Number.isInteger(id) && id > 0 ? id : null;
+async function resolveVendorId() {
+  const response=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});
+  if(!response.ok) return null;
+  const {user}=await response.json();
+  if(user?.role!=='vendor'||!Number.isSafeInteger(user.stallId)||user.stallId<=0) return null;
+  sessionStorage.setItem(SESSION_KEY,String(user.stallId));
+  return user.stallId;
 }
 
 /* ── API ────────────────────────────────────────────────── */
@@ -863,7 +865,7 @@ async function init() {
   cacheElements();
   bindEvents();
 
-  state.vendorId = resolveVendorId();
+  state.vendorId = await resolveVendorId();
   if (state.vendorId === null) {
     showSignedOut();
     return;
