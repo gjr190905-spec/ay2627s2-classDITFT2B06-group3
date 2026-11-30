@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="/admin.css">
-  <title>Admin Overview | Makan Liao</title>
+  <title>Admin Dashboard | Makan Liao</title>
 </head>
 <body>
   <header>
@@ -12,7 +12,7 @@
   </header>
 
   <main>
-    <h1>Admin Overview</h1>
+    <h1>Admin Dashboard</h1>
 
     <nav aria-label="Admin sections">
       <a id="overview-link" href="#overview" aria-current="location">Overview</a>
@@ -21,39 +21,55 @@
     </nav>
 
     <section id="overview" aria-labelledby="overview-title">
-      <h2 id="overview-title">Platform Overview</h2>
-      <dl>
-        <div>
-          <dt>Total accounts</dt>
-          <dd id="total-accounts">—</dd>
-        </div>
-        <div>
-          <dt>Total stalls</dt>
-          <dd id="total-stalls">—</dd>
-        </div>
-        <div>
-          <dt>Orders today</dt>
-          <dd id="orders-today">—</dd>
-        </div>
-        <div>
-          <dt>Active orders</dt>
-          <dd id="active-orders">—</dd>
-        </div>
-      </dl>
+      <div class="panel-heading">
+        <h2 id="overview-title">Platform Overview</h2>
+        <button type="button" id="overview-refresh">Refresh counts</button>
+      </div>
+      <p id="overview-status" role="status" hidden></p>
+      <div class="metric-grid">
+        <button class="metric-card" type="button" data-metric="accounts" aria-haspopup="dialog"
+          aria-labelledby="total-accounts-label" aria-describedby="total-accounts">
+          <span class="metric-label" id="total-accounts-label">Total accounts</span>
+          <strong class="metric-count" id="total-accounts">&mdash;</strong>
+          <span class="metric-action" aria-hidden="true">View accounts<span>&rarr;</span></span>
+        </button>
+        <button class="metric-card" type="button" data-metric="stalls" aria-haspopup="dialog"
+          aria-labelledby="total-stalls-label" aria-describedby="total-stalls">
+          <span class="metric-label" id="total-stalls-label">Total stalls</span>
+          <strong class="metric-count" id="total-stalls">&mdash;</strong>
+          <span class="metric-action" aria-hidden="true">View stalls<span>&rarr;</span></span>
+        </button>
+        <button class="metric-card" type="button" data-metric="today" aria-haspopup="dialog"
+          aria-labelledby="orders-today-label" aria-describedby="orders-today">
+          <span class="metric-label" id="orders-today-label">Orders today</span>
+          <strong class="metric-count" id="orders-today">&mdash;</strong>
+          <span class="metric-action" aria-hidden="true">View today&rsquo;s orders<span>&rarr;</span></span>
+        </button>
+        <button class="metric-card" type="button" data-metric="active" aria-haspopup="dialog"
+          aria-labelledby="active-orders-label" aria-describedby="active-orders">
+          <span class="metric-label" id="active-orders-label">Active orders</span>
+          <strong class="metric-count" id="active-orders">&mdash;</strong>
+          <span class="metric-action" aria-hidden="true">View active orders<span>&rarr;</span></span>
+        </button>
+      </div>
     </section>
 
     <section id="accounts" aria-labelledby="accounts-title" hidden>
-      <h2 id="accounts-title">Accounts &amp; Roles</h2>
+      <div class="panel-heading">
+        <h2 id="accounts-title">Accounts &amp; Roles</h2>
+        <button type="button" class="primary-action" id="save-account-changes" disabled>Save changes</button>
+      </div>
+      <p id="account-save-feedback" role="status"></p>
       <p id="accounts-status" role="status" hidden></p>
-      <form id="assign-stall-form" class="stall-assignment">
+      <form id="assign-stall-form" class="account-toolbar">
         <label for="assignment-vendor">Vendor account</label>
         <select id="assignment-vendor" required></select>
         <label for="assignment-stall">Unowned stall</label>
         <select id="assignment-stall" required></select>
-        <button type="submit" disabled>Assign stall</button>
+        <button class="primary-action" type="submit" disabled>Assign stall</button>
         <p id="assignment-feedback" role="status"></p>
       </form>
-      <div class="stall-assignment">
+      <div class="account-toolbar account-filter">
         <label for="account-role-filter">Filter by role</label>
         <select id="account-role-filter">
           <option value="">All roles</option>
@@ -80,7 +96,7 @@
       </div>
     </section>
     <section id="stalls" aria-labelledby="stalls-title" hidden>
-      <h2 id="stalls-title">Participating stalls</h2>
+      <div class="panel-heading"><h2 id="stalls-title">Participating stalls</h2></div>
       <p id="stalls-status" role="status" hidden></p>
       <div class="account-table" hidden>
         <table aria-labelledby="stalls-title">
@@ -88,13 +104,61 @@
             <tr>
               <th scope="col">Stall</th>
               <th scope="col">Food court</th>
+              <th scope="col">Capacity</th>
               <th scope="col">Status</th>
+              <th scope="col">Action</th>
             </tr>
           </thead>
           <tbody id="stalls-list"></tbody>
         </table>
       </div>
     </section>
+    <dialog id="overview-detail" aria-labelledby="overview-detail-title">
+      <div class="panel-heading">
+        <h2 id="overview-detail-title"></h2>
+        <form method="dialog"><button type="submit">Close</button></form>
+      </div>
+      <p id="overview-detail-status" role="status"></p>
+      <div class="account-table" id="overview-detail-table" hidden>
+        <table aria-labelledby="overview-detail-title">
+          <thead><tr></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </dialog>
+    <dialog id="stall-editor" aria-labelledby="stall-editor-title">
+      <form id="stall-edit-form">
+        <h2 id="stall-editor-title">Edit stall details</h2>
+        <label for="stall-name">Stall name</label>
+        <input id="stall-name" name="stallName" required>
+        <label for="stall-food-court">Food court</label>
+        <select id="stall-food-court" name="foodCourtId" required></select>
+        <label for="stall-pickup">Pickup location</label>
+        <input id="stall-pickup" name="pickupLocation" required>
+        <label for="stall-description">Description</label>
+        <textarea id="stall-description" name="description" rows="3"></textarea>
+        <div class="stall-editor-options">
+          <div>
+            <label for="stall-capacity">Default orders per slot</label>
+            <input id="stall-capacity" name="capacityPerSlot" type="number" min="1" max="2147483647" step="1" required aria-describedby="stall-capacity-help">
+            <small id="stall-capacity-help">Default for new pickup windows.</small>
+          </div>
+          <div>
+            <label for="stall-operating-status">Operating status</label>
+            <select id="stall-operating-status" name="isOpen" aria-describedby="stall-operating-help">
+              <option value="true">Open</option>
+              <option value="false">Closed</option>
+            </select>
+            <small id="stall-operating-help"></small>
+          </div>
+        </div>
+        <p id="stall-edit-feedback" role="status"></p>
+        <div class="stall-editor-actions">
+          <button type="button" id="stall-edit-cancel">Cancel</button>
+          <button class="primary-action" type="submit" disabled>Save changes</button>
+        </div>
+      </form>
+    </dialog>
   </main>
   <script src="/admin.js"></script>
 </body>

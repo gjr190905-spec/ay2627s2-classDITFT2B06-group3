@@ -37,21 +37,26 @@ async function updateAccountRole(id, role) {
   return rows[0];
 }
 
+const singaporeDay = `WITH singapore_day AS (
+  SELECT
+    date_trunc(
+      'day',
+      NOW() AT TIME ZONE 'Asia/Singapore'
+    ) AT TIME ZONE 'Asia/Singapore' AS start_at,
+    (
+      date_trunc(
+        'day',
+        NOW() AT TIME ZONE 'Asia/Singapore'
+      ) + INTERVAL '1 day'
+    ) AT TIME ZONE 'Asia/Singapore' AS end_at
+)`;
+const todayOrders = `orders."createdAt" >= singapore_day.start_at
+    AND orders."createdAt" < singapore_day.end_at`;
+const activeOrders = `orders."status" IN ('CONFIRMED', 'PREPARING', 'READY')`;
+
 async function getMetrics() {
   const { rows } = await pool.query(`
-    WITH singapore_day AS (
-      SELECT
-        date_trunc(
-          'day',
-          NOW() AT TIME ZONE 'Asia/Singapore'
-        ) AT TIME ZONE 'Asia/Singapore' AS start_at,
-        (
-          date_trunc(
-            'day',
-            NOW() AT TIME ZONE 'Asia/Singapore'
-          ) + INTERVAL '1 day'
-        ) AT TIME ZONE 'Asia/Singapore' AS end_at
-    )
+    ${singaporeDay}
     SELECT
       (SELECT COUNT(*) FROM "Person")::int AS "totalAccounts",
       (SELECT COUNT(*) FROM "Vendor")::int AS "totalStalls",
@@ -59,13 +64,12 @@ async function getMetrics() {
         SELECT COUNT(*)
         FROM "Order" AS orders
         CROSS JOIN singapore_day
-        WHERE orders."createdAt" >= singapore_day.start_at
-          AND orders."createdAt" < singapore_day.end_at
+        WHERE ${todayOrders}
       )::int AS "ordersToday",
       (
         SELECT COUNT(*)
-        FROM "Order"
-        WHERE "status" IN ('CONFIRMED', 'PREPARING', 'READY')
+        FROM "Order" AS orders
+        WHERE ${activeOrders}
       )::int AS "activeOrders"
   `);
   return rows[0];
@@ -102,7 +106,8 @@ async function listUnownedStalls() {
 async function listStalls() {
   const { rows } = await pool.query(`
     SELECT stall."id", stall."stallName", court."name" AS "foodCourtName",
-      stall."isActive", stall."isOpen"
+      stall."isActive", stall."isOpen", stall."foodCourtId", stall."pickupLocation", stall."description",
+      stall."capacityPerSlot"
     FROM "Vendor" AS stall
     JOIN "FoodCourt" AS court ON court."id" = stall."foodCourtId"
     ORDER BY court."name", stall."stallName", stall."id"
@@ -110,4 +115,69 @@ async function listStalls() {
   return rows;
 }
 
-module.exports = { listStalls, listUnownedStalls, assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };
+async function listFoodCourts() {
+  const { rows } = await pool.query('SELECT "id", "name" FROM "FoodCourt" ORDER BY "name", "id"');
+  return rows;
+}
+
+async function updateStall(id, { stallName, foodCourtId, pickupLocation, description, isOpen, capacityPerSlot }) {
+  const { rows } = await pool.query(
+    `UPDATE "Vendor"
+     SET "stallName" = $2, "foodCourtId" = $3, "pickupLocation" = $4,
+         "description" = $5, "isOpen" = COALESCE($6::boolean, "isOpen"),
+         "capacityPerSlot" = COALESCE($7, "capacityPerSlot"),
+         "statusUpdatedAt" = CASE WHEN $6::boolean IS NOT NULL AND $6 <> "isOpen"
+           THEN NOW() ELSE "statusUpdatedAt" END
+     WHERE "id" = $1 AND ($6 IS DISTINCT FROM TRUE OR "isActive")
+     RETURNING "id"`,
+    [id, stallName, foodCourtId, pickupLocation, description, isOpen ?? null, capacityPerSlot ?? null],
+  );
+  if (rows.length) return { outcome: 'saved', stall: rows[0] };
+  const { rowCount } = await pool.query('SELECT 1 FROM "Vendor" WHERE "id" = $1', [id]);
+  return { outcome: rowCount ? 'inactive' : 'missing' };
+}
+
+async function listMetricRecords(metric) {
+  const orderColumns = `orders."orderNumber", stall."stallName", orders."status", orders."createdAt"`;
+  const orderSource = `FROM "Order" AS orders
+    JOIN "Vendor" AS stall ON stall."id" = orders."vendorId"`;
+  const orderSort = `ORDER BY orders."createdAt" DESC, orders."id" DESC`;
+  const queries = {
+    accounts: `SELECT "name", "role", "isActive" FROM "Person" ORDER BY "name", "id"`,
+    stalls: `SELECT stall."stallName", court."name" AS "foodCourtName", stall."isActive", stall."isOpen"
+      FROM "Vendor" AS stall JOIN "FoodCourt" AS court ON court."id" = stall."foodCourtId"
+      ORDER BY stall."stallName", stall."id"`,
+    today: `${singaporeDay} SELECT ${orderColumns} ${orderSource}
+      CROSS JOIN singapore_day WHERE ${todayOrders} ${orderSort}`,
+    active: `SELECT ${orderColumns} ${orderSource} WHERE ${activeOrders} ${orderSort}`,
+  };
+  const { rows } = await pool.query(queries[metric]);
+  return rows;
+}
+
+async function updateAccounts(changes) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    for (const { id, role, isActive } of changes) {
+      const { rowCount } = await client.query(
+        `UPDATE "Person" SET "role" = COALESCE($2, "role"),
+           "isActive" = COALESCE($3, "isActive") WHERE "id" = $1`,
+        [id, role ?? null, isActive ?? null],
+      );
+      if (!rowCount) {
+        await client.query('ROLLBACK');
+        return false;
+      }
+    }
+    await client.query('COMMIT');
+    return true;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+module.exports = { updateAccounts, listMetricRecords, listFoodCourts, updateStall, listStalls, listUnownedStalls, assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };

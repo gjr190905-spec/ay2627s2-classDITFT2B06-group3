@@ -53,6 +53,7 @@ CREATE TABLE "Vendor" (
   "description" TEXT,
   "isActive" BOOLEAN NOT NULL DEFAULT TRUE,
   "stallName" TEXT NOT NULL,
+  "capacityPerSlot" INTEGER,
   "logoUrl" TEXT,
   "isOpen" BOOLEAN NOT NULL DEFAULT FALSE,
   "statusUpdatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
