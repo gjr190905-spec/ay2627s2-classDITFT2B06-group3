@@ -55,6 +55,8 @@ let lastSignature = '';
 let detailOrderId = null;
 let pickupQrShownFor = null; // order id whose QR is on screen
 let detailIsFinal = false;
+let pickupQrAutoRequestedFor = null;
+let pickupQrInFlight = false;
 
 // ── API ──────────────────────────────────────────────────
 async function apiGet(path) {
@@ -165,34 +167,43 @@ function hidePickupQr() {
 }
 
 function renderPickupQr(order) {
-  if (order.status !== 'READY') {
+  if (!['CONFIRMED', 'PREPARING', 'READY'].includes(String(order.status).toUpperCase())) {
     hidePickupQr();
     return;
   }
   pickupQr.hidden = false;
-  if (pickupQrShownFor !== order.id) {
+  document.getElementById('pickup-qr-text').textContent =
+    'Show this pickup QR at the stall when your order is ready.';
+  if (pickupQrAutoRequestedFor !== order.id && !pickupQrInFlight) {
+    pickupQrAutoRequestedFor = order.id;
     pickupQrImage.hidden = true;
-    pickupQrButton.textContent = 'Show pickup QR';
-    pickupQrMessage.textContent = '';
+    pickupQrButton.textContent = 'Retry pickup QR';
+    void showPickupQr();
   }
 }
 
 async function showPickupQr() {
-  if (!detailOrderId) return;
+  if (!detailOrderId || detailIsFinal || pickupQrInFlight) return;
+  const requestedId = detailOrderId;
+  pickupQrInFlight = true;
   pickupQrButton.disabled = true;
   pickupQrMessage.textContent = 'Getting your QR...';
   try {
-    const { pickup } = await apiPost(`/customer-orders/${detailOrderId}/pickup-qr`);
+    const { pickup } = await apiPost(`/customer-orders/${requestedId}/pickup-qr`);
+    if (detailIsFinal || detailOrderId !== requestedId) return;
+    if (!pickup || !pickup.qrCode) throw new Error('No pickup QR returned. Please retry.');
     pickupQrImage.src = pickup.qrCode;
     pickupQrImage.alt = `Pickup QR for order ${pickup.reference || `#${pickup.orderNumber}`}`;
     pickupQrImage.hidden = false;
-    pickupQrShownFor = detailOrderId;
+    pickupQrShownFor = requestedId;
     pickupQrButton.textContent = 'Get a new QR';
     pickupQrMessage.textContent = 'Getting a new QR replaces this one.';
   } catch (error) {
-    if (error.redirecting) return;
+    if (error.redirecting || detailIsFinal || detailOrderId !== requestedId) return;
+    pickupQrButton.textContent = 'Retry pickup QR';
     pickupQrMessage.textContent = error.message;
   } finally {
+    pickupQrInFlight = false;
     pickupQrButton.disabled = false;
   }
 }

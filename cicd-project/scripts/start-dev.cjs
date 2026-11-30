@@ -16,11 +16,14 @@ try {
   const demoAllowed = local && (!env.NODE_ENV || env.NODE_ENV === 'development') &&
     env.MAKAN_DEMO_ACCOUNTS !== 'off';
   if (local && (!env.NODE_ENV || env.NODE_ENV === 'development')) {
-    const guideMigration = spawnSync(process.execPath, [path.join(root, 'scripts', 'apply-how-it-works.cjs')], {
+    if (process.env.DATABASE_URL && process.env.DATABASE_URL !== config.DATABASE_URL) {
+      throw new Error('Conflicting DATABASE_URL environment override. Resolve it before startup.');
+    }
+    const prepared = spawnSync(process.execPath, [path.join(root, 'scripts', 'prepare-local-db.cjs')], {
       cwd: root, stdio: 'inherit', env,
     });
-    if (guideMigration.error) throw guideMigration.error;
-    if (guideMigration.status !== 0) throw new Error('Guide migration failed. No server started.');
+    if (prepared.error) throw prepared.error;
+    if (prepared.status !== 0) throw new Error('Local database setup failed. No server started.');
   }
   if (demoAllowed) {
     // Verify and seed actual PostgreSQL accounts before opening the HTTP listener.
