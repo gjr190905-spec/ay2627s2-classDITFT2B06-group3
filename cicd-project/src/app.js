@@ -57,6 +57,7 @@ app.use('/api/notifications', customerNotificationsRouter);
 app.use('/api/activity-notifications', roleNotificationsRouter);
 app.use('/api/reviews', reviewModerationRouter);
 app.use('/api/profile', profileRouter);
+app.use('/api/how-it-works', require('./routers/HowItWorks.router'));
 app.use('/api/vendor/weekly-stats', weeklyStatsRouter);
 app.use('/somethings', somethingRouter);
 app.use('/persons', personRouter);

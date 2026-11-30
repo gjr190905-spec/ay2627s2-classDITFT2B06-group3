@@ -1,0 +1,9 @@
+{
+  "name": "makan-liao",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "postinstall": "npm --prefix cicd-project ci",
+    "dev": "npm --prefix cicd-project run dev"
+  }
+}

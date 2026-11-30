@@ -1,4 +1,3 @@
-requireCustomerAuth();
 const ORDERS_PAGE = 'orders.html';
 const POLL_MS = 30000;
 
@@ -65,7 +64,7 @@ async function apiGet(path) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(path, { headers });
+  const response = await mlCustomerFetch(path, { headers });
   if (response.status === 401) {
     window.location.href = LOGIN_PAGE;
     const error = new Error('Not signed in');
@@ -141,7 +140,7 @@ async function apiPost(path) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(path, { method: 'POST', headers, body: '{}', cache: 'no-store' });
+  const response = await mlCustomerFetch(path, { method: 'POST', headers, body: '{}', cache: 'no-store' });
   if (response.status === 401) {
     window.location.href = LOGIN_PAGE;
     const error = new Error('Not signed in');
@@ -307,6 +306,16 @@ function renderDetail(order) {
   detailTotal.textContent = money.format(order.totalCents / 100);
   detailIsFinal = FINAL_STATUSES.includes(info.key);
   renderPickupQr(order);
+  // Mount reviews on the active customer receipt, without changing pickup or order logic.
+  const reviewSlot = document.getElementById("mlr-order-review");
+  const collected = info.key === "COLLECTED";
+  document.getElementById("mlr-order-heading").hidden = !collected;
+  reviewSlot.hidden = !collected;
+  detailView.classList.toggle("mlr-layout", collected);
+  if (collected && window.MakanReviewSuite && reviewSlot.dataset.orderId !== String(order.id)) {
+    reviewSlot.dataset.orderId = String(order.id);
+    void window.MakanReviewSuite.mountCustomer(reviewSlot, order.id, {loadOrders: () => apiGet("/customer-orders")});
+  }
 }
 
 async function loadDetail(id, isRefresh) {
@@ -343,10 +352,7 @@ function showPlacedBanner(placedId) {
 }
 
 async function loadPage() {
-  if (!localStorage.getItem(TOKEN_KEY)) {
-    window.location.href = LOGIN_PAGE;
-    return;
-  }
+  if (!await requireCustomerAuth()) return;
 
   const params = new URLSearchParams(window.location.search);
   const id = params.get('id');
@@ -375,10 +381,8 @@ async function loadPage() {
   );
 }
 
-window.addEventListener('pageshow', (event) => {
-  if (event.persisted && !localStorage.getItem(TOKEN_KEY)) {
-    window.location.href = LOGIN_PAGE;
-  }
+window.addEventListener('pageshow', event => {
+  if (event.persisted) void requireCustomerAuth();
 });
 
 loadPage();

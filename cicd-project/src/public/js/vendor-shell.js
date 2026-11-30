@@ -170,6 +170,15 @@
     window.location.assign(LOGIN_PAGE);
   }
 
+  // Reuse the shared guide from every standalone vendor page, without changing its tabs.
+  document.querySelectorAll('.vd-nav').forEach(nav => {
+    if (nav.querySelector('a[href="/index.html#how"]')) return;
+    const link = document.createElement('a');
+    link.className = 'vd-nav__link';
+    link.href = '/index.html#how';
+    link.textContent = 'How It Works';
+    nav.append(link);
+  });
   followPageLogo();
 
   // On phones the tab row scrolls sideways: bring the current tab into view.

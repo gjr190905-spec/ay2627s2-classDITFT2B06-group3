@@ -6,6 +6,7 @@
     <title>My orders | Makan Liao</title>
     <link rel="stylesheet" href="../customer-styles/orders.css" />
     <link rel="stylesheet" href="../customer-styles/menu.css" />
+    <link rel="stylesheet" href="/makan-app/review-suite.css" />
   </head>
   <body>
     <div id="site-nav-mount"></div>
@@ -42,6 +43,7 @@
       <div id="detail-view" hidden>
         <p class="back-link"><a href="orders.html">Back to my orders</a></p>
 
+        <header class="mlr-order-heading" id="mlr-order-heading" hidden><div class="mlr-eyebrow">ORDER COLLECTED</div><h1>Review your order.</h1><p>Share your experience and help improve campus dining.</p></header>
         <section class="card order-detail" aria-labelledby="detail-title">
           <div class="detail-head">
             <div>
@@ -101,6 +103,7 @@
             at the stall and pay when you collect.
           </p>
         </section>
+        <div id="mlr-order-review" hidden></div>
       </div>
     </main>
 
@@ -131,6 +134,7 @@
       </li>
     </template>
     <script src="../js/customer/nav.js" defer></script>
+    <script src="/makan-app/review-suite.js" defer></script>
     <script src="../js/customer/customer-orders.js" defer></script>
   </body>
 </html>
