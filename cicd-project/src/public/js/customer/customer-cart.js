@@ -1,3 +1,4 @@
+requireCustomerAuth();
 const ORDERS_PAGE = 'orders.html';
 const MAX_QUANTITY = 20;
 
@@ -63,7 +64,7 @@ async function apiRequest(path, { method = 'GET', body, requiresAuth = false } =
     headers['Content-Type'] = 'application/json';
   }
 
-  const response = await mlCustomerFetch(path, {
+  const response = await fetch(path, {
     method,
     headers,
     body: body ? JSON.stringify(body) : undefined,
@@ -120,9 +121,7 @@ function readCart() {
         };
       }
     }
-  } catch {
-    // ignore parse errors
-  }
+  } catch {}
   return emptyCart();
 }
 
@@ -163,9 +162,7 @@ function renderCartBadge() {
         0,
       );
     }
-  } catch {
-    // ignore
-  }
+  } catch {}
   badge.textContent = String(count);
 }
 
@@ -477,7 +474,7 @@ async function placeOrder() {
     });
 
     saveCart(emptyCart());
-    window.location.href = `payment.html?id=${encodeURIComponent(order.id)}`;
+    window.location.href = `${ORDERS_PAGE}?placed=${encodeURIComponent(order.id)}`;
     return;
   } catch (error) {
     if (error.redirecting) {
@@ -515,7 +512,10 @@ document.getElementById('clear-confirm').addEventListener('click', () => {
 
 // ── Page load ────────────────────────────────────────────
 async function loadPage() {
-  if (!await requireCustomerAuth()) return;
+  if (!localStorage.getItem(TOKEN_KEY)) {
+    window.location.href = LOGIN_PAGE;
+    return;
+  }
 
   cart = readCart();
 

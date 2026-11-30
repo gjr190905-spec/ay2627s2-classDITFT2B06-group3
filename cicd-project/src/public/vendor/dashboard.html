@@ -4,31 +4,60 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Dashboard · Makan Liao? for vendors</title>
+    <link rel="icon" type="image/svg+xml" href="/makan-app/favicon.svg" />
     <link rel="stylesheet" href="../css/theme.css" />
     <link rel="stylesheet" href="../css/vendor-home.css" />
     <link rel="stylesheet" href="../css/vendor-profile.css" />
     <link rel="stylesheet" href="../css/vendor-dashboard.css" />
   </head>
-  <body>
+  <body class="vd-page">
     <!-- ── Header (same look as the home page) ─────────────── -->
-    <header class="vh-header">
+    <!-- ── Header (Vendor Desk template) ──────────────────── -->
+    <header class="vh-header vd-header">
       <div class="vh-header__inner">
-        <div class="vh-brand">
+        <a class="vd-brand" href="./home.html">
+          <img src="/makan-app/makan-liao-logo.png" alt="Makan Liao? vendor desk" width="150" height="56" />
+        </a>
+
+        <nav class="vd-nav" aria-label="Vendor pages">
+          <a class="vd-nav__link" href="./home.html">Vendor Desk</a>
+          <a class="vd-nav__link" href="./reviews.html">Reviews</a>
+          <a class="vd-nav__link" href="./profile.html">My Profile</a>
+        </nav>
+
+        <div class="vd-actions">
+          <a class="vd-bell" href="./settings.html" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>
+            <span class="vd-bell__badge" data-shell-bell-badge hidden></span>
+          </a>
+          <a class="vd-user" href="./profile.html">
+            <span class="vd-user__avatar" data-shell-avatar aria-hidden="true">?</span>
+            <span class="vd-user__name" data-shell-user-name>Vendor</span>
+          </a>
+          <button type="button" class="ml-btn vh-logout" data-shell-signout>Sign out</button>
+        </div>
+        <!-- Kept for the page script (stall name/logo, back link); not shown -->
+        <div class="vd-legacy" hidden>
           <span class="vh-logo" id="vendorLogoWrap">
             <img id="vendorLogo" class="vh-logo__img" alt="" hidden />
             <span id="vendorLogoFallback" class="vh-logo__fallback" aria-hidden="true"></span>
           </span>
-          <span class="vh-brand__text">
-            <span class="vh-brand__stall" id="vendorStallName">Loading…</span>
-          </span>
+          <span id="vendorStallName"></span>
+          <a id="backLink" href="./home.html">Back to home</a>
         </div>
-        <a class="ml-btn" href="/index.html#vendor">Vendor Desk</a>
-        <a class="ml-btn vh-logout" href="./scan.html" id="scannerLink">Pickup QR Scanner</a>
-        <a class="ml-btn vh-logout" href="./home.html" id="backLink">Back to home</a>
       </div>
     </header>
 
     <main class="vh-main db-main" id="main">
+      <!-- ── Vendor Desk sections (template tab row) ── -->
+      <nav class="vd-tabs" aria-label="Vendor desk sections">
+        <a class="vd-tab" href="./dashboard.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Dashboard</a>
+        <a class="vd-tab" href="./scan.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>Collection Scanner</a>
+        <a class="vd-tab" href="./menu.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18a9 9 0 0 1-18 0Z"/><path d="M8 8c0-1.5 1-1.5 1-3M12 8c0-1.5 1-1.5 1-3M16 8c0-1.5 1-1.5 1-3"/></svg>Menu &amp; availability</a>
+        <a class="vd-tab" href="./payment-pickup.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Payment &amp; pickup</a>
+        <a class="vd-tab" href="./settings.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"/></svg>Stall settings</a>
+        <a class="vd-tab" href="./reviews.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z"/></svg>Reviews</a>
+      </nav>
       <div id="dashboardPanel">
         <div class="db-heading">
           <div>
@@ -171,6 +200,24 @@
       </section>
     </main>
 
+    <!-- ── Footer (Vendor Desk template) ──────────────────── -->
+    <footer class="vd-footer">
+      <div class="vd-footer__inner">
+        <a class="vd-footer__brand" href="./home.html">
+          <img src="/makan-app/makan-liao-logo.png" alt="Makan Liao?" width="120" height="45" />
+        </a>
+        <p class="vd-footer__brief">
+          A campus food ordering platform for Singapore Polytechnic students and staff.
+        </p>
+        <nav class="vd-footer__links" aria-label="About Makan Liao?">
+          <a href="/index.html#info">About</a>
+          <a href="/index.html#info">Help &amp; Support</a>
+          <a href="/index.html#info">Terms</a>
+          <a href="/index.html#info">Privacy</a>
+        </nav>
+      </div>
+    </footer>
+
     <!-- ── Handover (open a ready order and mark it collected) ── -->
     <dialog class="vh-dialog db-handover" id="handoverDialog" aria-labelledby="handoverHeading">
       <div class="db-handover__top">
@@ -227,6 +274,7 @@
     <div class="db-tooltip" id="chartTooltip" role="tooltip" hidden></div>
     <div class="vh-toast" id="toast" role="status" aria-live="polite"></div>
 
+    <script src="../js/vendor-shell.js" type="text/javascript"></script>
     <script src="../js/vendor-dashboard.js" type="text/javascript"></script>
   </body>
 </html>

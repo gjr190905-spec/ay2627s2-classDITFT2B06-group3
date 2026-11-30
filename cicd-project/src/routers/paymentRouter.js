@@ -1,13 +1,11 @@
 const express = require('express');
-const { authenticate, requireRole } = require('../middleware/auth');
+
 const {
   getPaymentByOrderId,
   processPayment
 } = require('../models/paymentModel');
 
 const router = express.Router();
-
-router.use(authenticate, requireRole('customer'));
 
 // Get payment details
 router.get('/:orderId', (req, res, next) => {
@@ -19,7 +17,7 @@ router.get('/:orderId', (req, res, next) => {
     });
   }
 
-  getPaymentByOrderId(orderId, req.user.id)
+  getPaymentByOrderId(orderId)
     .then((payment) => {
       if (!payment) {
         return res.status(404).json({
@@ -56,12 +54,10 @@ router.post('/:orderId/simulate', (req, res, next) => {
     });
   }
 
-  processPayment(orderId, paymentMethod, paymentStatus, req.user.id)
+  processPayment(orderId, paymentMethod, paymentStatus)
     .then((payment) => {
       res.status(200).json({
-        message: payment.payment_status === 'PAID'
-          ? 'Payment successful'
-          : 'Payment failed',
+        message: 'Payment processed successfully',
         payment: payment
       });
     })

@@ -53,8 +53,9 @@ async function issueForCustomerOrder(customerId, orderId) {
       [orderId, customerId],
     );
     if (!rows.length) throw problem(404, 'Order not found.');
-    if (rows[0].status === 'COLLECTED') throw problem(409, 'Order has already been collected.');
-    if (rows[0].status === 'CANCELLED') throw problem(409, 'Order has been cancelled.');
+    if (rows[0].status !== 'READY') {
+      throw problem(409, 'Your pickup QR appears once the stall marks your order Ready.');
+    }
 
     const code = `MLP-${crypto.randomBytes(32).toString('hex')}`;
     await db.query(

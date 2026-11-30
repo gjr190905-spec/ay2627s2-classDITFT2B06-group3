@@ -6,7 +6,7 @@
    ───────────────────────────────────────────────────────── */
 
 const API_URL = ''; // Same origin as the Express server
-const LOGIN_PAGE = '/'; // TODO: point at the login page once it exists
+const LOGIN_PAGE = '/index.html#login';
 const SESSION_KEY = 'vendorId';
 const OTHER_CODE = 'OTHER';
 
@@ -32,21 +32,24 @@ const el = {};
  * A ?vendorId= query param is also accepted (handy for demos and tests)
  * and is saved so the id survives navigating to other vendor pages.
  */
-async function resolveVendorId() {
-  const response=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});
-  if(!response.ok) return null;
-  const {user}=await response.json();
-  if(user?.role!=='vendor'||!Number.isSafeInteger(user.stallId)||user.stallId<=0) return null;
-  sessionStorage.setItem(SESSION_KEY,String(user.stallId));
-  return user.stallId;
+function resolveVendorId() {
+  const fromQuery = new URLSearchParams(window.location.search).get('vendorId');
+  if (fromQuery) {
+    sessionStorage.setItem(SESSION_KEY, fromQuery);
+  }
+  const raw = fromQuery || sessionStorage.getItem(SESSION_KEY);
+  const id = Number(raw);
+  return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-async function logout() {
-  const me=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'}).then(r=>r.json());
-  const response=await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':me.csrfToken||''},body:'{}'});
-  if(!response.ok) { window.alert('Sign out failed. Please try again.'); return; }
-  sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem('token');localStorage.removeItem('cart');
-  window.location.replace('/index.html#login');
+function logout() {
+  // vendor-shell.js ends the server session too; fall back to the old behaviour.
+  if (window.VendorShell) {
+    window.VendorShell.signOut();
+    return;
+  }
+  sessionStorage.removeItem(SESSION_KEY);
+  window.location.assign(LOGIN_PAGE);
 }
 
 /* ── API ────────────────────────────────────────────────── */
@@ -71,7 +74,22 @@ const api = {
   setStatus: (id, payload) =>
     request(`/vendors/${id}/status`, { method: 'PATCH', body: JSON.stringify(payload) }),
   getNotifications: (id) => request(`/vendors/${id}/notifications`),
+  getOrderStats: (id) => request(`/vendors/${id}/orders/stats`),
 };
+
+// Today's order counts in the stat cards (same numbers as the Dashboard tiles).
+async function renderOrderStats() {
+  try {
+    const { counts } = await api.getOrderStats(state.vendorId);
+    el.statNew.textContent = String(counts.CONFIRMED ?? 0);
+    el.statActive.textContent = String(counts.PREPARING ?? 0);
+    el.statReady.textContent = String(counts.READY ?? 0);
+    el.statCollected.textContent = String(counts.COLLECTED ?? 0);
+    el.statsNote.hidden = true;
+  } catch {
+    el.statsNote.hidden = false;
+  }
+}
 
 // Unread notifications show as a badge on the Settings tile. Not essential, so a
 // failure here just leaves the badge hidden.
@@ -116,6 +134,9 @@ function showLogoFallback(stallName) {
 
 function renderHeader(vendor) {
   el.stallName.textContent = vendor.stallName;
+  if (vendor.foodCourtName) el.court.textContent = vendor.foodCourtName;
+  el.storefront.href = `/customer/stall-menu.html?id=${encodeURIComponent(String(vendor.id ?? state.vendorId))}`;
+  el.storefront.hidden = false;
   document.title = `${vendor.stallName} · Makan Liao? for vendors`;
 
   if (isSafeImageUrl(vendor.logoUrl)) {
@@ -153,6 +174,10 @@ function renderStatus(vendor, { animate = false } = {}) {
   if (el.statusSign.getAttribute('src') !== sign.src) el.statusSign.src = sign.src;
   el.statusSign.alt = sign.alt;
   el.statusSign.hidden = false;
+
+  el.tag.hidden = false;
+  el.tag.textContent = open ? 'Accepting orders' : 'Orders paused';
+  el.tag.classList.toggle('vd-tag--open', open);
 
   el.toggle.hidden = false;
   el.toggle.textContent = open ? 'Close stall' : 'Open stall';
@@ -329,12 +354,23 @@ function cacheElements() {
     cancelClose: byId('cancelClose'),
     confirmClose: byId('confirmClose'),
     toast: byId('toast'),
+    court: byId('vendorCourt'),
+    storefront: byId('storefrontLink'),
+    tag: byId('statusTag'),
+    statsPanel: byId('statsPanel'),
+    statsNote: byId('statsNote'),
+    statNew: byId('statNew'),
+    statActive: byId('statActive'),
+    statReady: byId('statReady'),
+    statCollected: byId('statCollected'),
   });
 }
 
 function showSignedOut() {
   el.statusPanel.hidden = true;
   el.services.hidden = true;
+  el.statsPanel.hidden = true;
+  el.statsNote.hidden = true;
   el.logout.hidden = true;
   el.logoWrap.hidden = true;
   if (el.brandSubline) el.brandSubline.hidden = true; // element was removed from the header
@@ -366,7 +402,10 @@ async function init() {
   cacheElements();
   bindEvents();
 
-  state.vendorId = await resolveVendorId();
+  // Let vendor-shell.js copy the signed-in stall id into sessionStorage first.
+  if (window.VendorShell) await window.VendorShell.ready;
+
+  state.vendorId = resolveVendorId();
   if (state.vendorId === null) {
     showSignedOut();
     return;
@@ -383,6 +422,7 @@ async function init() {
     renderStatus(vendor);
     renderReasons(reasons);
     renderUnreadBadge();
+    renderOrderStats();
   } catch (error) {
     if (error.status === 404 || error.status === 400) {
       // Stale or bad session – treat as signed out

@@ -38,7 +38,7 @@ async function apiGet(path, requiresAuth = false) {
   const token = localStorage.getItem(TOKEN_KEY);
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const response = await (requiresAuth ? mlCustomerFetch(path, { headers }) : fetch(path, { headers }));
+  const response = await fetch(path, { headers });
   if (response.status === 401 && requiresAuth) {
     window.location.href = LOGIN_PAGE;
     const error = new Error('Not signed in');
@@ -54,10 +54,9 @@ async function apiGet(path, requiresAuth = false) {
 }
 
 // ── Cart (kept in localStorage) ──────────────────────────
-async function requireAuth() {
-  await mlNavSession();
-  if (mlNavUser?.role !== 'customer') {
-    window.location.href = portalFor(mlNavUser);
+function requireAuth() {
+  if (!hasValidToken()) {
+    window.location.href = LOGIN_PAGE;
     return false;
   }
   return true;
@@ -162,8 +161,8 @@ function updateRow(item) {
   row.plus.disabled = quantity >= MAX_QUANTITY || !item.isAvailable;
 }
 
-async function changeQuantity(item, change) {
-  if (!await requireAuth()) return;
+function changeQuantity(item, change) {
+  if (!requireAuth()) return;
   const cart = readCart();
   const cartIsForAnotherStall = cart.items.length > 0 && cart.stallId !== stall.id;
 
@@ -295,17 +294,12 @@ function renderWindows(windows) {
 }
 
 async function loadWindows(stallId) {
-  if (mlNavUser?.role !== 'customer') {
-    windowsMessage.textContent='Sign in to see available pickup times.';
-    windowsMessage.hidden=false;
-    return;
-  }
   try {
     const headers = {};
     const token = localStorage.getItem(TOKEN_KEY);
     if (token) headers.Authorization = `Bearer ${token}`;
 
-    const res = await mlCustomerFetch(`/stalls/${stallId}/windows`, { headers });
+    const res = await fetch(`/stalls/${stallId}/windows`, { headers });
     if (!res.ok) {
       const err = new Error(`Request failed with status ${res.status}`);
       err.status = res.status;
@@ -354,7 +348,6 @@ async function syncCustomerAuth() {
 }
 
 async function loadPage() {
-  void mlNavSession();
   const stallId = new URLSearchParams(window.location.search).get('id');
   if (!stallId || !/^[1-9]\d{0,9}$/.test(stallId)) {
     showPageError('That stall link is not valid.');

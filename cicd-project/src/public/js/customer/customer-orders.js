@@ -1,3 +1,4 @@
+requireCustomerAuth();
 const ORDERS_PAGE = 'orders.html';
 const POLL_MS = 30000;
 
@@ -45,7 +46,6 @@ const detailLocation = document.getElementById('detail-location');
 const detailPlaced = document.getElementById('detail-placed');
 const detailItems = document.getElementById('detail-items');
 const detailTotal = document.getElementById('detail-total');
-const detailPayNote = document.getElementById('detail-pay-note');
 const pickupQr = document.getElementById('pickup-qr');
 const pickupQrButton = document.getElementById('pickup-qr-button');
 const pickupQrImage = document.getElementById('pickup-qr-image');
@@ -65,7 +65,7 @@ async function apiGet(path) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await mlCustomerFetch(path, { headers });
+  const response = await fetch(path, { headers });
   if (response.status === 401) {
     window.location.href = LOGIN_PAGE;
     const error = new Error('Not signed in');
@@ -141,7 +141,7 @@ async function apiPost(path) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await mlCustomerFetch(path, { method: 'POST', headers, body: '{}', cache: 'no-store' });
+  const response = await fetch(path, { method: 'POST', headers, body: '{}', cache: 'no-store' });
   if (response.status === 401) {
     window.location.href = LOGIN_PAGE;
     const error = new Error('Not signed in');
@@ -166,7 +166,7 @@ function hidePickupQr() {
 }
 
 function renderPickupQr(order) {
-  if (order.status === 'COLLECTED' || order.status === 'CANCELLED') {
+  if (order.status !== 'READY') {
     hidePickupQr();
     return;
   }
@@ -175,7 +175,6 @@ function renderPickupQr(order) {
     pickupQrImage.hidden = true;
     pickupQrButton.textContent = 'Show pickup QR';
     pickupQrMessage.textContent = '';
-    showPickupQr();
   }
 }
 
@@ -306,15 +305,6 @@ function renderDetail(order) {
   });
 
   detailTotal.textContent = money.format(order.totalCents / 100);
-  if (detailPayNote) {
-    if (order.paymentStatus === 'PAID') {
-      detailPayNote.innerHTML = '<strong>Payment completed.</strong> ' + (order.paymentMethod ? order.paymentMethod + ' payment received.' : 'Paid online.');
-    } else if (order.paymentStatus === 'FAILED') {
-      detailPayNote.innerHTML = '<strong>Payment failed.</strong> Please retry payment before collecting.';
-    } else {
-      detailPayNote.innerHTML = '<strong>Pay at pickup.</strong> No online payment is needed. Show your order reference at the stall and pay when you collect.';
-    }
-  }
   detailIsFinal = FINAL_STATUSES.includes(info.key);
   renderPickupQr(order);
 }
@@ -353,7 +343,10 @@ function showPlacedBanner(placedId) {
 }
 
 async function loadPage() {
-  if (!await requireCustomerAuth()) return;
+  if (!localStorage.getItem(TOKEN_KEY)) {
+    window.location.href = LOGIN_PAGE;
+    return;
+  }
 
   const params = new URLSearchParams(window.location.search);
   const id = params.get('id');
@@ -382,5 +375,10 @@ async function loadPage() {
   );
 }
 
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && !localStorage.getItem(TOKEN_KEY)) {
+    window.location.href = LOGIN_PAGE;
+  }
+});
 
 loadPage();
