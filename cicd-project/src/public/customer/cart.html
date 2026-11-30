@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="../customer-styles/cart.css" />
   </head>
   <body>
- <div id="site-nav-mount"></div>
+    <div id="site-nav-mount"></div>
 
     <main id="main">
       <section class="page-intro" aria-labelledby="page-title">
@@ -18,8 +18,12 @@
       </section>
 
       <ol class="steps" aria-label="Checkout steps">
-        <li class="steps__item steps__item--active"><span class="steps__num">1</span> Review order</li>
-        <li class="steps__item steps__item--active"><span class="steps__num">2</span> Pickup time</li>
+        <li class="steps__item steps__item--active">
+          <span class="steps__num">1</span> Review order
+        </li>
+        <li class="steps__item steps__item--active">
+          <span class="steps__num">2</span> Pickup time
+        </li>
         <li class="steps__item"><span class="steps__num">3</span> Confirmation</li>
       </ol>
 
@@ -39,14 +43,18 @@
                 <h2 id="cart-stall-name" tabindex="-1"></h2>
                 <p class="card__hint" id="cart-count-text" role="status"></p>
               </div>
-              <button type="button" class="button button--outline" id="clear-cart">Clear basket</button>
+              <button type="button" class="button button--outline" id="clear-cart">
+                Clear basket
+              </button>
             </div>
             <ul class="cart-lines" id="cart-lines"></ul>
           </section>
 
           <section class="card" aria-labelledby="pickup-title">
             <h2 id="pickup-title">Pickup details</h2>
-            <p class="card__hint">Choose when you will collect your order. Slots are in Singapore time.</p>
+            <p class="card__hint">
+              Choose when you will collect your order. Slots are in Singapore time.
+            </p>
             <p class="message" id="windows-message" role="status">Loading pickup times...</p>
             <fieldset class="slots" id="slots" hidden>
               <legend class="visually-hidden">Pickup time</legend>
@@ -72,13 +80,18 @@
             </p>
 
             <p class="pay-note">
-              <strong>Pay at pickup.</strong> No online payment is needed. Confirm your order now and pay when you
-              collect it at the stall.
+              <strong>Pay at pickup.</strong> No online payment is needed. Confirm your order now
+              and pay when you collect it at the stall.
             </p>
 
             <p class="message message--error" id="checkout-message" role="alert" hidden></p>
 
-            <button type="button" class="button button--primary place-order" id="place-order" disabled>
+            <button
+              type="button"
+              class="button button--primary place-order"
+              id="place-order"
+              disabled
+            >
               Place order
             </button>
             <p class="card__hint" id="checkout-hint" role="status"></p>
@@ -91,10 +104,9 @@
     <footer class="site-footer">
       <p>A campus food ordering platform for students and staff.</p>
       <p class="site-footer__note">
-        Independent class project prototype. Locations, menus and accounts are fictional. Pay at pickup only. There is no
-        online payment.
+        Student-built campus ordering experience. Browse, order and collect your favourite meals with ease.
       </p>
-      <p style="font-size: 0.7rem; color: var(--muted); margin-top: 0.1 rem;">
+      <p style="font-size: 0.7rem; color: var(--muted); margin-top: 0.1 rem">
         *Images shown are for illustrative purposes only and may not represent the actual product.
       </p>
     </footer>
@@ -103,8 +115,12 @@
       <h2 id="clear-title">Clear your basket?</h2>
       <p>This removes every item from your basket.</p>
       <div class="dialog-actions">
-        <button type="button" class="button button--outline" id="clear-cancel">Keep my basket</button>
-        <button type="button" class="button button--primary" id="clear-confirm">Clear basket</button>
+        <button type="button" class="button button--outline" id="clear-cancel">
+          Keep my basket
+        </button>
+        <button type="button" class="button button--primary" id="clear-confirm">
+          Clear basket
+        </button>
       </div>
     </dialog>
 
@@ -115,7 +131,9 @@
         <div class="cart-line__info">
           <h3 class="cart-line__name"></h3>
           <p class="cart-line__each"></p>
-          <p class="status status--closed cart-line__status" hidden>Sold out. Remove it to continue.</p>
+          <p class="status status--closed cart-line__status" hidden>
+            Sold out. Remove it to continue.
+          </p>
           <div class="cart-line__controls">
             <div class="stepper">
               <button type="button" class="stepper__minus">&minus;</button>
@@ -128,8 +146,8 @@
         <p class="cart-line__total"></p>
       </li>
     </template>
-      <script src="../js/customer/images.js" defer></script>
-      <script src="../js/customer/nav.js" defer></script>
-      <script src="../js/customer/customer-cart.js" defer></script>
+    <script src="../js/customer/images.js" defer></script>
+    <script src="../js/customer/nav.js" defer></script>
+    <script src="../js/customer/customer-cart.js" defer></script>
   </body>
 </html>

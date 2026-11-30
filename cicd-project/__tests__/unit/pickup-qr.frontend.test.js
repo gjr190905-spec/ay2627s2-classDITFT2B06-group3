@@ -1,4 +1,4 @@
-const fs=require('node:fs');const path=require('node:path');const root=path.join(__dirname,'../../src/public/prototype-exact');
+const fs=require('node:fs');const path=require('node:path');const root=path.join(__dirname,'../../src/public/makan-app');
 test('scanner uses camera with jsQR and verifies with backend before collection',()=>{
   const source=fs.readFileSync(path.join(root,'app.js'),'utf8');
   expect(source).toContain('navigator.mediaDevices.getUserMedia');

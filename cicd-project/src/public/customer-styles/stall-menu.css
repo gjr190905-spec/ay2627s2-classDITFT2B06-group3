@@ -193,7 +193,9 @@ main {
   border: 1px solid var(--line);
   border-radius: 18px;
   box-shadow: var(--card-shadow);
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
 }
 
 .menu-item:hover {
@@ -212,10 +214,9 @@ main {
   overflow: hidden;
 }
 
-/* When JS sets a real photo it takes over */
 .menu-item__image[style*='backgroundImage'] {
   background-size: cover;
-  background-image: none; /* JS inline style wins */
+  background-image: none; 
 }
 
 .menu-item__body {
@@ -314,7 +315,9 @@ main {
   font-weight: 900;
   line-height: 1;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .stepper button:hover:not(:disabled) {
@@ -493,8 +496,8 @@ dialog p {
   }
 
   .menu-list {
-  grid-template-columns: 1fr;
-  gap: 1rem;
+    grid-template-columns: 1fr;
+    gap: 1rem;
   }
 
   .stall-hero h1 {
@@ -510,3 +513,6 @@ dialog p {
     transition: none;
   }
 }
+/* Match the shared action-button shape; retain all menu and image rules. */
+.add-button { border-radius: 16px; }
+.cart-summary .button { border-radius: 16px; }

@@ -47,7 +47,7 @@ describe('Day 12: PostgreSQL ownership and transaction boundaries', () => {
     const client = mockClient([]);
     await expect(reviews.submitForCollectedOrder(5, 42, { rating: 4, comment: 'Good food overall.' }))
       .rejects.toMatchObject({ status: 404 });
-    expect(client.query.mock.calls[1][0]).toContain('customer_id = $2');
+    expect(client.query.mock.calls[1][0]).toContain('"customerId" = $2');
     expect(client.query.mock.calls[1][1]).toEqual([42, 5]);
     expect(client.query.mock.calls.some(([sql]) => String(sql).includes('INSERT INTO'))).toBe(false);
     expect(client.query.mock.calls.at(-1)[0]).toBe('ROLLBACK');
@@ -86,7 +86,7 @@ describe('Day 12: PostgreSQL ownership and transaction boundaries', () => {
     db.query.mockResolvedValueOnce({ rows: [] });
     await expect(reviews.statusForOrder(5, 42)).rejects.toMatchObject({ status: 404 });
     expect(db.query.mock.calls[0][1]).toEqual([42, 5]);
-    expect(db.query.mock.calls[0][0]).toContain('o.customer_id = $2');
+    expect(db.query.mock.calls[0][0]).toContain('o."customerId" = $2');
   });
   test('brand-new collected order keeps the review form (LEFT JOIN no review row)', async () => {
     db.query.mockResolvedValueOnce({ rows: [{

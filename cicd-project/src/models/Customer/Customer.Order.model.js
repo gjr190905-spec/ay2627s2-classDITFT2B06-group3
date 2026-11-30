@@ -11,7 +11,7 @@ async function selectOrders(db, customerId, orderId) {
   }
 
   const { rows } = await db.query(
-        `SELECT o."id",
+    `SELECT o."id",
         o."orderNumber",
         o."collectionReference",
         o."status",
@@ -61,7 +61,12 @@ module.exports.getOrderForCustomer = async function getOrderForCustomer(customer
 };
 
 // ── Checkout ─────────────────────────────────────────────
-module.exports.createOrder = async function createOrder({ customerId, stallId, pickupWindowId, items }) {
+module.exports.createOrder = async function createOrder({
+  customerId,
+  stallId,
+  pickupWindowId,
+  items,
+}) {
   const client = await pool.connect();
   let orderId;
 
@@ -69,7 +74,9 @@ module.exports.createOrder = async function createOrder({ customerId, stallId, p
     await client.query('BEGIN');
 
     // 1. The customer account must exist and be active.
-    const customer = await client.query('SELECT "name", "isActive" FROM "Person" WHERE "id" = $1', [customerId]);
+    const customer = await client.query('SELECT "name", "isActive" FROM "Person" WHERE "id" = $1', [
+      customerId,
+    ]);
     if (customer.rowCount === 0) {
       throw mapError(ERROR_CODES.UNAUTHENTICATED);
     }
@@ -78,7 +85,10 @@ module.exports.createOrder = async function createOrder({ customerId, stallId, p
     }
 
     // 2. The stall must exist and be open. FOR UPDATE locks the stall row so two
-    const stall = await client.query('SELECT "isActive", "isOpen" FROM "Vendor" WHERE "id" = $1 FOR UPDATE', [stallId]);
+    const stall = await client.query(
+      'SELECT "isActive", "isOpen" FROM "Vendor" WHERE "id" = $1 FOR UPDATE',
+      [stallId],
+    );
     if (stall.rowCount === 0 || !stall.rows[0].isActive) {
       throw mapError(ERROR_CODES.NOT_FOUND, 'That stall was not found.');
     }
@@ -125,7 +135,10 @@ module.exports.createOrder = async function createOrder({ customerId, stallId, p
       [pickupWindowId, stallId],
     );
     if (reserved.rowCount === 0) {
-      throw mapError(ERROR_CODES.CONFLICT, 'That pickup time is full or has passed. Choose another one.');
+      throw mapError(
+        ERROR_CODES.CONFLICT,
+        'That pickup time is full or has passed. Choose another one.',
+      );
     }
     const slot = reserved.rows[0];
 
@@ -139,17 +152,26 @@ module.exports.createOrder = async function createOrder({ customerId, stallId, p
       0,
     );
 
-  const collectionReference = 'ML-' + Math.random().toString(36).slice(2, 10).toUpperCase();
+    const collectionReference = 'ML-' + Math.random().toString(36).slice(2, 10).toUpperCase();
 
-  const inserted = await client.query(
-    `INSERT INTO "Order" ("vendorId", "orderNumber", "customerId", "pickupWindowId",
+    const inserted = await client.query(
+      `INSERT INTO "Order" ("vendorId", "orderNumber", "customerId", "pickupWindowId",
                           "customerName", "collectionReference",
                           "pickupWindowStart", "pickupWindowEnd", "totalCents")
     VALUES ($1, $2, $3, $4, left($5, 60), $6, $7, $8, $9)
     RETURNING "id"`,
-    [stallId, orderNumber, customerId, pickupWindowId, customer.rows[0].name,
-    collectionReference, slot.startTime, slot.endTime, totalCents],
-  );
+      [
+        stallId,
+        orderNumber,
+        customerId,
+        pickupWindowId,
+        customer.rows[0].name,
+        collectionReference,
+        slot.startTime,
+        slot.endTime,
+        totalCents,
+      ],
+    );
     orderId = inserted.rows[0].id;
 
     const orderItemParams = [orderId];

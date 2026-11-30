@@ -1,7 +1,8 @@
 // ── 1. Constants ─────────────────────────────────────────
 const TOKEN_KEY = 'token';
-const CART_KEY  = 'cart';
+const CART_KEY = 'cart';
 const LOGIN_PAGE = '/index.html#login';
+const SIGNED_OUT_KEY = 'ml_signed_out';
 
 const PROTECTED_PAGES = ['orders.html', 'cart.html', 'checkout.html'];
 
@@ -10,18 +11,53 @@ function currentPage() {
   return window.location.pathname.split('/').pop() || 'index.html';
 }
 
-function hasValidToken() {
-  const token = localStorage.getItem(TOKEN_KEY);
-  if (!token) return false;
+function isSignedOutLocked() {
   try {
-    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-    if (typeof payload.exp === 'number' && payload.exp < Date.now() / 1000) {
-      localStorage.removeItem(TOKEN_KEY);
+    if (localStorage.getItem(SIGNED_OUT_KEY) !== '1') return false;
+    if (localStorage.getItem(TOKEN_KEY)) {
+      localStorage.removeItem(SIGNED_OUT_KEY);
       return false;
     }
+    return true;
   } catch {
+    return false;
   }
-  return true;
+}
+
+function hasValidToken() {
+  if (isSignedOutLocked()) return false;
+
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (!token) return false;
+
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+    if (typeof payload.exp === 'number' && payload.exp < Date.now() / 1000) {
+      setTimeout(() => {
+        try {
+          localStorage.removeItem(TOKEN_KEY);
+        } catch {}
+      }, 0);
+      return false;
+    }
+    return true;
+  } catch {
+    setTimeout(() => {
+      try {
+        localStorage.removeItem(TOKEN_KEY);
+      } catch {}
+    }, 0);
+    return false;
+  }
+}
+
+function requireCustomerAuth() {
+  if (!hasValidToken()) {
+    window.location.replace(LOGIN_PAGE);
+    throw new Error('Redirecting to login.');
+  }
 }
 
 function enforceRouteGuard() {
@@ -30,7 +66,10 @@ function enforceRouteGuard() {
   }
 }
 
-window.addEventListener('popstate', enforceRouteGuard);
+window.addEventListener('popstate', () => {
+  enforceRouteGuard();
+  if (!window.location.hash) renderNav();
+});
 
 window.addEventListener('pageshow', (event) => {
   if (!event.persisted) return;
@@ -39,9 +78,12 @@ window.addEventListener('pageshow', (event) => {
 });
 
 window.addEventListener('storage', (event) => {
-  if (event.key !== TOKEN_KEY) return;
-  enforceRouteGuard();
-  renderNav();
+  if (event.key === TOKEN_KEY) {
+    enforceRouteGuard();
+    renderNav();
+  } else if (event.key === CART_KEY) {
+    refreshCartBadge();
+  }
 });
 
 // ── 3. Nav HTML ──────────────────────────────────────────
@@ -54,6 +96,12 @@ function getCartCount() {
     return 0;
   }
 }
+
+let mlNavUser = null;
+let mlNavCsrf = null;
+let mlNavNotesBusy = false;
+const mlNavIcon = (d) =>
+  `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
 function buildNavHTML() {
   const page       = currentPage();
@@ -105,19 +153,51 @@ function buildNavHTML() {
     </header>`;
 }
 
-// ── 4. Render & Init ─────────────────────────────────────
 function renderNav() {
   const mount = document.getElementById('site-nav-mount');
   if (!mount) return;
-
   mount.innerHTML = buildNavHTML();
-
-  document.getElementById('sign-out')?.addEventListener('click', () => {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(CART_KEY);
-    window.location.href = '/index.html#login';
+  const bell = document.getElementById('ml-bell'),
+    panel = document.getElementById('ml-inbox');
+  bell?.addEventListener('click', () => {
+    panel.hidden = !panel.hidden;
+    bell.setAttribute('aria-expanded', String(!panel.hidden));
+    if (!panel.hidden) mlNavRefreshNotes();
   });
+  const toggle = document.getElementById('ml-toggle'),
+    links = document.getElementById('ml-main-links');
+  toggle?.addEventListener('click', () => {
+    const open = links.classList.toggle('ml-open');
+    toggle.setAttribute('aria-expanded', String(open));
+  });
+  document.getElementById('sign-out')?.addEventListener('click', handleSignOut);
 }
+
+document.addEventListener('click', (e) => {
+  const panel = document.getElementById('ml-inbox'),
+    bell = document.getElementById('ml-bell');
+  if (
+    panel &&
+    !panel.hidden &&
+    !panel.contains(e.target) &&
+    e.target !== bell &&
+    !bell.contains(e.target)
+  ) {
+    panel.hidden = true;
+    bell.setAttribute('aria-expanded', 'false');
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const panel = document.getElementById('ml-inbox'),
+      bell = document.getElementById('ml-bell');
+    if (panel && !panel.hidden) {
+      panel.hidden = true;
+      bell.setAttribute('aria-expanded', 'false');
+      bell.focus();
+    }
+  }
+});
 
 function refreshCartBadge() {
   const badge = document.getElementById('cart-count');
@@ -127,9 +207,49 @@ function refreshCartBadge() {
   badge.closest('a')?.setAttribute('aria-label', `Cart, ${count} item${count !== 1 ? 's' : ''}`);
 }
 
-window.addEventListener('storage', (e) => {
-  if (e.key === CART_KEY) refreshCartBadge();
-});
+// ── 5. Sign-out ──────────────────────────────────────────
+async function handleSignOut() {
+  try {
+    localStorage.setItem(SIGNED_OUT_KEY, '1');
+  } catch {}
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(CART_KEY);
+  mlNavUser = null;
+  try {
+    if (window.MakanLiveBridge?.request) {
+      await window.MakanLiveBridge.request('/api/auth/logout', { method: 'POST' });
+    } else {
+      let csrf = mlNavCsrf;
+      if (!csrf) {
+        try {
+          csrf = (await mlNavRequest('/api/auth/me')).csrfToken || null;
+        } catch {}
+      }
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          ...(csrf ? { 'X-CSRF-Token': csrf } : {}),
+        },
+        body: '{}',
+      });
+    }
+  } catch {
+  } finally {
+    window.location.href = LOGIN_PAGE;
+  }
+}
 
+// ── 6. Init ──────────────────────────────────────────────
+const mlStyle = document.createElement('link');
+mlStyle.rel = 'stylesheet';
+mlStyle.href = '/customer-styles/shared-navigation.css';
+document.head.append(mlStyle);
 enforceRouteGuard();
 renderNav();
+mlNavSession();
+syncAuthWithBackend();
+setInterval(mlNavRefreshNotes, 4000);
+window.addEventListener('pageshow', mlNavSession);

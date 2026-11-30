@@ -1,7 +1,4 @@
-// const TOKEN_KEY = 'token';
-// const CART_KEY = 'cart'; 
-// const LOGIN_PAGE = '/index.html';
-const PLACEHOLDER_IMAGE = 'images/stalls/placeholder.png';
+const PLACEHOLDER_IMAGE = '/makan-app/media/hero-food.webp';
 
 const FALLBACK_DETAILS = {
   'Our Sweet Toast': { cuisine: 'breakfast', blurb: 'Kaya toast, sandwiches, coffee and tea.' },
@@ -59,10 +56,9 @@ function courtNameFor(courtNumber) {
 
 // ── Cart badge ───────────────────────────────────────────
 
-
 function normaliseStall(raw) {
   const fallback = FALLBACK_DETAILS[raw.name] || {};
-  const cuisine = raw.cuisine || fallback.cuisine || 'other';
+  const cuisine = raw.cuisineKey || 'other';
 
   let itemCount = null;
   const parsedCount = Number(raw.itemCount);
@@ -76,39 +72,57 @@ function normaliseStall(raw) {
     id: raw.id,
     name: raw.name,
     courtName: raw.foodCourtName || '',
-    isActive: raw.isActive !== false,
+    isActive: raw.isActive !== false && raw.isOpen !== false,
     itemCount,
     cuisine,
-    cuisineLabel: CUISINE_LABELS[cuisine] || 'Other',
+    cuisineLabel: CUISINE_LABELS[cuisine] || raw.cuisine || 'Other',
     blurb: raw.description || fallback.blurb || '',
     imagePath: raw.imagePath || imageUrl || PLACEHOLDER_IMAGE,
   };
 }
 
-// ── Filtering ────────────────────────────────────────────
-function matchesFilters(stall) {
-  if (selectedCourt !== null && stall.courtName !== courtNameFor(selectedCourt)) {
-    return false;
-  }
-  if (selectedCuisine !== 'all' && stall.cuisine !== selectedCuisine) {
-    return false;
-  }
-  if (searchText !== '') {
-    const haystack = `${stall.name} ${stall.cuisineLabel} ${stall.blurb}`.toLowerCase();
-    if (!haystack.includes(searchText)) {
-      return false;
-    }
-  }
-  return true;
+// The server owns search/filter matching; the browser only renders results.
+function courtValue(button) {
+  const key = button.dataset.court;
+  return key === 'all' ? '' : /^\d+$/.test(key) ? courtNameFor(key) : key;
 }
 
-// ── Rendering ────────────────────────────────────────────
 function renderCourtCounts() {
-  courtList.querySelectorAll('.court-card').forEach((button) => {
-    const courtName = courtNameFor(button.dataset.court);
-    const count = allStalls.filter((stall) => stall.courtName === courtName).length;
+  const names = [...new Set(allStalls.map(stall => stall.courtName))];
+  for (const name of names) {
+    if ([...courtList.querySelectorAll('.court-card')].some(button => courtValue(button) === name)) continue;
+    const li = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'court-card';
+    button.dataset.court = name;
+    for (const [cls, text] of [['court-card__name', name], ['court-card__count', '']]) {
+      const span = document.createElement('span');
+      span.className = cls;
+      span.textContent = text;
+      button.append(span);
+    }
+    li.append(button);
+    courtList.append(li);
+  }
+  courtList.querySelectorAll('.court-card').forEach(button => {
+    const name = courtValue(button);
+    const count = name ? allStalls.filter(stall => stall.courtName === name).length : allStalls.length;
     button.querySelector('.court-card__count').textContent = pluralise(count, 'stall', 'stalls');
   });
+  // Show other cuisines actually present in the database too.
+  for (const stall of allStalls) {
+    if ([...cuisineList.querySelectorAll('.chip')].some(chip => chip.dataset.cuisine === stall.cuisine)) continue;
+    const li = document.createElement('li');
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'chip';
+    chip.dataset.cuisine = stall.cuisine;
+    chip.textContent = stall.cuisineLabel;
+    li.append(chip);
+    cuisineList.append(li);
+  }
+  syncPressed();
 }
 
 function buildStallCard(stall) {
@@ -153,92 +167,111 @@ function buildStallCard(stall) {
   return fragment;
 }
 
-function renderStalls() {
-  const visibleStalls = allStalls.filter(matchesFilters);
+function renderStalls(stalls) {
+  stallGrid.replaceChildren(...stalls.map(buildStallCard));
+  stallCount.textContent = `${pluralise(stalls.length, 'stall', 'stalls')} found`;
+  emptyMessage.hidden = stalls.length > 0;
+}
 
+function syncPressed() {
+  courtList.querySelectorAll('.court-card').forEach(button => setPressed(button, courtValue(button) === selectedCourt));
+  cuisineList.querySelectorAll('.chip').forEach(chip => setPressed(chip, chip.dataset.cuisine === selectedCuisine));
+}
+
+function syncUrl() {
+  const params = new URLSearchParams({ court: selectedCourt, cuisine: selectedCuisine });
+  if (searchText) params.set('q', searchText);
+  history.replaceState(null, '', `${location.pathname}?${params}`);
+}
+
+let requestId = 0;
+let activeRequest;
+let debounceTimer;
+async function fetchStalls(params = {}, signal) {
+  const response = await fetch(`/stalls/discover?${new URLSearchParams(params)}`, { signal, cache: 'no-store' });
+  if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
+  return (await response.json()).map(normaliseStall);
+}
+
+async function refreshResults() {
+  clearTimeout(debounceTimer);
+  const id = ++requestId;
+  activeRequest?.abort();
+  activeRequest = new AbortController();
+  syncPressed();
+  syncUrl();
+  loadingMessage.hidden = false;
+  errorMessage.hidden = true;
+  emptyMessage.hidden = true;
   stallGrid.replaceChildren();
-  visibleStalls.forEach((stall) => {
-    stallGrid.appendChild(buildStallCard(stall));
-  });
-
-  stallCount.textContent = `${pluralise(visibleStalls.length, 'stall', 'stalls')} found`;
-  emptyMessage.hidden = visibleStalls.length > 0;
-}
-
-// ── Loading from the API ─────────────────────────────────
-async function loadStalls() {
+  stallGrid.setAttribute('aria-busy', 'true');
+  stallCount.textContent = 'Loading stalls…';
   try {
-    const response = await fetch('/stalls');
-    if (!response.ok) {
-      throw new Error(`Request failed with status ${response.status}`);
-    }
-    const data = await response.json();
-    allStalls = data.map(normaliseStall);
-
-    loadingMessage.hidden = true;
-    renderCourtCounts();
-    renderStalls();
+    const rows = await fetchStalls({ q: searchText, cuisine: selectedCuisine, court: selectedCourt }, activeRequest.signal);
+    if (id !== requestId) return;
+    renderStalls(rows);
   } catch (error) {
+    if (id !== requestId || error.name === 'AbortError') return;
     console.error(error);
-    loadingMessage.hidden = true;
-    stallGrid.replaceChildren();
-    stallCount.textContent = '';
     errorMessage.hidden = false;
+    stallCount.textContent = 'Unable to load stalls';
+  } finally {
+    if (id === requestId) {
+      loadingMessage.hidden = true;
+      stallGrid.setAttribute('aria-busy', 'false');
+    }
   }
 }
 
-// ── Events ───────────────────────────────────────────────
-courtList.addEventListener('click', (event) => {
+courtList.addEventListener('click', event => {
   const button = event.target.closest('.court-card');
-  if (!button) {
-    return;
-  }
-
-  if (selectedCourt === button.dataset.court) {
-    selectedCourt = null;
-  } else {
-    selectedCourt = button.dataset.court;
-  }
-
-  courtList.querySelectorAll('.court-card').forEach((card) => {
-    setPressed(card, card.dataset.court === selectedCourt);
-  });
-  renderStalls();
+  if (!button) return;
+  const court = courtValue(button);
+  selectedCourt = selectedCourt === court ? '' : court;
+  searchText = searchInput.value.trim();
+  refreshResults();
 });
-
-cuisineList.addEventListener('click', (event) => {
+cuisineList.addEventListener('click', event => {
   const chip = event.target.closest('.chip');
-  if (!chip) {
-    return;
-  }
-
+  if (!chip) return;
   selectedCuisine = chip.dataset.cuisine;
-  cuisineList.querySelectorAll('.chip').forEach((other) => {
-    setPressed(other, other.dataset.cuisine === selectedCuisine);
-  });
-  renderStalls();
+  searchText = searchInput.value.trim();
+  refreshResults();
 });
-
 searchInput.addEventListener('input', () => {
-  searchText = searchInput.value.trim().toLowerCase();
-  renderStalls();
+  searchText = searchInput.value.trim();
+  clearTimeout(debounceTimer);
+  // Invalidate old results immediately, not only after the debounce.
+  ++requestId;
+  activeRequest?.abort();
+  stallGrid.replaceChildren();
+  stallGrid.setAttribute('aria-busy', 'true');
+  loadingMessage.hidden = false;
+  emptyMessage.hidden = true;
+  errorMessage.hidden = true;
+  stallCount.textContent = 'Loading stalls…';
+  debounceTimer = setTimeout(refreshResults, 250);
 });
-
-searchForm.addEventListener('submit', (event) => {
+searchForm.addEventListener('submit', event => {
   event.preventDefault();
-  searchText = searchInput.value.trim().toLowerCase();
-  renderStalls();
+  searchText = searchInput.value.trim();
+  refreshResults();
+});
+document.getElementById('clear-filters').addEventListener('click', () => {
+  selectedCourt = '';
+  selectedCuisine = 'all';
+  searchText = '';
+  searchInput.value = '';
+  refreshResults();
 });
 
-// signOutButton.addEventListener('click', () => {
-//   localStorage.removeItem(TOKEN_KEY);
-//   window.location.href = LOGIN_PAGE;
-// });
-
-// ── Start ────────────────────────────────────────────────
+const params = new URLSearchParams(location.search);
 const startingCourt = courtList.querySelector('.court-card[aria-pressed="true"]');
-if (startingCourt) {
-  selectedCourt = startingCourt.dataset.court;
-}
-
-loadStalls();
+selectedCourt = (params.has('court') ? params.get('court') : params.has('q') || params.has('cuisine') ? '' : startingCourt ? courtValue(startingCourt) : '').slice(0, 100);
+const initialCuisine = (params.get('cuisine') || 'all').toLowerCase();
+selectedCuisine = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(initialCuisine) && initialCuisine.length <= 100 ? initialCuisine : 'all';
+searchText = (params.get('q') || '').slice(0, 100).trim();
+searchInput.value = searchText;
+// Counts and filter options reflect the whole database, independent of the active filters.
+fetchStalls().then(rows => { allStalls = rows; renderCourtCounts(); }).catch(console.error);
+refreshResults();

@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { runInNewContext } = require('node:vm');
-const assets = path.resolve(__dirname, '../../src/public/prototype-exact');
+const assets = path.resolve(__dirname, '../../src/public/makan-app');
 const app = fs.readFileSync(path.join(assets, 'app.js'), 'utf8');
 const css = fs.readFileSync(path.join(assets, 'styles.css'), 'utf8');
 

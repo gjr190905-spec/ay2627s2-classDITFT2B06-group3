@@ -44,14 +44,14 @@ describe('All-role notifications: ownership and dismissal',()=>{
   await expect(notes.changeOrderStatus({id:1,role:'vendor',stallId:2},5,'COLLECTED')).rejects.toMatchObject({status:400});
  });
  test('vendor cannot change another stall order',async()=>{
-  const query=jest.fn().mockResolvedValueOnce({rows:[]}).mockResolvedValueOnce({rows:[{id:8,status:'PLACED',stall_id:4}]});
+  const query=jest.fn().mockResolvedValueOnce({rows:[]}).mockResolvedValueOnce({rows:[{id:8,status:'CONFIRMED',stall_id:4}]});
   pool.connect.mockResolvedValue({query,release:jest.fn()});
   await expect(notes.changeOrderStatus({id:9,role:'vendor',stallId:7},8,'PREPARING')).rejects.toMatchObject({status:404});
-  expect(query.mock.calls.some(([sql])=>String(sql).includes('UPDATE orders'))).toBe(false);
+  expect(query.mock.calls.some(([sql])=>String(sql).includes('UPDATE public."Order"'))).toBe(false);
  });
  test('valid preparing transition commits and emits database trigger',async()=>{
   const query=jest.fn().mockResolvedValueOnce({rows:[]})
-   .mockResolvedValueOnce({rows:[{id:8,status:'PLACED',stall_id:7}]})
+   .mockResolvedValueOnce({rows:[{id:8,status:'CONFIRMED',stall_id:7}]})
    .mockResolvedValueOnce({rows:[{id:8,status:'PREPARING',stall_id:7}]})
    .mockResolvedValueOnce({rows:[]});
   pool.connect.mockResolvedValue({query,release:jest.fn()});
@@ -60,7 +60,7 @@ describe('All-role notifications: ownership and dismissal',()=>{
   expect(query.mock.calls.at(-1)[0]).toBe('COMMIT');
  });
  test('READY requires existing PREPARING status',async()=>{
-  const query=jest.fn().mockResolvedValueOnce({rows:[]}).mockResolvedValueOnce({rows:[{id:8,status:'PLACED',stall_id:7}]});
+  const query=jest.fn().mockResolvedValueOnce({rows:[]}).mockResolvedValueOnce({rows:[{id:8,status:'CONFIRMED',stall_id:7}]});
   pool.connect.mockResolvedValue({query,release:jest.fn()});
   await expect(notes.changeOrderStatus({id:9,role:'vendor',stallId:7},8,'READY')).rejects.toMatchObject({status:409});
  });

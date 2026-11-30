@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
-const front=path.join(root,'src/public/prototype-exact');
+const front=path.join(root,'src/public/makan-app');
 const context={window:{localStorage:{getItem:()=>null,setItem:()=>{}},fetch:async()=>{throw Error('No network request expected');}},console,Date,Number,URLSearchParams,Map,Set};
 vm.createContext(context);context.window.window=context.window;
 for(const file of ['menu-reference-data.js','api-bridge.js']){
@@ -13,7 +13,7 @@ for(const file of ['menu-reference-data.js','api-bridge.js']){
 }
 const ref=context.window.MakanMenuReference,bridge=context.window.MakanLiveBridge;
 assert.equal(ref.knownCount,121,'Expect all 121 original FC6 reference dishes');
-const fixtures=JSON.parse(fs.readFileSync(path.join(front,'fixtures.json'),'utf8'));
+const fixtures=JSON.parse(fs.readFileSync(path.join(root,'__tests__/fixtures/makan-reference/fixtures.json'),'utf8'));
 for(const stall of fixtures.stalls){bridge.normalizeStall({...stall,foodCourtName:stall.court_name});}
 let matched=0,optionDishes=0;
 const actualPhotos=new Set();const nutritionCombos=new Set();
@@ -50,7 +50,7 @@ for(const [stall,name,want] of [
   const item=bridge.normalizeMenuItem({id:2000+matched++,stallId:17,name,category:'Sides',priceCents:100},17);
   assert.equal(item.image_path,want);
 }
-const html=fs.readFileSync(path.join(front,'index.html'),'utf8');
+const html=fs.readFileSync(path.join(root,'src/public/index.html'),'utf8');
 assert(html.indexOf('menu-reference-data.js')>=0 && html.indexOf('menu-reference-data.js')<html.indexOf('api-bridge.js'));
 const app=fs.readFileSync(path.join(front,'app.js'),'utf8');
 assert(app.includes('function openDish(')&&app.includes('dish-closing')&&app.includes('renderDish()'));

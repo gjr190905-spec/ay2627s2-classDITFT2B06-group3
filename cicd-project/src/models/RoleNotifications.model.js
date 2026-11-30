@@ -40,13 +40,15 @@ async function changeOrderStatus(vendor,orderId,newStatus){
   const client=await pool.connect();
   try {
     await client.query('BEGIN');
-    const result=await client.query(`SELECT id,status,stall_id FROM orders WHERE id=$1 FOR UPDATE`,[order]);
+    const result=await client.query(`SELECT o.id,o.status,o."vendorId" AS stall_id FROM public."Order" o JOIN public."Vendor" v ON v.id=o."vendorId" JOIN public."Person" p ON p.id=v."ownerUserId" WHERE o.id=$1 AND p.id=$2 AND p."isActive" AND p.role='vendor' FOR UPDATE OF o`,[order,vendor.id]);
     const row=result.rows[0];
-    if(!row||Number(row.stall_id)!==vendor.stallId)throw problem(404,'Order not found for your stall.');
-    const allowed=newStatus==='PREPARING'?['PLACED','ACCEPTED']:['PREPARING'];
+    if(!row||Number(row.stall_id)!==Number(vendor.stallId))throw problem(404,'Order not found for your stall.');
+    const allowed=newStatus==='PREPARING'?['CONFIRMED']:['PREPARING'];
     if(!allowed.includes(row.status))throw problem(409,`Cannot change ${row.status} to ${newStatus}.`);
-    const updated=await client.query(`UPDATE orders SET status=$1,updated_at=NOW()
-      WHERE id=$2 AND stall_id=$3 RETURNING id,status,stall_id`,[newStatus,order,vendor.stallId]);
+    const updated=await client.query(`UPDATE public."Order" SET status=$1,
+      "preparingAt"=CASE WHEN $1='PREPARING' THEN NOW() ELSE "preparingAt" END,
+      "readyAt"=CASE WHEN $1='READY' THEN NOW() ELSE "readyAt" END
+      WHERE id=$2 AND "vendorId"=$3 RETURNING id,status,"vendorId" AS stall_id`,[newStatus,order,vendor.stallId]);
     await client.query('COMMIT'); // PostgreSQL order trigger atomically emits role notifications.
     return {order:{id:Number(updated.rows[0].id),status:updated.rows[0].status}};
   } catch(error) {try{await client.query('ROLLBACK');}catch(e){console.error('Order status rollback:',e.message);}throw error;}
