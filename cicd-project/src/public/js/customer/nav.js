@@ -111,11 +111,31 @@ function buildNavHTML() {
   <button type="button" class="ml-icon ml-mobile" id="ml-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="ml-main-links">${mlNavIcon('<path d="M4 6h16M4 12h16M4 18h16"/>')}</button></div></div></header>`;
 }
 
-  const stallsActive = page === 'menu.html'   ? ' aria-current="page"' : '';
-  const ordersActive = page === 'orders.html' ? ' aria-current="page"' : '';
 
 // ── 4. Auth: session sync + backend validation ───────────
 let mlSessionPromise = null;
+async function mlNavRequest(url, method = 'GET') {
+  const headers = { Accept: 'application/json' };
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (token && url.startsWith('/api/activity-notifications'))
+    headers.Authorization = `Bearer ${token}`;
+  if (method !== 'GET') {
+    headers['Content-Type'] = 'application/json';
+    if (mlNavCsrf) headers['X-CSRF-Token'] = mlNavCsrf;
+  }
+  const response = await fetch(url, {
+    method,
+    headers,
+    credentials: 'same-origin',
+    ...(method === 'GET' ? {} : { body: '{}' }),
+  });
+  if (!response.ok) {
+    const err = new Error(`Request failed (${response.status})`);
+    err.status = response.status;
+    throw err;
+  }
+  return response.json();
+}
 async function mlRefreshBearer() {
   if (!mlNavUser || !mlNavCsrf) return null;
   const auth = await mlNavRequest('/api/auth/token','POST');
