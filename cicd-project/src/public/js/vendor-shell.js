@@ -133,7 +133,7 @@
     const badges = document.querySelectorAll('[data-shell-bell-badge]');
     if (!badges.length || !vendorId) return;
     try {
-      const response = await fetch(`/vendors/${vendorId}/notifications`, { cache: 'no-store' });
+      const response = await fetch('/api/activity-notifications', { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
       if (!response.ok) return;
       const { unreadCount } = await response.json();
       const count = Number(unreadCount) || 0;
@@ -170,6 +170,15 @@
     window.location.assign(LOGIN_PAGE);
   }
 
+  // Account tools use the shared portal; stall management keeps its own pages.
+  document.querySelectorAll('.vd-nav a[href="./profile.html"], .vd-user[href="./profile.html"]').forEach(link => {
+    link.setAttribute('href', '/index.html#profile');
+    link.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.vd-bell[href="./settings.html"]').forEach(link => {
+    link.setAttribute('href', '/index.html#notifications');
+  });
+
   // Reuse the shared guide from every standalone vendor page, without changing its tabs.
   document.querySelectorAll('.vd-nav').forEach(nav => {
     if (nav.querySelector('a[href="/index.html#how"]')) return;
@@ -178,6 +187,33 @@
     link.href = '/index.html#how';
     link.textContent = 'How It Works';
     nav.append(link);
+  });
+  // Keep the same campaign strip and destinations as the account portal.
+  document.querySelectorAll('.vd-header').forEach(header => {
+    if (!header.querySelector('.vd-topbar')) {
+      const strip = document.createElement('div');
+      strip.className = 'vd-topbar';
+      strip.innerHTML = 'MADE FOR SP STUDENTS &amp; STAFF <span>|</span> ORDER TOGETHER, SAVE MORE <span>|</span> COLLECT AT YOUR CAMPUS CANTEEN';
+      header.prepend(strip);
+    }
+  });
+  document.querySelectorAll('.vd-nav').forEach(nav => {
+    const desk = nav.querySelector('a[href="./home.html"]');
+    if (!desk) return;
+    if (!nav.querySelector('a[href="./dashboard.html"]')) {
+      const orders = document.createElement('a');
+      orders.className = 'vd-nav__link';
+      orders.href = './dashboard.html';
+      orders.textContent = 'Stall Orders';
+      desk.after(orders);
+    }
+    const path = window.location.pathname;
+    const active = path.endsWith('/reviews.html') ? './reviews.html'
+      : path.endsWith('/dashboard.html') ? './dashboard.html' : './home.html';
+    nav.querySelectorAll('a').forEach(link => {
+      if (link.getAttribute('href') === active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
   });
   followPageLogo();
 
