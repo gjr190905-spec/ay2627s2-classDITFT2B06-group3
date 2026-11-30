@@ -2,6 +2,8 @@ const pool = require('./db');
 
 const ALLOWED_CATEGORIES = ['Ordering', 'Payment', 'Pickup'];
 
+// Question, answer and category are the only fields an admin edits.
+// Publication is changed through its own, deliberate action.
 function validateFaq(data) {
   const errors = {};
 
@@ -19,10 +21,6 @@ function validateFaq(data) {
 
   if (!ALLOWED_CATEGORIES.includes(data.category)) {
     errors.category = 'Category must be Ordering, Payment, or Pickup.';
-  }
-
-  if (typeof data.isPublished !== 'boolean') {
-    errors.isPublished = 'Published status must be true or false.';
   }
 
   return errors;
@@ -73,11 +71,12 @@ module.exports.createFaq = async function createFaq(data) {
     throw error;
   }
 
+  // New FAQs are always unpublished. An admin publishes them afterwards.
   const { rows } = await pool.query(
     `INSERT INTO "FAQ" ("question", "answer", "category", "isPublished")
-     VALUES ($1, $2, $3, $4)
+     VALUES ($1, $2, $3, FALSE)
      RETURNING "id", "question", "answer", "category", "isPublished", "createdAt"`,
-    [data.question.trim(), data.answer.trim(), data.category, data.isPublished],
+    [data.question.trim(), data.answer.trim(), data.category],
   );
 
   return rows[0];
@@ -99,15 +98,46 @@ module.exports.updateFaq = async function updateFaq(id, data) {
     throw error;
   }
 
+  // Editing never touches "isPublished", so publication cannot change by accident.
   const { rows } = await pool.query(
     `UPDATE "FAQ"
      SET "question" = $1,
          "answer" = $2,
-         "category" = $3,
-         "isPublished" = $4
-     WHERE "id" = $5
+         "category" = $3
+     WHERE "id" = $4
      RETURNING "id", "question", "answer", "category", "isPublished", "createdAt"`,
-    [data.question.trim(), data.answer.trim(), data.category, data.isPublished, faqId],
+    [data.question.trim(), data.answer.trim(), data.category, faqId],
+  );
+
+  if (rows.length === 0) {
+    const error = new Error('FAQ not found');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return rows[0];
+};
+
+module.exports.setFaqPublished = async function setFaqPublished(id, isPublished) {
+  const faqId = Number(id);
+  if (!Number.isInteger(faqId) || faqId <= 0) {
+    const error = new Error('Invalid FAQ ID');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (typeof isPublished !== 'boolean') {
+    const error = new Error('Published status must be true or false.');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const { rows } = await pool.query(
+    `UPDATE "FAQ"
+     SET "isPublished" = $1
+     WHERE "id" = $2
+     RETURNING "id", "question", "answer", "category", "isPublished", "createdAt"`,
+    [isPublished, faqId],
   );
 
   if (rows.length === 0) {

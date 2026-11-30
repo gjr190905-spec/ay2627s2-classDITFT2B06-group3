@@ -5,6 +5,7 @@ const {
   listAllFaqs,
   createFaq,
   updateFaq,
+  setFaqPublished,
   deleteFaq,
 } = require('../models/Faq.model');
 
@@ -36,6 +37,16 @@ router.post('/', ...adminOnly, async (req, res, next) => {
   try {
     const faq = await createFaq(req.body);
     res.status(201).json(faq);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Admin: publish or unpublish an FAQ (a separate, deliberate action)
+router.patch('/:id/published', ...adminOnly, async (req, res, next) => {
+  try {
+    const faq = await setFaqPublished(req.params.id, req.body.isPublished);
+    res.json(faq);
   } catch (error) {
     next(error);
   }

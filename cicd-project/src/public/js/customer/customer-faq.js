@@ -112,7 +112,7 @@ filterButtons.forEach((btn) => {
 
 searchInput.addEventListener('input', renderFaqs);
 
-document.getElementById('sign-out').addEventListener('click', () => {
+document.getElementById('sign-out')?.addEventListener('click', () => {
   localStorage.removeItem(TOKEN_KEY);
   window.location.href = LOGIN_PAGE;
 });

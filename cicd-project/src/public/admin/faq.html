@@ -6,7 +6,9 @@
     <title>Admin FAQ | Makan Liao</title>
     <link rel="stylesheet" href="../customer-styles/orders.css" />
     <link rel="stylesheet" href="../customer-styles/menu.css" />
+    <link rel="stylesheet" href="../customer-styles/faq-filters.css" />
     <style>
+      .admin-faq-nav { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
       .admin-card {
         border: 1px solid var(--line, #ddd);
         border-radius: 0.75rem;
@@ -35,13 +37,19 @@
         margin-top: 0.75rem;
       }
 
-      .hidden {
-        display: none;
-      }
+      .admin-faq-controls { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
+      .admin-faq-meta { font-size: 0.85rem; color: #555; }
+      .faq-status { color: #a15c00; }
+      .faq-status--published { color: #1a7f37; }
     </style>
   </head>
   <body>
     <main id="main" style="max-width: 900px; margin: 2rem auto; padding: 0 1rem;">
+      <nav class="admin-faq-nav" aria-label="Admin pages">
+        <a href="/admin.html">Dashboard</a>
+        <a href="/admin/faq.html" aria-current="page">FAQ management</a>
+      </nav>
+
       <h1>Admin FAQ Management</h1>
 
       <section id="admin-section">
@@ -61,22 +69,28 @@
               <option value="Pickup">Pickup</option>
             </select>
 
-            <label for="create-published">Published</label>
-            <select id="create-published">
-              <option value="true">Yes</option>
-              <option value="false">No</option>
-            </select>
-
             <div class="admin-actions">
               <button type="submit">Create FAQ</button>
             </div>
+            <p>New FAQs are unpublished until you publish them.</p>
           </form>
         </section>
 
         <section class="admin-card">
           <h2>All FAQs</h2>
-          <p id="admin-message" class="message" hidden></p>
-          <div id="admin-faq-list"></div>
+          <p id="admin-message" class="message" role="status" hidden></p>
+
+          <div class="admin-faq-controls">
+            <input type="search" id="admin-faq-search" placeholder="Search FAQs..." aria-label="Search FAQs" />
+            <div class="faq-filters" role="group" aria-label="Filter by category">
+              <button type="button" class="faq-filter faq-filter--active" data-category="">All</button>
+              <button type="button" class="faq-filter" data-category="Ordering">Ordering</button>
+              <button type="button" class="faq-filter" data-category="Payment">Payment</button>
+              <button type="button" class="faq-filter" data-category="Pickup">Pickup</button>
+            </div>
+          </div>
+
+          <div id="admin-faq-list" aria-live="polite"></div>
         </section>
       </section>
     </main>

@@ -1,0 +1,95 @@
+/* Shared category filter chips for the customer, admin and vendor FAQ pages.
+   Colours use fallbacks so the same file works with both customer and vendor themes. */
+
+.faq-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.faq-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0.45rem 1.05rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1.2;
+  cursor: pointer;
+  background: var(--chip-bg, #f6e7df);
+  color: var(--chip-ink, #8a3b2a);
+  box-shadow: 0 2px 0 rgba(88, 44, 24, 0.06);
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.faq-filter::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.faq-filter:hover {
+  background: var(--chip-hover, #eed3c6);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(88, 44, 24, 0.16);
+}
+
+.faq-filter:active {
+  transform: translateY(0);
+}
+
+.faq-filter--active,
+.faq-filter--active:hover {
+  background: var(--chip-active, var(--red, var(--ml-red, #b8100f)));
+  color: #fff;
+  box-shadow: 0 5px 14px rgba(90, 20, 10, 0.22);
+}
+
+.faq-filter--active::before {
+  background: #fff;
+}
+
+.faq-filter[data-category=''] {
+  --chip-bg: #f6e7df;
+  --chip-ink: #8a3b2a;
+  --chip-hover: #eed3c6;
+}
+
+.faq-filter[data-category='Ordering'] {
+  --chip-bg: #e6effb;
+  --chip-ink: #204b86;
+  --chip-hover: #d3e3f8;
+  --chip-active: #1d4ed8;
+}
+
+.faq-filter[data-category='Payment'] {
+  --chip-bg: #e4f5ec;
+  --chip-ink: #14663c;
+  --chip-hover: #cdebdc;
+  --chip-active: #146c43;
+}
+
+.faq-filter[data-category='Pickup'] {
+  --chip-bg: #fff0d6;
+  --chip-ink: #8a5500;
+  --chip-hover: #ffe3ac;
+  --chip-active: #9a5b00;
+}
+
+@media (max-width: 600px) {
+  .faq-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

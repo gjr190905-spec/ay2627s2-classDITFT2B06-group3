@@ -114,7 +114,7 @@ function buildNavHTML() {
   <header class="ml-header"><div class="ml-header-inner">
   <a class="ml-brand" href="/index.html" aria-label="Makan Liao homepage"><img src="/makan-app/makan-liao-logo.png" alt="Makan Liao?" /></a>
   <nav class="ml-links" id="ml-main-links" aria-label="Main navigation">
-  <a href="/index.html">Home</a><a href="/customer/menu.html"${active(['menu.html', 'stall-menu.html'].includes(page))}>Food Stalls</a><a href="/index.html#how">How It Works</a><a href="/customer/orders.html"${active(page === 'orders.html')}>Orders</a>
+  <a href="/index.html">Home</a><a href="/customer/menu.html"${active(['menu.html', 'stall-menu.html'].includes(page))}>Food Stalls</a><a href="/index.html#how">How It Works</a><a href="/customer/orders.html"${active(page === 'orders.html')}>Orders</a><a href="/customer/faq.html"${active(page === 'faq.html')}>FAQ</a>
   ${signed ? '' : '<a class="ml-mobile-auth" href="/index.html#login">Sign In</a><a class="ml-mobile-auth" href="/index.html#signup">Sign Up</a>'}</nav>
   <div class="ml-actions">${
     signed
