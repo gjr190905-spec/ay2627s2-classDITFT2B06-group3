@@ -40,7 +40,17 @@
   </div>
 
   <main>
-    <h1>Admin Dashboard</h1>
+    <header class="admin-hero">
+      <div class="admin-hero-copy">
+        <h1>Admin <span>Dashboard</span></h1>
+        <p>Monitor orders, manage accounts and keep campus stalls running.</p>
+      </div>
+      <div class="admin-hero-art" aria-hidden="true">
+        <span class="admin-spark admin-spark-large">✦</span>
+        <span class="admin-spark admin-spark-small">✦</span>
+        <img src="/makan-app/media/review-chef.webp" alt="" fetchpriority="high">
+      </div>
+    </header>
 
     <nav class="admin-tabs" aria-label="Admin sections">
       <a id="overview-link" href="#overview" aria-current="location">Overview</a>
@@ -58,24 +68,28 @@
       <div class="metric-grid">
         <button class="metric-card" type="button" data-metric="accounts" aria-haspopup="dialog"
           aria-labelledby="total-accounts-label" aria-describedby="total-accounts">
+          <span class="metric-icon" aria-hidden="true"></span>
           <span class="metric-label" id="total-accounts-label">Total accounts</span>
           <strong class="metric-count" id="total-accounts">&mdash;</strong>
           <span class="metric-action" aria-hidden="true">View accounts<span>&rarr;</span></span>
         </button>
         <button class="metric-card" type="button" data-metric="stalls" aria-haspopup="dialog"
           aria-labelledby="total-stalls-label" aria-describedby="total-stalls">
+          <span class="metric-icon" aria-hidden="true"></span>
           <span class="metric-label" id="total-stalls-label">Total stalls</span>
           <strong class="metric-count" id="total-stalls">&mdash;</strong>
           <span class="metric-action" aria-hidden="true">View stalls<span>&rarr;</span></span>
         </button>
         <button class="metric-card" type="button" data-metric="today" aria-haspopup="dialog"
           aria-labelledby="orders-today-label" aria-describedby="orders-today">
+          <span class="metric-icon" aria-hidden="true"></span>
           <span class="metric-label" id="orders-today-label">Orders today</span>
           <strong class="metric-count" id="orders-today">&mdash;</strong>
           <span class="metric-action" aria-hidden="true">View today&rsquo;s orders<span>&rarr;</span></span>
         </button>
         <button class="metric-card" type="button" data-metric="active" aria-haspopup="dialog"
           aria-labelledby="active-orders-label" aria-describedby="active-orders">
+          <span class="metric-icon" aria-hidden="true"></span>
           <span class="metric-label" id="active-orders-label">Active orders</span>
           <strong class="metric-count" id="active-orders">&mdash;</strong>
           <span class="metric-action" aria-hidden="true">View active orders<span>&rarr;</span></span>
@@ -99,10 +113,14 @@
       <p id="account-save-feedback" role="status"></p>
       <p id="accounts-status" role="status" hidden></p>
       <form id="assign-stall-form" class="account-toolbar">
-        <label for="assignment-vendor">Vendor account</label>
-        <select id="assignment-vendor" required></select>
-        <label for="assignment-stall">Unowned stall</label>
-        <select id="assignment-stall" required></select>
+        <div class="assignment-field">
+          <label for="assignment-vendor">Vendor account</label>
+          <select id="assignment-vendor" required></select>
+        </div>
+        <div class="assignment-field">
+          <label for="assignment-stall">Unowned stall</label>
+          <select id="assignment-stall" required></select>
+        </div>
         <button class="primary-action" type="submit" disabled>Assign stall</button>
         <p id="assignment-feedback" role="status"></p>
       </form>
@@ -117,7 +135,7 @@
         </select>
         <span id="account-filter-feedback" role="status"></span>
       </div>
-      <div class="account-table" hidden>
+      <div class="account-table" role="region" aria-labelledby="accounts-title" tabindex="0" hidden>
         <table aria-labelledby="accounts-title">
           <thead>
             <tr>
@@ -138,7 +156,7 @@
         <button type="button" class="primary-action" id="add-stall">Add stall</button>
       </div>
       <p id="stalls-status" role="status" hidden></p>
-      <div class="account-table" hidden>
+      <div class="account-table" role="region" aria-labelledby="stalls-title" tabindex="0" hidden>
         <table aria-labelledby="stalls-title">
           <thead>
             <tr>
