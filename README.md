@@ -1,5 +1,5 @@
 ﻿<!-- BEGIN MA KAN LIAO ASSESSOR GUIDE -->
-# Makan Liao â€” Quick Start & Assessment Guide
+# Makan Liao - Quick Start & Assessment Guide
 
 Makan Liao is a campus food pre-ordering and pickup application for Singapore Polytechnic. It uses HTML, CSS and vanilla JavaScript, a Node.js/Express backend and PostgreSQL. All commands below are for the **local development/demo environment**, not production.
 
@@ -92,7 +92,7 @@ These are test instructions and expected outcomes, not a claim that the current 
 | --- | --- | --- |
 | Authentication | Create a customer account with a unique email and a valid password; sign out; sign in again. Try incorrect credentials and duplicate registration. | Valid accounts authenticate; invalid requests are rejected. Successful authentication through the main sign-in/sign-up flow shows the branded transition. |
 | Profile management | Open My Profile, change a display name or phone number, save, refresh. Try the profile photo control. | Valid changes persist after refresh; role and assigned stall are shown where applicable. |
-| Catalogue discovery | Open the customer home page and Food Stalls; if the search restoration is merged, search `yogurt`, select Asian cuisine, try a nonexistent term and clear filters. | Foodgonomy matches the dish search; appropriate cuisine results and an empty-result state appear. If search is not exposed, record this as a scope/integration issue rather than assuming success. |
+| Catalogue discovery | Open the customer home page and Food Stalls. Search `yogurt`, select Asian cuisine, try a nonexistent term, remove individual active filters and clear all filters. | Foodgonomy matches the dish search; appropriate cuisine results and an empty-result state appear. Active filters can be individually removed or cleared together. |
 | Customer ordering | Browse Canopy Greens, select a menu item, choose a pickup window and follow the application's checkout flow. | An order is recorded and is visible in the customer order history and assigned vendor portal. |
 | Vendor fulfilment | Sign in as Canopy Greens; open its dashboard and advance the test order through the supported status actions. Use the collection scanner where appropriate. | The customer's order status updates. QR collection should be verified through the actual scanner workflow; do not assume it passes. |
 | Notifications | Open the bell or notification centre after an order status or review event. Try mark-as-read and dismiss. | Relevant events are displayed for the intended account; read/dismiss state persists. |
