@@ -232,15 +232,57 @@ async function loadUnownedStalls() {
   }
 }
 
+const stalls = document.getElementById('stalls');
+const stallsLink = document.getElementById('stalls-link');
+const stallsStatus = document.getElementById('stalls-status');
+const stallsTable = stalls.querySelector('.account-table');
+const stallsList = document.getElementById('stalls-list');
+let stallsRequest;
+
+async function loadStalls() {
+  stallsTable.hidden = true;
+  stallsStatus.hidden = false;
+  stallsStatus.textContent = 'Loading stalls...';
+  try {
+    const response = await fetch('/admin/stalls');
+    if (!response.ok) throw new Error('Could not load stalls. Refresh the page to try again.');
+    const records = await response.json();
+    stallsList.replaceChildren();
+    for (const stall of records) {
+      const row = stallsList.insertRow();
+      row.insertCell().textContent = stall.stallName;
+      row.insertCell().textContent = stall.foodCourtName;
+      row.insertCell().textContent = stall.nextSlotCapacity ?? 'No scheduled slot';
+      const openStatus = stall.isOpen ? 'Open' : 'Closed';
+      row.insertCell().textContent = stall.isActive ? openStatus : 'Inactive';
+    }
+    stallsTable.hidden = records.length === 0;
+    stallsStatus.hidden = records.length > 0;
+    stallsStatus.textContent = records.length ? '' : 'No stalls found.';
+  } catch (error) {
+    stallsStatus.textContent = 'Could not load stalls. Refresh the page to try again.';
+    console.error('Could not load admin stalls:', error);
+  }
+}
+
 function showAdminSection() {
   const showAccounts = window.location.hash === '#accounts';
-  overview.hidden = showAccounts;
+  const showStalls = window.location.hash === '#stalls';
+  overview.hidden = showAccounts || showStalls;
   accounts.hidden = !showAccounts;
+  stalls.hidden = !showStalls;
 
-  const currentLink = showAccounts ? accountsLink : overviewLink;
-  const otherLink = showAccounts ? overviewLink : accountsLink;
+  const currentLink = showStalls ? stallsLink : showAccounts ? accountsLink : overviewLink;
+  for (const link of [overviewLink, accountsLink, stallsLink]) {
+    link.removeAttribute('aria-current');
+  }
   currentLink.setAttribute('aria-current', 'location');
-  otherLink.removeAttribute('aria-current');
+
+  if (showStalls && !stallsRequest) {
+    stallsRequest = loadStalls().finally(() => {
+      stallsRequest = undefined;
+    });
+  }
 
   if (showAccounts && !accountsRequest && !savingAssignment) {
     accountsRequest = loadAccounts().finally(() => {

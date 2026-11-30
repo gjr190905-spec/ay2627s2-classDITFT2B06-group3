@@ -17,7 +17,7 @@
     <nav aria-label="Admin sections">
       <a id="overview-link" href="#overview" aria-current="location">Overview</a>
       <a id="accounts-link" href="#accounts">Accounts &amp; Roles</a>
-      <button type="button" disabled>Stall Management</button>
+      <a id="stalls-link" href="#stalls">Stall Management</a>
     </nav>
 
     <section id="overview" aria-labelledby="overview-title">
@@ -76,6 +76,23 @@
             </tr>
           </thead>
           <tbody id="accounts-list"></tbody>
+        </table>
+      </div>
+    </section>
+    <section id="stalls" aria-labelledby="stalls-title" hidden>
+      <h2 id="stalls-title">Participating stalls</h2>
+      <p id="stalls-status" role="status" hidden></p>
+      <div class="account-table" hidden>
+        <table aria-labelledby="stalls-title">
+          <thead>
+            <tr>
+              <th scope="col">Stall</th>
+              <th scope="col">Food court</th>
+              <th scope="col">Current or next slot capacity</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody id="stalls-list"></tbody>
         </table>
       </div>
     </section>

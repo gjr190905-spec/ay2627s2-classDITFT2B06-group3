@@ -74,4 +74,8 @@ async function listUnownedStalls(req, res) {
   res.json(await Admin.listUnownedStalls());
 }
 
-module.exports = { listUnownedStalls, assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };
+async function listStalls(req, res) {
+  res.json(await Admin.listStalls());
+}
+
+module.exports = { listStalls, listUnownedStalls, assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };
