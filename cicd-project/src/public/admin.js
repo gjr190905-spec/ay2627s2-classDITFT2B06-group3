@@ -29,6 +29,50 @@ const accountsStatus = document.getElementById('accounts-status');
 const accountsTable = accounts.querySelector('.account-table');
 const accountsList = document.getElementById('accounts-list');
 let accountsRequest;
+let savingAssignment = false;
+const assignmentForm = document.getElementById('assign-stall-form');
+const vendorPicker = document.getElementById('assignment-vendor');
+const stallPicker = document.getElementById('assignment-stall');
+const assignButton = assignmentForm.querySelector('button');
+const assignmentFeedback = document.getElementById('assignment-feedback');
+
+function addVendorOption(account) {
+  const existing = Array.from(vendorPicker.options).find(option => option.value === String(account.id));
+  if (account.role === 'vendor' && !existing) vendorPicker.add(new Option(account.name, account.id));
+  if (account.role !== 'vendor') existing?.remove();
+}
+
+function syncAssignmentButton() {
+  assignButton.disabled = savingAssignment || !vendorPicker.value || !stallPicker.value;
+}
+
+assignmentForm.addEventListener('change', syncAssignmentButton);
+assignmentForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (assignButton.disabled) return;
+  savingAssignment = true;
+  assignButton.disabled = true;
+  vendorPicker.disabled = true;
+  stallPicker.disabled = true;
+  assignmentFeedback.textContent = 'Assigning stall...';
+  try {
+    const accountId = vendorPicker.value;
+    const accountName = vendorPicker.selectedOptions[0].text;
+    const stallId = stallPicker.value;
+    const response = await fetch(`/admin/accounts/${accountId}/stalls/${stallId}`, { method: 'PUT' });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Could not assign stall.');
+    assignmentFeedback.textContent = `${result.stallName} was assigned to ${accountName}.`;
+    await loadAccounts();
+  } catch (error) {
+    assignmentFeedback.textContent = error.message;
+  } finally {
+    savingAssignment = false;
+    vendorPicker.disabled = false;
+    stallPicker.disabled = false;
+    syncAssignmentButton();
+  }
+});
 
 function addAccountRow(account) {
   const row = accountsList.insertRow();
@@ -84,6 +128,8 @@ function addAccountRow(account) {
         throw new Error(result.error || 'Request failed: ' + response.status);
       }
       account.role = result.role;
+      addVendorOption(account);
+      syncAssignmentButton();
       roleSelect.value = result.role;
       feedback.textContent = 'Role saved.';
     } catch (error) {
@@ -138,15 +184,32 @@ async function loadAccounts() {
 
     const records = await response.json();
     accountsList.replaceChildren();
+    vendorPicker.replaceChildren(new Option('Choose vendor', ''));
+    stallPicker.replaceChildren(new Option('Choose stall', ''));
+    records.forEach(addVendorOption);
+    syncAssignmentButton();
     for (const account of records) {
       addAccountRow(account);
     }
 
     accountsTable.hidden = records.length === 0;
     accountsStatus.textContent = records.length === 0 ? 'No accounts found.' : '';
+    await loadUnownedStalls();
   } catch (error) {
     accountsStatus.textContent = 'Could not load accounts. Refresh the page to try again.';
     console.error('Could not load admin accounts:', error);
+  }
+}
+
+async function loadUnownedStalls() {
+  try {
+    const response = await fetch('/admin/stalls/unowned');
+    if (!response.ok) throw new Error('Could not load unowned stalls. Refresh the page to retry.');
+    const stalls = await response.json();
+    stalls.forEach(stall => stallPicker.add(new Option(stall.stallName, stall.id)));
+    if (!stalls.length) stallPicker.options[0].text = 'No unowned stalls';
+  } catch (error) {
+    assignmentFeedback.textContent = error.message;
   }
 }
 
@@ -160,7 +223,7 @@ function showAdminSection() {
   currentLink.setAttribute('aria-current', 'location');
   otherLink.removeAttribute('aria-current');
 
-  if (showAccounts && !accountsRequest) {
+  if (showAccounts && !accountsRequest && !savingAssignment) {
     accountsRequest = loadAccounts().finally(() => {
       accountsRequest = undefined;
     });

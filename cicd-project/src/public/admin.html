@@ -45,6 +45,14 @@
     <section id="accounts" aria-labelledby="accounts-title" hidden>
       <h2 id="accounts-title">Accounts &amp; Roles</h2>
       <p id="accounts-status" role="status" hidden></p>
+      <form id="assign-stall-form" class="stall-assignment">
+        <label for="assignment-vendor">Vendor account</label>
+        <select id="assignment-vendor" required></select>
+        <label for="assignment-stall">Unowned stall</label>
+        <select id="assignment-stall" required></select>
+        <button type="submit" disabled>Assign stall</button>
+        <p id="assignment-feedback" role="status"></p>
+      </form>
       <div class="account-table" hidden>
         <table aria-labelledby="accounts-title">
           <thead>

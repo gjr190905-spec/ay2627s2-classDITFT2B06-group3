@@ -89,6 +89,25 @@ section h2 {
   background: #fffaf7;
 }
 
+.stall-assignment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.stall-assignment select {
+  padding: 6px 10px;
+  font: inherit;
+}
+
+#assignment-feedback {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.stall-assignment button,
 .account-table button {
   padding: 6px 10px;
   border: 1px solid #b8322a;
@@ -98,6 +117,7 @@ section h2 {
   font: inherit;
 }
 
+.stall-assignment button:disabled,
 .account-table button:disabled {
   opacity: 0.6;
 }

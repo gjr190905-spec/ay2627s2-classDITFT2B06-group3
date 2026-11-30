@@ -89,4 +89,14 @@ async function assignStall(accountId, stallId) {
   return rows[0];
 }
 
-module.exports = { assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };
+async function listUnownedStalls() {
+  const { rows } = await pool.query(`
+    SELECT "id", "stallName"
+    FROM "Vendor"
+    WHERE "ownerUserId" IS NULL
+    ORDER BY "stallName", "id"
+  `);
+  return rows;
+}
+
+module.exports = { listUnownedStalls, assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };

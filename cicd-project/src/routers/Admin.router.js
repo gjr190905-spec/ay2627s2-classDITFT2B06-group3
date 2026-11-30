@@ -2,6 +2,7 @@ const express = require('express');
 const {
   getMetrics,
   assignStall,
+  listUnownedStalls,
   listAccounts,
   updateAccountStatus,
   updateAccountRole,
@@ -14,6 +15,7 @@ router.get('/accounts', listAccounts);
 router.patch('/accounts/:id/status', updateAccountStatus);
 router.patch('/accounts/:id/role', updateAccountRole);
 
+router.get('/stalls/unowned', listUnownedStalls);
 router.put('/accounts/:id/stalls/:stallId', assignStall);
 router.get('/metrics', getMetrics);
 
