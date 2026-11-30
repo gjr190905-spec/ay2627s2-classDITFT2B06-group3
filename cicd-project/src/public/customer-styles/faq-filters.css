@@ -39,24 +39,26 @@
   background: currentColor;
 }
 
-.faq-filter:hover {
+button.faq-filter:hover {
   background: var(--chip-hover, #eed3c6);
+  border-color: transparent;
   transform: translateY(-1px);
   box-shadow: 0 5px 12px rgba(88, 44, 24, 0.16);
 }
 
-.faq-filter:active {
+button.faq-filter:active {
   transform: translateY(0);
 }
 
-.faq-filter--active,
-.faq-filter--active:hover {
-  background: var(--chip-active, var(--red, var(--ml-red, #b8100f)));
+button.faq-filter--active,
+button.faq-filter--active:hover {
+  background: var(--chip-active, var(--red, var(--ml-red, var(--accent, #b8100f))));
   color: #fff;
+  border-color: transparent;
   box-shadow: 0 5px 14px rgba(90, 20, 10, 0.22);
 }
 
-.faq-filter--active::before {
+button.faq-filter--active::before {
   background: #fff;
 }
 

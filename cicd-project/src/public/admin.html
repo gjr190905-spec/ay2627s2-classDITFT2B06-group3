@@ -11,6 +11,25 @@
   <link rel="stylesheet" href="/admin.css">
   <link rel="stylesheet" href="/customer-styles/shared-navigation.css">
   <link rel="stylesheet" href="/makan-app/review-suite.css">
+  <link rel="stylesheet" href="/customer-styles/faq-filters.css">
+  <style>
+    .faq-admin-grid { display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 16px; align-items: start; }
+    .faq-admin-card { border: 1px solid var(--border); border-radius: 14px; padding: 16px; background: var(--tint); }
+    .faq-admin-card h3 { margin: 0 0 8px; }
+    .faq-admin-form label { display: block; margin-top: 12px; font-weight: 700; }
+    .faq-admin-form :is(input, textarea, select) { width: 100%; }
+    #admin-faq-search { width: 100%; margin-bottom: 12px; }
+    .faq-admin-form .admin-actions { margin-top: 16px; }
+    .faq-admin-card .admin-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-top: 12px; }
+    .faq-admin-card .admin-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .faq-admin-card .admin-actions button { margin-top: 0; }
+    .faq-admin-meta { font-size: 0.85rem; color: var(--muted); }
+    .faq-status { color: #a15c00; font-weight: 700; }
+    .faq-status--published { color: #146c43; }
+    .message { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--tint); color: var(--ink); }
+    .message--error { background: #fdeceb; color: #8f0b0b; }
+    @media (max-width: 800px) { .faq-admin-grid { grid-template-columns: 1fr; } }
+  </style>
   <title>Admin Dashboard | Makan Liao</title>
 </head>
 <body>
@@ -46,7 +65,7 @@
       <a id="overview-link" href="#overview" aria-current="location">Overview</a>
       <a id="accounts-link" href="#accounts">Accounts &amp; Roles</a>
       <a id="stalls-link" href="#stalls">Stall Management</a>
-      <a href="/admin/faq.html">FAQ Management</a>
+      <a id="faq-link" href="#faq">FAQ Management</a>
       <a id="reviews-link" href="#reviews">Review Moderation</a>
     </nav>
 
@@ -154,6 +173,44 @@
         </table>
       </div>
     </section>
+    <section id="faq" aria-labelledby="faq-title" hidden>
+      <div class="panel-heading">
+        <h2 id="faq-title">FAQ Management</h2>
+      </div>
+      <div class="faq-admin-grid">
+        <div class="faq-admin-card">
+          <h3>Create FAQ</h3>
+          <form id="create-form" class="faq-admin-form">
+            <label for="create-question">Question</label>
+            <input id="create-question" type="text" required />
+            <label for="create-answer">Answer</label>
+            <textarea id="create-answer" rows="4" required></textarea>
+            <label for="create-category">Category</label>
+            <select id="create-category">
+              <option value="Ordering">Ordering</option>
+              <option value="Payment">Payment</option>
+              <option value="Pickup">Pickup</option>
+            </select>
+            <div class="admin-actions">
+              <button type="submit">Create FAQ</button>
+            </div>
+            <p class="faq-admin-meta">New FAQs are unpublished until you publish them.</p>
+          </form>
+        </div>
+        <div class="faq-admin-card">
+          <h3>All FAQs</h3>
+          <p id="admin-message" class="message" role="status" hidden></p>
+          <input type="search" id="admin-faq-search" placeholder="Search FAQs..." aria-label="Search FAQs" />
+          <div class="faq-filters" role="group" aria-label="Filter by category">
+            <button type="button" class="faq-filter faq-filter--active" data-category="">All</button>
+            <button type="button" class="faq-filter" data-category="Ordering">Ordering</button>
+            <button type="button" class="faq-filter" data-category="Payment">Payment</button>
+            <button type="button" class="faq-filter" data-category="Pickup">Pickup</button>
+          </div>
+          <div id="admin-faq-list" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
     <section id="reviews" aria-label="Review moderation" hidden><div id="ml-admin-review-panel"></div></section>
     <dialog id="overview-detail" aria-labelledby="overview-detail-title">
       <div class="panel-heading">
@@ -229,5 +286,6 @@
   <template id="site-info-privacy"><span>Privacy &amp; Data</span><p>Account details, sessions, orders and profile changes are stored in the configured PostgreSQL database. This service does not use Singapore Polytechnic single sign-on or an external payment provider. Avoid entering sensitive payment or personal information. Contact the project team for questions about the handling of stored information.</p></template>
   <script src="/makan-app/review-suite.js"></script>
   <script src="/admin.js"></script>
+  <script src="/js/admin-faq.js" defer></script>
 </body>
 </html>

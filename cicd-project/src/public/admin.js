@@ -515,15 +515,18 @@ function showAdminSection() {
   const showAccounts = window.location.hash === '#accounts';
   const showStalls = window.location.hash === '#stalls';
   const showReviews = window.location.hash === '#reviews';
+  const showFaq = window.location.hash === '#faq';
   const reviewsLink = document.getElementById('reviews-link');
+  const faqLink = document.getElementById('faq-link');
   document.getElementById('reviews').hidden = !showReviews;
-  overview.hidden = showAccounts || showStalls || showReviews;
+  document.getElementById('faq').hidden = !showFaq;
+  overview.hidden = showAccounts || showStalls || showReviews || showFaq;
   accounts.hidden = !showAccounts;
   stalls.hidden = !showStalls;
   if (!overview.hidden) loadStallAlerts();
 
-  const currentLink = showReviews ? reviewsLink : showStalls ? stallsLink : showAccounts ? accountsLink : overviewLink;
-  for (const link of [overviewLink, accountsLink, stallsLink, reviewsLink]) {
+  const currentLink = showReviews ? reviewsLink : showFaq ? faqLink : showStalls ? stallsLink : showAccounts ? accountsLink : overviewLink;
+  for (const link of [overviewLink, accountsLink, stallsLink, faqLink, reviewsLink]) {
     link.removeAttribute('aria-current');
   }
   currentLink.setAttribute('aria-current', 'location');
