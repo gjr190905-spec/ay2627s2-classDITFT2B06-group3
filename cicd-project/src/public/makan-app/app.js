@@ -121,6 +121,7 @@ async function uploadProfilePhoto(file) {
 async function refreshCount(){if(state.user?.role==='customer'){try{state.cartCount=(await request('/api/cart')).count;}catch{state.cartCount=0;}}else state.cartCount=0;}
 function portalPage(page) {
   const role=state.user?.role;
+  if(page==='notifications')return ['customer','vendor','admin'].includes(role)?page:(role==='staff'?'profile':'login');
   if(role==='vendor'||role==='admin'||role==='staff') {
     const own=role==='staff'?'profile':role;
     return ['profile','info',own].includes(page) ? page : own;
@@ -302,13 +303,23 @@ async function addCustomDish(){
   await request('/api/cart/items',{method:'POST',body});
   closeDish();await showAdded(d.item.id);
 }
-function loginPage(){return `<div class="container"><section class="auth-wrap"><div class="auth-art"><div><img class="auth-logo" src="/makan-app/makan-liao-logo.png" alt="Makan Liao?"/><div class="overline">CAMPUS FOOD, SORTED.</div><h1>Your next break <span>starts here.</span></h1><p>Sign in to pre-order your favourites, manage pickup times or run your participating food stall.</p></div><div class="quote">Designed for Singapore Polytechnic students, staff and participating vendors.</div></div><div class="auth-form"><div class="overline">Welcome back</div><h2>Sign in to Makan Liao.</h2><p>Sign in with your registered Makan Liao? account.</p><form id="loginForm"><div class="form-field"><label for="login-email">Email address</label><input id="login-email" type="email" name="email" autocomplete="username" placeholder="you@example.com" required maxlength="254" /></div><div class="form-field"><label for="login-password">Password</label><input id="login-password" type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required /><span class="form-help">Use your own account password.</span></div><button class="btn btn-wide" type="submit">Sign in ${ico('arrow')}</button></form><p class="auth-switch">New to Makan Liao? <button data-page="signup">Create a customer account ${ico('arrow')}</button></p><p class="help-note">Customer accounts may sign up here. Vendor and administrator access is assigned by the team.</p></div></section></div>`;}
-function signupPage(){return `<div class="container"><section class="auth-wrap"><div class="auth-art"><div><img class="auth-logo" src="/makan-app/makan-liao-logo.png" alt="Makan Liao?"/><div class="overline">YOUR NEXT BREAK STARTS HERE</div><h1>Good food, <span>on your time.</span></h1><p>Create a customer account to browse FC6 stalls, order ahead and track your meals.</p></div><div class="quote">For Singapore Polytechnic students and staff.</div></div><div class="auth-form"><div class="overline">JOIN MAKAN LIAO</div><h2>Create an Account</h2><p>Use your registered email and a secure password. This is not connected to SP Single Sign-On.</p><form id="signupForm"><div class="form-field"><label for="signup-name">Full name</label><input id="signup-name" name="displayName" autocomplete="name" required minlength="2" maxlength="70" placeholder="Your full name"/></div><div class="form-field"><label for="signup-email">Email address</label><input id="signup-email" type="email" name="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"/></div><div class="form-field"><label for="signup-password">Password</label><input id="signup-password" type="password" name="password" autocomplete="new-password" required minlength="10" maxlength="128" placeholder="10+ characters with letters and numbers"/></div><div class="form-field"><label for="signup-confirm">Confirm password</label><input id="signup-confirm" type="password" name="confirm" autocomplete="new-password" required minlength="10" maxlength="128" placeholder="Repeat your password"/></div><button type="submit" class="btn btn-wide">Create Account ${ico('arrow')}</button></form><p class="auth-switch">Already registered? <button data-page="login">Sign in instead ${ico('arrow')}</button></p><p class="help-note">Vendor and administrator accounts are managed by the platform.</p></div></section></div>`;}
+function loginPage(){return `<section class="premium-auth-shell"><div class="container premium-auth-stage"><section class="auth-wrap premium-auth"><div class="auth-art"><div><img class="auth-logo" src="/makan-app/makan-liao-logo.png" alt="Makan Liao?"/><div class="overline">CAMPUS FOOD, SORTED.</div><h1>Your next break <span>starts here.</span></h1><p>Sign in to pre-order your favourites, manage pickup times or run your participating food stall.</p></div><img class="premium-auth-chef" src="/makan-app/media/review-chef.webp" alt=""/><div class="quote">Designed for Singapore Polytechnic students, staff and participating vendors.</div></div><div class="auth-form"><div class="premium-auth-tabs" aria-label="Account access"><button type="button" data-page="login" class="active" aria-current="page">${ico('user')} Sign in</button><button type="button" data-page="signup" class="" >${ico('user')} Create account</button></div><div class="overline">Welcome back</div><h2>Sign in to Makan Liao.</h2><p>Sign in with your registered Makan Liao? account.</p><form id="loginForm"><div class="form-field"><label for="login-email">Email address</label><input id="login-email" type="email" name="email" autocomplete="username" placeholder="you@example.com" required maxlength="254" /></div><div class="form-field"><label for="login-password">Password</label><input id="login-password" type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required /><span class="form-help">Use your own account password.</span></div><button class="btn btn-wide" type="submit">Sign in ${ico('arrow')}</button></form><p class="auth-switch">New to Makan Liao? <button data-page="signup">Create a customer account ${ico('arrow')}</button></p><p class="help-note">Customer accounts may sign up here. Vendor and administrator access is assigned by the team.</p></div></section></div></section>`;}
+function signupPage(){return `<section class="premium-auth-shell"><div class="container premium-auth-stage"><section class="auth-wrap premium-auth"><div class="auth-art"><div><img class="auth-logo" src="/makan-app/makan-liao-logo.png" alt="Makan Liao?"/><div class="overline">YOUR NEXT BREAK STARTS HERE</div><h1>Good food, <span>on your time.</span></h1><p>Create a customer account to browse FC6 stalls, order ahead and track your meals.</p></div><img class="premium-auth-chef" src="/makan-app/media/review-chef.webp" alt=""/><div class="quote">For Singapore Polytechnic students and staff.</div></div><div class="auth-form"><div class="premium-auth-tabs" aria-label="Account access"><button type="button" data-page="login" class="" >${ico('user')} Sign in</button><button type="button" data-page="signup" class="active" aria-current="page">${ico('user')} Create account</button></div><div class="overline">JOIN MAKAN LIAO</div><h2>Create an Account</h2><p>Use your registered email and a secure password. This is not connected to SP Single Sign-On.</p><form id="signupForm"><div class="form-field"><label for="signup-name">Full name</label><input id="signup-name" name="displayName" autocomplete="name" required minlength="2" maxlength="70" placeholder="Your full name"/></div><div class="form-field"><label for="signup-email">Email address</label><input id="signup-email" type="email" name="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"/></div><div class="form-field"><label for="signup-password">Password</label><input id="signup-password" type="password" name="password" autocomplete="new-password" required minlength="10" maxlength="128" placeholder="10+ characters with letters and numbers"/></div><div class="form-field"><label for="signup-confirm">Confirm password</label><input id="signup-confirm" type="password" name="confirm" autocomplete="new-password" required minlength="10" maxlength="128" placeholder="Repeat your password"/></div><button type="submit" class="btn btn-wide">Create Account ${ico('arrow')}</button></form><p class="auth-switch">Already registered? <button data-page="login">Sign in instead ${ico('arrow')}</button></p><p class="help-note">Vendor and administrator accounts are managed by the platform.</p></div></section></div></section>`;}
 function profilePage(){const u=state.user;
   const qrCard=u.role==='customer'?'<section class="panel"><h2>Pickup QR codes</h2><p>When your order is ready, show its pickup QR to the vendor for secure collection.</p><a class="btn btn-secondary" href="/makan-app/pickup-qr.html">View ready orders &amp; QR codes</a></section>':'';
-  return `<div class="container"><div class="dashboard-head"><div><div class="overline">Account settings</div><h1>Your profile.</h1><p>Keep your contact information up to date.</p></div><span class="role-chip">${esc(titleCase(u.role))} account</span></div><div class="dashboard-grid"><aside class="side-nav"><button class="active">${ico('user')} My details</button><button data-page="${u.role==='customer'?'orders':u.role==='vendor'?'vendor':u.role==='admin'?'admin':'profile'}">${ico('receipt')} ${u.role==='customer'?'My orders':u.role==='vendor'?'Vendor dashboard':u.role==='admin'?'Admin dashboard':'My account'}</button><button data-action="logout">${ico('logout')} Sign out</button></aside><div><section class="panel"><div class="profile-avatar" id="profile-avatar-display">${u.avatarUrl?`<img src="${esc(u.avatarUrl)}" alt="Your saved profile photo" />`:esc(u.displayName.charAt(0).toUpperCase())}</div><div class="profile-avatar-actions"><input type="file" id="profile-avatar-input" class="profile-avatar-input" accept="image/png,image/jpeg,image/webp" aria-label="Choose profile photo" /><button type="button" class="btn btn-secondary btn-sm" data-action="changeAvatar">${ico('edit')} Change photo</button>${u.avatarUrl?'<button type="button" class="btn btn-quiet btn-sm" data-action="removeAvatar">Remove photo</button>':''}</div><p class="muted tiny">JPEG, PNG or WebP · up to 8 MB before resizing · saved to your account</p><h2 style="font-size:22px;letter-spacing:-.04em;margin:0">${esc(u.displayName)}</h2><p class="muted tiny">${esc(u.email)}</p><div class="profile-info"><div><div class="detail-label">Account role</div><div class="detail-value">${esc(titleCase(u.role))}</div></div><div><div class="detail-label">${u.role==='vendor'?'Assigned stall':'Access'}</div><div class="detail-value">${u.role==='vendor'?esc(u.stallName||'Not assigned'):u.role==='admin'?'Platform administrator':u.role==='staff'?'SP staff account':'Student / customer account'}</div></div></div></section>
-  ${u.role==='customer' ? '<section class="panel"><h2>Pickup alerts</h2><p>Get a phone notification when your meal is ready.</p><button class="btn" id="pickup-enable">Enable device alerts</button> <button class="btn" id="pickup-disable">Turn off device alerts</button><p role="status" id="pickup-help"></p></section>' : ''}
-  <section class="panel"><div class="panel-header"><div><h2>Edit personal details</h2><p>Changes are saved to the database.</p></div></div><form id="profileForm"><div class="form-field"><label for="profile-name">Display name</label><input id="profile-name" name="displayName" value="${esc(u.displayName)}" required minlength="2" maxlength="70" /></div><div class="form-field"><label for="profile-email">Email address</label><input id="profile-email" value="${esc(u.email)}" disabled /><span class="form-help">Email address is managed by the account administrator in this demo.</span></div><div class="form-field"><label for="profile-phone">Phone number (optional)</label><input id="profile-phone" name="phone" value="${esc(u.phone||'')}" maxlength="20" placeholder="e.g. +65 8123 4567" /></div><button class="btn" type="submit">Save changes ${ico('check')}</button></form></section>${qrCard}<div class="note-box profile-permission-note" role="note"><span class="profile-permission-icon" aria-hidden="true"><svg class="profile-permission-shield" viewBox="0 0 24 24" fill="none" focusable="false"><path d="M12 2.8 19.5 6.1v5.1c0 5-2.9 8.1-7.5 10.3-4.6-2.2-7.5-5.3-7.5-10.3V6.1L12 2.8Z" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/><path d="m8.65 12.1 2.4 2.4 4.6-4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="profile-permission-text"><strong>Permissions notice</strong><p>Account roles and vendor stall assignments are controlled by the server. You cannot change your own permissions.</p></div></div></div></div></div>`;
+  return `<div class="container premium-profile premium-profile-v2">
+  <section class="panel premium-profile-hero">
+    <div class="premium-profile-identity"><div class="profile-avatar" id="profile-avatar-display">${u.avatarUrl?`<img src="${esc(u.avatarUrl)}" alt="Your saved profile photo" />`:esc(u.displayName.charAt(0).toUpperCase())}</div><div class="premium-profile-name"><h2>${esc(u.displayName)}</h2><p class="muted tiny">${esc(u.email)}</p><span class="role-chip">${ico('user')} ${esc(titleCase(u.role))} account</span></div></div>
+    <div class="premium-profile-heading"><div class="overline">Account settings</div><h1>My Profile</h1><p>Manage your account details and platform access.</p></div>
+    <div class="premium-profile-illustration"><img src="/makan-app/media/profile-card.svg" alt="" aria-hidden="true" /></div>
+  </section>
+  <aside class="side-nav"><button class="active">${ico('user')} My details</button><button data-page="${u.role==='customer'?'orders':u.role==='vendor'?'vendor':u.role==='admin'?'admin':'profile'}">${ico('receipt')} ${u.role==='customer'?'My orders':u.role==='vendor'?'Vendor dashboard':u.role==='admin'?'Admin dashboard':'My account'}</button><button data-action="logout">${ico('logout')} Sign out</button></aside>
+  <div class="premium-profile-columns"><div class="premium-profile-main"><section class="panel premium-personal-details"><div class="panel-header"><div><div class="premium-profile-kicker">Account details</div><h2>Personal details</h2><p>Changes are saved to the database.</p></div></div><form id="profileForm"><div class="form-field"><label for="profile-name">Display name</label><input id="profile-name" name="displayName" value="${esc(u.displayName)}" required minlength="2" maxlength="70" /></div><div class="form-field"><label for="profile-email">Email address</label><input id="profile-email" value="${esc(u.email)}" disabled /><span class="form-help">Email address is managed by the account administrator in this demo.</span></div><div class="form-field"><label for="profile-phone">Phone number (optional)</label><input id="profile-phone" name="phone" value="${esc(u.phone||'')}" maxlength="20" placeholder="e.g. +65 8123 4567" /></div><button class="btn" type="submit">Save changes ${ico('check')}</button></form></section></div><div class="premium-profile-secondary">
+  <section class="panel premium-profile-role"><div class="panel-header"><div><div class="premium-profile-kicker">Account access</div><h2>Role &amp; permissions</h2><p>Your current role and access on Makan Liao.</p></div></div><div class="profile-info"><div><div class="detail-label">Account role</div><div class="detail-value">${esc(titleCase(u.role))}</div></div><div><div class="detail-label">${u.role==='vendor'?'Assigned stall':'Access'}</div><div class="detail-value">${u.role==='vendor'?esc(u.stallName||'Not assigned'):u.role==='admin'?'Platform administrator':u.role==='staff'?'SP staff account':'Student / customer account'}</div></div></div></section>
+  <section class="panel premium-profile-photo"><div class="panel-header"><div><div class="premium-profile-kicker">Account photo</div><h2>Profile photo</h2></div></div><div class="profile-avatar-actions"><input type="file" id="profile-avatar-input" class="profile-avatar-input" accept="image/png,image/jpeg,image/webp" aria-label="Choose profile photo" /><button type="button" class="btn btn-secondary btn-sm" data-action="changeAvatar">${ico('edit')} Change photo</button>${u.avatarUrl?'<button type="button" class="btn btn-quiet btn-sm" data-action="removeAvatar">Remove photo</button>':''}</div><p class="muted tiny">JPEG, PNG or WebP · up to 8 MB before resizing · saved to your account</p></section>
+  </div></div>
+  <div class="note-box profile-permission-note" role="note"><span class="profile-permission-icon" aria-hidden="true"><svg class="profile-permission-shield" viewBox="0 0 24 24" fill="none" focusable="false"><path d="M12 2.8 19.5 6.1v5.1c0 5-2.9 8.1-7.5 10.3-4.6-2.2-7.5-5.3-7.5-10.3V6.1L12 2.8Z" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/><path d="m8.65 12.1 2.4 2.4 4.6-4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="profile-permission-text"><strong>Permissions notice</strong><p>Account roles and vendor stall assignments are controlled by the server. You cannot change your own permissions.</p></div></div>
+  <div class="premium-profile-extras">${u.role==='customer' ? '<section class="panel"><h2>Pickup alerts</h2><p>Get a phone notification when your meal is ready.</p><button class="btn" id="pickup-enable">Enable device alerts</button> <button class="btn" id="pickup-disable">Turn off device alerts</button><p role="status" id="pickup-help"></p></section>' : ''}${qrCard}</div></div>`;
 }
 function cartPage(d,slots){
   if(!d.items.length)return `<div class="container"><div class="page-head"><div class="overline">Your basket</div><h1>Almost lunch time.</h1><p>Add something delicious and we'll take care of the rest.</p></div>${empty('Your basket is empty','Choose a food court and add your favourites to get started.')}</div>`;
@@ -387,95 +398,16 @@ async function refreshReviewModerationPanels(root) {
   /* DAY13_14_SINGLE_REVIEW_PANEL_V1 */
   const role = state.user?.role;
   if (role !== 'admin' && role !== 'vendor') return;
-  const isReviewTab = role === 'admin'
-    ? state.page === 'admin' && state.adminTab === 'feedback'
-    : state.page === 'vendor' && state.vendorTab === 'feedback';
+  const isReviewTab = role === 'admin' ? state.page === 'admin' && state.adminTab === 'feedback' : state.page === 'vendor' && state.vendorTab === 'feedback';
   if (!isReviewTab) return;
   const slot = root.querySelector(`[data-role-review-slot="${role}"]`);
-  if (!slot || slot.querySelector('[data-role-review-panel]')) return;
-  const panel = document.createElement('section');
-  panel.className = 'panel';
-  panel.dataset.roleReviewPanel = role;
-  const header = document.createElement('h2');
-  header.textContent = role === 'admin' ? 'Review moderation' : 'Customer reviews';
-  panel.append(header);
-  const notice = document.createElement('p');
-  notice.className = 'muted';
-  notice.textContent = role === 'admin' ?
-    'Approve or reject pending reviews. Previously moderated reviews remain available below.' :
-    'Approved anonymous reviews from customers of your assigned stall.';
-  panel.append(notice);
-  const body = document.createElement('div');
-  body.textContent = 'Loading reviews…';
-  body.setAttribute('aria-live','polite');
-  panel.append(body);
-  slot.replaceChildren(panel);
-  async function load() {
-    try {
-      const url = role === 'admin' ? '/api/reviews/moderation' : '/api/reviews/vendor';
-      const response = await request(url);
-      if (!panel.isConnected) return;
-      const rows = Array.isArray(response.reviews) ? response.reviews : [];
-      body.replaceChildren();
-      if (!rows.length) {
-        const empty = document.createElement('p');
-        empty.textContent = role === 'admin' ? 'No reviews to moderate yet.' : 'No approved reviews yet.';
-        body.append(empty);
-        return;
-      }
-      for (const item of rows) {
-        const card = document.createElement('article');
-        card.style.cssText = 'border:1px solid #e7d8cc;border-radius:12px;padding:14px;margin:10px 0;';
-        const summary = document.createElement('p');
-        const rating = Number(item.rating);
-        const stars = Number.isInteger(rating) && rating >= 1 && rating <= 5 ? '★'.repeat(rating)+'☆'.repeat(5-rating) : 'Rating unavailable';
-        summary.textContent = stars + (role === 'admin' ? `  · Order #${Number(item.orderId)} · Stall #${Number(item.stallId)}` : ' · Anonymous Customer');
-        card.append(summary);
-        const comment = document.createElement('p');
-        comment.style.whiteSpace = 'pre-wrap';
-        comment.textContent = String(item.comment || ''); // Untrusted user text is never HTML.
-        card.append(comment);
-        const status = document.createElement('p');
-        status.className = 'muted';
-        status.textContent = 'Status: ' + String(item.status || 'UNKNOWN');
-        card.append(status);
-        if (role === 'admin' && item.status === 'PENDING') {
-          for (const [action, label] of [['APPROVED', 'Approve'], ['REJECTED', 'Reject']]) {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = action === 'APPROVED' ? 'btn btn-primary' : 'btn btn-secondary';
-            button.textContent = label;
-            button.style.marginRight = '10px';
-            button.addEventListener('click', async () => {
-              button.disabled = true;
-              try {
-                await request('/api/reviews/moderation/' + Number(item.id), { method:'PATCH', body:{status:action} });
-                await load();
-              } catch (e) {
-                button.disabled = false;
-                alert('Unable to moderate review: ' + e.message);
-              }
-            });
-            card.append(button);
-          }
-        }
-        body.append(card);
-      }
-    } catch (error) {
-      if (panel.isConnected) body.textContent = 'Review list unavailable: ' + error.message;
-    }
-  }
-  await load();
+  if (!slot || slot.dataset.roleReviewPanel || !window.MakanReviewSuite) return;
+  await window.MakanReviewSuite.mountRole(slot, role, {request, stallName: id => state.stalls.find(s => Number(s.id) === Number(id))?.name});
 }
 
 function customerFeedback(o) {
   if (state.user.role !== 'customer' || o.status !== 'COLLECTED') return '';
-  if (o.feedback) return `<section class="panel no-print"><h2>Your feedback</h2><p>Review status · ${esc(o.feedback.status)}</p></section>`;
-  return `<section class="panel no-print"><h2>How was your meal?</h2><p>Your review will appear as <strong>Anonymous Customer</strong> after approval. Leave out names and contact details.</p>
-    <form id="feedbackForm" data-order-id="${o.id}"><div class="form-field"><label for="meal-rating">Star rating</label>
-    <select name="rating" id="meal-rating" required><option value="">Choose a rating</option>${[5,4,3,2,1].map(n=>`<option value="${n}">${'★'.repeat(n)} · ${n} of 5</option>`).join('')}</select></div>
-    <div class="form-field"><label for="meal-review">Your review</label><textarea id="meal-review" name="comment" rows="3" maxlength="800" required></textarea></div>
-    <button class="btn" type="submit">Submit anonymous review</button></form></section>`;
+  return `<div class="no-print" data-mlr-customer-order="${Number(o.id)}"></div>`;
 }
 
 function feedbackPanel(reviews, admin) {
@@ -638,6 +570,7 @@ async function render() {
     else if(state.page==='info')html=infoPage();
     else if(state.page==='signup')html=signupPage();
     else if(state.page==='login')html=loginPage();
+    else if(state.page==='notifications'){html=notificationCentrePage();}
     else if(state.page==='profile'){
       const fresh = await request('/api/profile');
       if (fresh.user) state.user = fresh.user;
@@ -657,14 +590,59 @@ async function render() {
     if(turn===renderId) {
       root.innerHTML=shell(html);
       window.MakanLiveBridge.decorate?.(root);
+      if(state.page==='notifications'){paintAlerts();void refreshOrderNotifications();}
       void refreshReviewModerationPanels(root);
           void refreshCustomerReviewDisplay();
+      const reviewMount = root.querySelector("[data-mlr-customer-order]");
+      if (reviewMount && window.MakanReviewSuite) void window.MakanReviewSuite.mountCustomer(reviewMount, reviewMount.dataset.mlrCustomerOrder, {request});
       if(state.focusStalls&&state.page==='explore'){state.focusStalls=false;$('#stall-list')?.scrollIntoView({behavior:'smooth'});}
     }
   }catch(error){if(turn===renderId){root.innerHTML=shell(`<div class="container"><div class="page-head"><h1>We couldn't load that page.</h1><p>${esc(error.message)}</p><button class="btn" data-page="explore">Back to Explore</button></div></div>`);errorReport(error);}}
 }
 async function loadCatalog(){const [c,s,f]=await Promise.all([request('/api/food-courts'),request('/api/stalls'),request('/api/featured')]);state.courts=c.courts;state.stalls=s.stalls;state.featured=f.items;}
 
+// Branded entry animation: only invoked after successful server authentication.
+const authPause = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function enterAuthenticatedPage(page, message) {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    await navTo(page); toast(message); return;
+  }
+  const overlay=document.createElement('div');
+  overlay.className='ml-auth-welcome';
+  overlay.setAttribute('role','status');
+  overlay.setAttribute('aria-live','polite');
+  overlay.setAttribute('aria-label','Cooking something special just for you. Opening your account.');
+  overlay.innerHTML='<div class="ml-auth-welcome-content" aria-hidden="true"><div class="ml-auth-welcome-logo"><img src="/makan-app/makan-liao-logo.png" alt=""></div><p><span class="ml-auth-type"></span><span class="ml-auth-cursor"></span></p></div>';
+  document.body.append(overlay);
+  const app=document.getElementById('app');
+  const previousInert=app?.inert;
+  if(app)app.inert=true;
+  let navigation;
+  try {
+    const text='Cooking something special just for you…';
+    const target=overlay.querySelector('.ml-auth-type');
+    for(const letter of text){target.textContent+=letter;await authPause(60);}
+    await authPause(2000);
+    overlay.classList.add('ml-auth-welcome-exit');
+    navigation=navTo(page);
+    await authPause(540);
+  } finally {
+    overlay.remove();
+    if(app)app.inert=previousInert;
+  }
+  await navigation;
+  toast(message);
+}
+let authSubmitting=false;
+async function runAuthSubmission(form, action) {
+  if(authSubmitting)return;
+  authSubmitting=true;
+  const button=form.querySelector('button[type="submit"]');
+  if(button)button.disabled=true;
+  try { await action(); }
+  catch(error){ errorReport(error); }
+  finally {authSubmitting=false;if(button?.isConnected)button.disabled=false;}
+}
 function getFormData(form){return Object.fromEntries(new FormData(form).entries());}
 async function run(action){try{await action();}catch(error){errorReport(error);}}
 async function showAdded(id){
@@ -779,8 +757,8 @@ document.addEventListener('submit',event=>{
   switch(form.id){
     case 'homeSearchForm':{const q=String(data.search||'').trim();window.location.href='/customer/menu.html?'+new URLSearchParams({q,court:String(data.courtId||'')});break;}
     case 'searchForm':state.query=String(data.search||'').trim();navTo('explore');break;
-    case 'loginForm':run(async()=>{const result=await request('/api/auth/login',{method:'POST',body:{email:data.email,password:data.password}});try { localStorage.removeItem('ml_signed_out'); } catch {} state.user=result.user;state.csrf=result.csrfToken;await refreshProfileFromServer();await refreshCount();toast(`Welcome back, ${result.user.displayName.split(' ')[0]}.`);navTo(result.user.role==='vendor'?'vendor':result.user.role==='admin'?'admin':'home');});break;
-case 'signupForm':run(async()=>{ // ML_SIGNUP_VALIDATION_V2
+    case 'loginForm':runAuthSubmission(form,async()=>{const result=await request('/api/auth/login',{method:'POST',body:{email:data.email,password:data.password}});try { localStorage.removeItem('ml_signed_out'); } catch {} state.user=result.user;state.csrf=result.csrfToken;await refreshProfileFromServer();await refreshCount();await enterAuthenticatedPage(result.user.role==='vendor'?'vendor':result.user.role==='admin'?'admin':'home',`Welcome back, ${result.user.displayName.split(' ')[0]}.`);});break;
+case 'signupForm':runAuthSubmission(form,async()=>{ // ML_SIGNUP_VALIDATION_V2
   const passwordIssue=signupPasswordIssue(data.password);
   if(passwordIssue){toast(passwordIssue,true);return;}
   if(data.password!==data.confirm){toast('Your passwords do not match.',true);return;}
@@ -791,7 +769,7 @@ case 'signupForm':run(async()=>{ // ML_SIGNUP_VALIDATION_V2
   try { localStorage.removeItem(SIGNED_OUT_KEY); } catch {}
   state.user=result.user;state.csrf=result.csrfToken;
   await refreshProfileFromServer();await refreshCount();
-  toast('Account created successfully.');navTo('home');
+  await enterAuthenticatedPage('home','Account created successfully.');
 });break;
     case 'feedbackForm':run(async()=>{await request('/api/orders/'+form.dataset.orderId+'/feedback',{method:'POST',body:{rating:Number(data.rating),comment:data.comment}});toast('Your review is pending approval.');await render();});break;
     case 'pickupForm':run(()=>collectPickup(data.code.trim()));break;
@@ -865,7 +843,7 @@ async function init(){
       window.history.replaceState(null, '', '#' + urlPage);
     } else {
       const hash=location.hash.replace('#','').split('/');
-      if(['home','explore','how','info','login','signup','profile','cart','orders','stall','order','vendor','admin'].includes(hash[0])){
+      if(['home','explore','how','info','login','signup','profile','cart','orders','stall','order','vendor','admin','notifications'].includes(hash[0])){
         state.page=hash[0];
         if(state.page==='stall')state.stallId=Number(hash[1])||1;
         if(state.page==='order')state.orderId=Number(hash[1])||1;
@@ -881,7 +859,7 @@ async function init(){
 }
 window.addEventListener('hashchange',()=>{
   const [page,id]=location.hash.slice(1).split('/');
-  if(['home','how','info','login','signup','profile','cart','orders','stall','order','vendor','admin'].includes(page)) {
+  if(['home','how','info','login','signup','profile','cart','orders','stall','order','vendor','admin','notifications'].includes(page)) {
     navTo(page,{...(page==='stall'?{stallId:Number(id)||1}:{}),...(page==='order'?{orderId:Number(id)||1}:{})});
   }
 });
@@ -933,11 +911,29 @@ function visibleAlerts() { return pickupOwner===state.user?.id ? pickupOrders.fi
 let notificationOwner = null;
 let fetchingNotifications = false;
 /* Shared authenticated inbox: one notification per real database event and recipient. */
-function roleNotificationSection(){
-  const notes=notificationOwner===state.user?.id?state.notifications:[];
-  if(!notes.length)return '<strong class="pickup-heading">Notifications</strong><p>No notifications yet.</p>';
-  const role=state.user?.role;
-  return '<strong class="pickup-heading">Notifications</strong>'+notes.map(n=>{
+let notificationFilter='all';
+let notificationLoadState='loading';
+let notificationUnreadCount=0;
+function notificationVisual(eventType){
+  const e=String(eventType||'');
+  if(e==='REVIEW_RELEASED')return ['star','red'];
+  if(e.startsWith('REVIEW_'))return ['review',e==='REVIEW_MODERATED'?'red':'amber'];
+  if(e.startsWith('STALL_'))return ['shop','amber'];
+  if(e.endsWith('_CANCELLED'))return ['close','red'];
+  if(e.endsWith('_READY'))return ['cloche','amber'];
+  if(e.endsWith('_PREPARING'))return ['pot','amber'];
+  if(e==='ORDER_RECEIVED')return ['bag','amber'];
+  if(e==='ORDER_COLLECTED'||e==='ORDER_PLACED')return ['receipt','green'];
+  return ['bell','green'];
+}
+function notificationIcon(n){
+  const [name,tone]=notificationVisual(n.eventType);
+  const symbol=name==='review'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h16v12H9l-5 4zM8 8h8M8 12h5"/></svg>':name==='star'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>':ico(name);
+  return `<span class="premium-note-icon tone-${tone}" aria-hidden="true">${symbol}</span>`;
+}
+function notificationTime(n){const date=new Date(n.createdAt);return n.createdAt&&Number.isFinite(date.getTime())?`<time datetime="${esc(date.toISOString())}">${esc(prettyDate(date))}</time>`:'';}
+function notificationCard(n){
+    const role=state.user?.role;
     const id=Number(n.id),entityId=Number(n.entityId),kind=String(n.entityType||'');
     const open=Number.isSafeInteger(entityId)&&entityId>0&&['order','review','stall'].includes(kind)?
       `<button type="button" data-notif-open="${entityId}" data-notif-kind="${kind}">View ${kind}</button>`:'';
@@ -946,11 +942,28 @@ function roleNotificationSection(){
       if(n.eventType==='ORDER_RECEIVED')step=`<button type="button" data-vendor-notif-order="${entityId}" data-vendor-notif-status="PREPARING">Start preparation</button>`;
       else if(n.eventType==='VENDOR_ORDER_PREPARING')step=`<button type="button" data-vendor-notif-order="${entityId}" data-vendor-notif-status="READY">Mark ready</button>`;
     }
-    return `<article class="order-notification" ${n.readAt?'':'data-unread="true"'}>`+
-      `<strong>${esc(n.title)}</strong><p>${esc(n.message)}</p><div class="notification-actions">`+
-      `${n.readAt?'<span class="muted tiny">Read</span>':`<button type="button" data-notif-read="${id}">Mark as read</button>`}`+
-      `<button type="button" data-notif-dismiss="${id}">Dismiss</button>${open}${step}</div></article>`;
-  }).join('');
+    const validId=Number.isSafeInteger(id)&&id>0;
+    return `<article class="order-notification premium-note" ${n.readAt?'':'data-unread="true"'}>${notificationIcon(n)}<div class="premium-note-content"><div class="premium-note-title"><strong>${esc(n.title)}</strong>${notificationTime(n)}</div><p>${esc(n.message)}</p><div class="notification-actions">`+
+      `${validId?(n.readAt?'<span class="muted tiny">Read</span>':`<button type="button" data-notif-read="${id}">Mark as read</button>`)+`<button type="button" data-notif-dismiss="${id}">Dismiss</button>`:''}${open}${step}</div></div>${n.readAt?'':'<span class="premium-note-dot" aria-label="Unread"></span>'}</article>`;
+}
+function notificationList(notes,filter='all'){
+  if(notificationLoadState==='loading')return '<p class="premium-note-empty" role="status">Loading notifications…</p>';
+  if(notificationLoadState==='error')return '<p class="premium-note-empty" role="status">Notifications unavailable. Please try again.</p>';
+  return notes.length?notes.map(notificationCard).join(''):'<div class="premium-note-empty">'+ico('bell')+'<strong>No notifications'+(filter==='all'?' yet':' in this view')+'.</strong><p>You are all caught up.</p></div>';
+}
+function roleNotificationSection(){
+  const notes=notificationOwner===state.user?.id?state.notifications:[];
+  if(!['customer','vendor','admin'].includes(state.user?.role))return '<strong class="pickup-heading">Notifications</strong><p>No notifications available.</p>';
+  return '<div class="premium-inbox-heading"><strong class="pickup-heading">Notifications</strong><span>'+(notificationOwner===state.user?.id?notificationUnreadCount:0)+' unread</span></div>'+notificationList(notes.slice(0,5))+'<button type="button" class="premium-inbox-all" data-page="notifications">View all notifications '+ico('arrow')+'</button>';
+}
+function notificationCentrePage(){return `<div class="container premium-centre"><section class="premium-centre-hero"><div><div class="overline">Your updates</div><h1>Notifications</h1><p>Keep track of your orders, reviews and account updates.</p></div><img src="/makan-app/media/notification-bag.svg" alt=""/></section><div id="premium-centre-inbox" aria-label="Notifications"></div></div>`;}
+function paintNotificationCentre(){
+  const mount=$('#premium-centre-inbox');if(!mount)return;
+  const notes=notificationOwner===state.user?.id?state.notifications:[];
+  const unread=notes.filter(n=>!n.readAt).length,read=notes.length-unread;
+  const filtered=notes.filter(n=>notificationFilter==='all'||(notificationFilter==='unread'?!n.readAt:!!n.readAt));
+  const markup=`<div class="premium-centre-toolbar" role="group" aria-label="Filter notifications">${[['all','All notifications',notes.length],['unread','Unread',unread],['read','Read',read]].map(([key,label,count])=>`<button type="button" data-notif-filter="${key}" aria-pressed="${notificationFilter===key}" class="${notificationFilter===key?'active':''}">${label} (${count})</button>`).join('')}<button type="button" data-notif-refresh>Refresh</button></div><p class="premium-centre-count">Showing the latest ${notes.length} active notifications (up to 70). ${notificationUnreadCount} unread in your inbox.</p><div class="premium-centre-list">${notificationList(filtered,notificationFilter)}</div>`;
+  if(mount.dataset.renderedMarkup!==markup){const active=document.activeElement,filter=mount.contains(active)?active.dataset.notifFilter:null;mount.dataset.renderedMarkup=markup;mount.innerHTML=markup;if(filter)mount.querySelector(`[data-notif-filter="${filter}"]`)?.focus({preventScroll:true});}
 }
 
 /* Day 11 auto-popup patch */
@@ -987,7 +1000,7 @@ async function refreshOrderNotifications({announceOrderId=null}={}) {
     autoNotificationOwner=null;
     autoNotificationSeen.clear();
     queuedNotificationOrderId=null;
-    state.notifications=[];
+    state.notifications=[];notificationUnreadCount=0;notificationLoadState='loading';
     paintAlerts();
     return;
   }
@@ -996,7 +1009,7 @@ async function refreshOrderNotifications({announceOrderId=null}={}) {
     return;
   }
   const owner=user.id;
-  if(notificationOwner!==owner){notificationOwner=owner;state.notifications=[];}
+  if(notificationOwner!==owner){notificationOwner=owner;state.notifications=[];notificationUnreadCount=0;notificationLoadState='loading';notificationFilter='all';}
   const initialFetch=autoNotificationOwner!==owner;
   if(initialFetch){autoNotificationOwner=owner;autoNotificationSeen=new Set();}
   fetchingNotifications=true;
@@ -1006,7 +1019,7 @@ async function refreshOrderNotifications({announceOrderId=null}={}) {
     const notes=Array.isArray(result.notifications)?result.notifications:[];
     const newUnread=notes.filter(n=>!n.readAt&&!autoNotificationSeen.has(Number(n.id)));
     autoNotificationSeen=new Set(notes.map(n=>Number(n.id)));
-    state.notifications=notes;
+    state.notifications=notes;notificationUnreadCount=Number(result.unreadCount)||0;notificationLoadState='ready';
     paintAlerts();
     // Explicitly announce a just-placed order, even during initial page setup.
     const explicit=announceOrderId?notes.find(n=>n.eventType==='ORDER_PLACED'&&
@@ -1021,10 +1034,12 @@ async function refreshOrderNotifications({announceOrderId=null}={}) {
     const incoming=explicit||(!initialFetch?newUnread.find(n=>popupEvents.has(n.eventType)):null);
     if(incoming)showNewNotificationPopup(incoming);
   }catch(err){
+    if(state.user?.id!==owner||notificationOwner!==owner)return;
     if(err.status===401||err.status===403){
       notificationOwner=null;autoNotificationOwner=null;autoNotificationSeen.clear();
-      state.notifications=[];paintAlerts();
+      state.notifications=[];notificationUnreadCount=0;
     }
+    notificationLoadState='error';paintAlerts();
   }finally{
     fetchingNotifications=false;
     if(queuedNotificationOrderId&&state.user?.id===owner){
@@ -1047,23 +1062,26 @@ function pickupArt(kind) {
   return '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+paths[kind]+'</svg>';
 }
 function paintAlerts(){
+  paintNotificationCentre();
   const bell=$('.pickup-bell'),list=$('#pickup-list');
   if(!bell||!list)return;
   const orders=visibleAlerts();
   const notes=notificationOwner===state.user?.id?state.notifications:[];
-  const count=notes.filter(n=>!n.readAt).length;
+  const count=notificationOwner===state.user?.id?notificationUnreadCount:0;
   bell.querySelector('.pickup-count').textContent=count||'';
   bell.setAttribute('aria-label','Notifications, '+count+' active');
   const markup='<strong class="pickup-heading">'+pickupArt('meal')+' Pickup notifications</strong>'+ (orders.length ? orders.map(o=>
     '<article><p>Order '+esc(o.order_number)+' is ready at '+esc(o.stall)+'.</p><button data-pick-open="'+Number(o.id)+'">View order '+pickupArt('arrow')+'</button> <button data-pick-dismiss="'+Number(o.id)+'">'+pickupArt('check')+' Dismiss</button></article>').join('') : '<p>No pickup alerts.</p>');
   const combinedMarkup=roleNotificationSection();
-  if(list.innerHTML!==combinedMarkup && !list.hidden)list.innerHTML=combinedMarkup;
+  if(list.dataset.renderedMarkup!==combinedMarkup && !list.hidden){list.dataset.renderedMarkup=combinedMarkup;list.innerHTML=combinedMarkup;}
 }
 function closeList(){
   const list=$('#pickup-list'); if(list)list.hidden=true;
   $('.pickup-bell')?.setAttribute('aria-expanded','false');
 }
 document.addEventListener('click',e=>{
+  const filter=e.target.closest('[data-notif-filter]');if(filter){notificationFilter=filter.dataset.notifFilter;paintNotificationCentre();return;}
+  if(e.target.closest('[data-notif-refresh]')){void refreshOrderNotifications();return;}
   if(e.target.closest('[data-activity-popup-close]')){hidePopup();return;}
   if(e.target.closest('[data-activity-popup-open]')){
     hidePopup();
@@ -1095,10 +1113,12 @@ document.addEventListener('click',e=>{
         if(kind==='order'){
           if(state.user?.role==='vendor'){state.vendorTab='orders';navTo('vendor');}
           else if(state.user?.role==='admin'){state.adminTab='orders';navTo('admin');}
+          else if(state.user?.role==='customer')window.location.href='/customer/orders.html?id='+id;
           else navTo('order',{orderId:id});
         } else if(kind==='review'){
           if(state.user?.role==='admin'){state.adminTab='feedback';navTo('admin');}
           else if(state.user?.role==='vendor'){state.vendorTab='feedback';navTo('vendor');}
+          else if(state.user?.role==='customer')window.location.href='/customer/orders.html';
           else navTo('orders');
         } else if(kind==='stall'){
           if(state.user?.role==='admin'){state.adminTab='stalls';navTo('admin');}

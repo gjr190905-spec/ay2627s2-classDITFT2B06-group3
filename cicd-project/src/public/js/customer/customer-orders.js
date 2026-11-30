@@ -306,6 +306,16 @@ function renderDetail(order) {
   detailTotal.textContent = money.format(order.totalCents / 100);
   detailIsFinal = FINAL_STATUSES.includes(info.key);
   renderPickupQr(order);
+  // Mount reviews on the active customer receipt, without changing pickup or order logic.
+  const reviewSlot = document.getElementById("mlr-order-review");
+  const collected = info.key === "COLLECTED";
+  document.getElementById("mlr-order-heading").hidden = !collected;
+  reviewSlot.hidden = !collected;
+  detailView.classList.toggle("mlr-layout", collected);
+  if (collected && window.MakanReviewSuite && reviewSlot.dataset.orderId !== String(order.id)) {
+    reviewSlot.dataset.orderId = String(order.id);
+    void window.MakanReviewSuite.mountCustomer(reviewSlot, order.id, {loadOrders: () => apiGet("/customer-orders")});
+  }
 }
 
 async function loadDetail(id, isRefresh) {

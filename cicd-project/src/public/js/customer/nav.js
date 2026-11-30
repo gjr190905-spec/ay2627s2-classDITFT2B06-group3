@@ -192,20 +192,36 @@ async function mlCustomerFetch(path, options={}) {
   return fetch(path,{...options,headers,credentials:'same-origin',cache:'no-store'});
 }
 
+function mlNoteVisual(eventType) {
+  const e=String(eventType||'');
+  if(e==='REVIEW_RELEASED')return ['red','<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>'];
+  if(e.startsWith('REVIEW_'))return [e==='REVIEW_MODERATED'?'red':'amber','<path d="M4 4h16v12H9l-5 4zM8 8h8M8 12h5"/>'];
+  if(e.startsWith('STALL_'))return ['amber','<path d="M3 10h18l-2-6H5zM5 10v11h14V10M9 21v-7h6v7"/>'];
+  if(e.endsWith('_CANCELLED'))return ['red','<path d="m5 5 14 14M19 5 5 19"/>'];
+  if(e.endsWith('_READY'))return ['amber','<path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 8V6M2 20h20"/>'];
+  if(e.endsWith('_PREPARING'))return ['amber','<path d="M3 10h18v4a9 9 0 0 1-18 0v-4ZM2 10h20M9 6c-2-2 2-3 0-5m6 5c-2-2 2-3 0-5"/>'];
+  if(e==='ORDER_RECEIVED')return ['amber','<path d="M4 8h16l-1.3 13H5.3L4 8ZM9 9V6a3 3 0 0 1 6 0v3"/>'];
+  return ['green','<path d="M5 3h14v18l-4-2-3 2-3-2-4 2V3ZM8 8h8M8 12h8M8 16h5"/>'];
+}
 async function mlNavRefreshNotes() {
   const panel = document.getElementById('ml-inbox'),
     badge = document.getElementById('ml-unread');
   if (!panel || !badge || mlNavNotesBusy || document.hidden) return;
   mlNavNotesBusy = true;
   try {
+    const owner=mlNavUser?.id;
     const data = await mlNavRequest('/api/activity-notifications');
+    if(!panel.isConnected||mlNavUser?.id!==owner)return;
     const count = Number(data.unreadCount) || 0;
     badge.textContent = count ? String(count) : '';
     badge.hidden = !count;
     const heading = document.createElement('strong');
     heading.textContent = 'Notifications';
+    const notes = Array.isArray(data.notifications) ? data.notifications.slice(0,5) : [];
+    const snapshot=JSON.stringify(notes);
+    if(panel.dataset.noteSnapshot===snapshot)return;
+    panel.dataset.noteSnapshot=snapshot;
     panel.replaceChildren(heading);
-    const notes = Array.isArray(data.notifications) ? data.notifications : [];
     if (!notes.length) {
       const empty = document.createElement('p');
       empty.textContent = 'No notifications yet.';
@@ -213,12 +229,16 @@ async function mlNavRefreshNotes() {
     }
     for (const note of notes) {
       const article = document.createElement('article');
-      article.className = note.readAt ? '' : 'ml-unread';
+      article.className = 'ml-premium-note'+(note.readAt ? '' : ' ml-unread');
+      const [tone,path]=mlNoteVisual(note.eventType);
+      const icon=document.createElement('span');icon.className='ml-note-icon tone-'+tone;icon.innerHTML=mlNavIcon(path);icon.setAttribute('aria-hidden','true');
+      const content=document.createElement('div');content.className='ml-note-content';
       const title = document.createElement('strong');
       title.textContent = note.title || 'Notification';
       const message = document.createElement('p');
       message.textContent = note.message || '';
-      article.append(title, message);
+      content.append(title, message);
+      if(note.createdAt&&Number.isFinite(new Date(note.createdAt).getTime())){const time=document.createElement('time');time.dateTime=new Date(note.createdAt).toISOString();time.textContent=new Intl.DateTimeFormat('en-SG',{timeZone:'Asia/Singapore',dateStyle:'medium',timeStyle:'short'}).format(new Date(note.createdAt));content.append(time);}
       if (Number.isSafeInteger(Number(note.id)) && Number(note.id) > 0) {
         for (const action of note.readAt ? ['dismiss'] : ['read', 'dismiss']) {
           const b = document.createElement('button');
@@ -232,18 +252,23 @@ async function mlNavRefreshNotes() {
                 'POST',
               );
               await mlNavRefreshNotes();
+              if(b.isConnected)b.disabled=false;
             } catch {
               b.textContent = 'Try again';
               b.disabled = false;
             }
           });
-          article.append(b);
+          content.append(b);
         }
       }
-      panel.append(article);
+      if(note.entityType==='order'&&Number.isSafeInteger(Number(note.entityId))&&Number(note.entityId)>0){const link=document.createElement('a');link.className='ml-note-open';link.href='/customer/orders.html?id='+Number(note.entityId);link.textContent='View order';content.append(link);}
+      article.append(icon,content);panel.append(article);
     }
+    const all=document.createElement('a');all.className='ml-inbox-all';all.href='/index.html#notifications';all.textContent='View all notifications →';panel.append(all);
   } catch {
+    delete panel.dataset.noteSnapshot;
     panel.textContent = 'Notifications unavailable. Try again shortly.';
+    const all=document.createElement('a');all.className='ml-inbox-all';all.href='/index.html#notifications';all.textContent='View all notifications →';panel.append(all);
     badge.hidden = true;
   } finally {
     mlNavNotesBusy = false;

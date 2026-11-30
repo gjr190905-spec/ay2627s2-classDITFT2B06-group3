@@ -33,3 +33,24 @@
 @media(max-width:900px){#site-nav-mount .ml-header-inner{height:70px}#site-nav-mount .ml-links{display:none;position:absolute;top:70px;left:0;right:0;background:#fffaf5;padding:12px 25px;flex-direction:column;align-items:stretch;box-shadow:0 18px 23px #0001}#site-nav-mount .ml-links.ml-open{display:flex}#site-nav-mount .ml-mobile{display:grid}#site-nav-mount .ml-actions{margin-left:auto}#site-nav-mount .ml-links a{font-size:14px}#site-nav-mount .ml-mobile-auth{display:block}}
 @media(max-width:680px){#site-nav-mount .ml-header-inner{width:calc(100% - 30px);height:65px;gap:6px}#site-nav-mount .ml-brand{width:145px}#site-nav-mount .ml-brand img{width:145px;height:51px}#site-nav-mount .ml-topbar{font-size:8px;padding:9px 7px}#site-nav-mount .ml-topbar span{padding:0 4px}#site-nav-mount .ml-actions{gap:5px}#site-nav-mount .ml-icon{width:37px;height:37px}#site-nav-mount .ml-auth,#site-nav-mount #ml-username{display:none}#site-nav-mount .ml-avatar-btn{padding:4px}#site-nav-mount .ml-links{top:65px}}
 @media(max-width:360px){#site-nav-mount .ml-brand,#site-nav-mount .ml-brand img{width:100px}}
+
+/* Premium notification cards only; no catalogue or navigation layout changes. */
+#site-nav-mount #ml-inbox .ml-premium-note{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:11px;border:1px solid #eedfd6;border-radius:12px;background:#fffdfa}
+#site-nav-mount #ml-inbox .ml-premium-note.ml-unread{background:#fff1eb;border-left:3px solid #ba080d}
+#site-nav-mount #ml-inbox .ml-note-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:9px}#site-nav-mount #ml-inbox .tone-red{background:#fbe0db;color:#a80f18}#site-nav-mount #ml-inbox .tone-amber{background:#ffebca;color:#985900}#site-nav-mount #ml-inbox .tone-green{background:#e4efdf;color:#19643e}
+#site-nav-mount #ml-inbox .ml-note-content{min-width:0}#site-nav-mount #ml-inbox time{font-size:11px;color:#78685e;display:block;margin:0 0 6px}
+#site-nav-mount #ml-inbox .ml-inbox-all{display:block;text-align:center;border-radius:11px;background:#ba080d;color:#fff;font-weight:800;padding:11px 8px;margin-top:12px;text-decoration:none}
+
+#site-nav-mount #ml-inbox .ml-note-open{display:inline-block;font-size:12px;font-weight:700;color:#19643e;padding:6px 8px;text-decoration:none;border:1px solid #e6d7d7;border-radius:8px;background:#fff}
+
+/* Readable customer inbox on the existing shared navigation; no layout or API changes elsewhere. */
+#site-nav-mount #ml-inbox{width:min(29rem,calc(100vw - 24px));background:#fffaf4;color:#292121;font-size:16px;line-height:1.5;border:1px solid #ead6ca;box-shadow:0 14px 44px #3f181c40;max-height:70dvh}
+#site-nav-mount #ml-inbox .ml-premium-note{padding:15px;background:#fffdfa;color:#292121;gap:12px}
+#site-nav-mount #ml-inbox .ml-premium-note.ml-unread{background:#fff1eb;border-left:4px solid #ad1520}
+#site-nav-mount #ml-inbox strong{font-size:17px;color:#292121;line-height:1.35;font-weight:800}
+#site-nav-mount #ml-inbox p{font-size:15px;color:#4a3834;line-height:1.55}
+#site-nav-mount #ml-inbox time{font-size:13px;color:#66534b}
+#site-nav-mount #ml-inbox button,#site-nav-mount #ml-inbox .ml-note-open{font-size:14px;line-height:1.4;min-height:40px;padding:8px 10px;margin:3px 5px 3px 0;color:#8f141c;background:#fff}
+#site-nav-mount #ml-inbox .ml-note-open{color:#175836}
+#site-nav-mount #ml-inbox .ml-inbox-all{font-size:15px;background:#98131a;color:#fff}
+#site-nav-mount .ml-badge{font-size:12px;min-width:20px;height:20px;border:1px solid white}
