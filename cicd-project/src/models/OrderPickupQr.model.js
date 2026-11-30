@@ -38,7 +38,7 @@ function explainMissingTable(error) {
 }
 
 /**
- * Give the student a fresh pickup QR for one of their READY orders.
+ * Give the student a fresh pickup QR for one of their active orders.
  * A new QR replaces any earlier one for the same order.
  *
  * @returns {Promise<{qrCode: string, orderNumber: number, reference: string|null}>}
@@ -53,18 +53,20 @@ async function issueForCustomerOrder(customerId, orderId) {
       [orderId, customerId],
     );
     if (!rows.length) throw problem(404, 'Order not found.');
-    if (rows[0].status !== 'READY') {
-      throw problem(409, 'Your pickup QR appears once the stall marks your order Ready.');
+    if (!['CONFIRMED', 'PREPARING', 'READY'].includes(String(rows[0].status).toUpperCase())) {
+      throw problem(409, 'Pickup QR is available only for active orders.');
     }
 
     const code = `MLP-${crypto.randomBytes(32).toString('hex')}`;
-    await db.query(
+    const issued = await db.query(
       `INSERT INTO pickup_collection_passes (order_id, token_hash, issued_at, collected_at, collected_by)
        VALUES ($1, $2, NOW(), NULL, NULL)
        ON CONFLICT (order_id) DO UPDATE
-         SET token_hash = EXCLUDED.token_hash, issued_at = NOW(), collected_at = NULL, collected_by = NULL`,
+         SET token_hash = EXCLUDED.token_hash, issued_at = NOW(), collected_at = NULL, collected_by = NULL
+         WHERE pickup_collection_passes.collected_at IS NULL`,
       [orderId, digest(code)],
     );
+    if (issued.rowCount === 0) throw problem(409, 'Order has already been collected.');
     await db.query('COMMIT');
 
     return {

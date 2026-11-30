@@ -1,13 +1,15 @@
 'use strict';
 const express = require('express');
+const { authenticate } = require('../middleware/auth');
 const { requireAuthentication } = require('../middleware/access-control');
 const { requireSameOrigin, requireCsrf } = require('../middleware/auth-session');
 const model = require('../models/PickupQr.model');
 const { qrSvg } = require('../models/PickupQr.svg');
 const router = express.Router();
 router.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
-router.use(requireAuthentication);
-const mutation = [requireSameOrigin, requireCsrf];
+// Accept a verified bearer session, or the existing cookie session with CSRF.
+router.use((req, res, next) => req.headers.authorization ? authenticate(req, res, next) : requireAuthentication(req, res, next));
+const mutation = [requireSameOrigin, (req, res, next) => req.authMethod === 'bearer' ? next() : requireCsrf(req, res, next)];
 function asRole(role) { return (req, res, next) => req.user.role === role ? next() : res.status(403).json({ error: `${role} account required.` }); }
 function jsonBody(req, res, next) {
   if (!req.is('application/json')) return res.status(415).json({ error: 'JSON request required.' });
