@@ -1,5 +1,6 @@
 const createError = require('http-errors');
 const Admin = require('../models/Admin.model');
+const adminService = require('../services/Admin.service');
 
 async function listAccounts(req, res) {
   const accounts = await Admin.listAccounts();
@@ -25,4 +26,9 @@ async function updateAccountStatus(req, res) {
   res.json(account);
 }
 
-module.exports = { listAccounts, updateAccountStatus };
+async function getMetrics(req, res) {
+  const metrics = await adminService.getMetrics();
+  res.json(metrics);
+}
+
+module.exports = { getMetrics, listAccounts, updateAccountStatus };
