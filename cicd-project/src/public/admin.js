@@ -514,16 +514,20 @@ refreshStallAlerts.addEventListener('click', loadStallAlerts);
 function showAdminSection() {
   const showAccounts = window.location.hash === '#accounts';
   const showStalls = window.location.hash === '#stalls';
-  overview.hidden = showAccounts || showStalls;
+  const showReviews = window.location.hash === '#reviews';
+  const reviewsLink = document.getElementById('reviews-link');
+  document.getElementById('reviews').hidden = !showReviews;
+  overview.hidden = showAccounts || showStalls || showReviews;
   accounts.hidden = !showAccounts;
   stalls.hidden = !showStalls;
   if (!overview.hidden) loadStallAlerts();
 
-  const currentLink = showStalls ? stallsLink : showAccounts ? accountsLink : overviewLink;
-  for (const link of [overviewLink, accountsLink, stallsLink]) {
+  const currentLink = showReviews ? reviewsLink : showStalls ? stallsLink : showAccounts ? accountsLink : overviewLink;
+  for (const link of [overviewLink, accountsLink, stallsLink, reviewsLink]) {
     link.removeAttribute('aria-current');
   }
   currentLink.setAttribute('aria-current', 'location');
+  if (showReviews) void window.MakanReviewSuite.mountRole(document.getElementById('ml-admin-review-panel'), 'admin');
 
   if (showStalls && !stallsRequest && !savingStall) {
     stallsRequest = loadStalls().finally(() => {
@@ -629,16 +633,28 @@ async function loadAdminHeader() {
     const { user } = await response.json();
     if (user?.role !== 'admin') {
       adminSignIn.hidden = false;
-      return;
+      window.location.replace('/index.html#login');
+      return false;
     }
     const firstName = user.displayName?.trim().split(/\s+/)[0] || 'Admin';
-    document.getElementById('admin-profile-initial').textContent = firstName.charAt(0).toUpperCase();
+    const avatar = document.getElementById('admin-profile-initial');
+    avatar.textContent = firstName.charAt(0).toUpperCase();
+    if (typeof user.avatarUrl === 'string' && user.avatarUrl.startsWith('/api/profile/avatar?v=')) {
+      const img = document.createElement('img');
+      img.src = user.avatarUrl;
+      img.alt = '';
+      img.addEventListener('error', () => { avatar.textContent = firstName.charAt(0).toUpperCase(); }, { once: true });
+      avatar.replaceChildren(img);
+    }
     document.getElementById('admin-profile-name').textContent = firstName;
     adminProfile.hidden = false;
     adminSignOut.hidden = false;
+    document.getElementById('admin-notifications').hidden = false;
+    return true;
   } catch (error) {
     adminSessionFeedback.textContent = error.message;
     adminSignIn.hidden = false;
+    return false;
   }
 }
 
@@ -650,7 +666,7 @@ adminSignOut.addEventListener('click', async () => {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
     });
     if (!response.ok && response.status !== 401) throw new Error('Could not sign out. Try again.');
-    try { localStorage.setItem('ml_signed_out', '1'); } catch { /* Session was revoked on the server. */ }
+    try { localStorage.removeItem('token'); localStorage.setItem('ml_signed_out', '1'); sessionStorage.removeItem('vendorId'); } catch { /* Session was revoked on the server. */ }
     window.location.assign('/index.html#login');
   } catch (error) {
     adminSessionFeedback.textContent = error.message;
@@ -672,7 +688,130 @@ for (const button of document.querySelectorAll('[data-site-info]')) {
   });
 }
 
-window.addEventListener('hashchange', showAdminSection);
-loadAdminHeader();
-showAdminSection();
-loadAdminMetrics();
+function adminNoteVisual(eventType) {
+  const e=String(eventType||'');
+  if(e==='REVIEW_RELEASED')return ['red','<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>'];
+  if(e.startsWith('REVIEW_'))return [e==='REVIEW_MODERATED'?'red':'amber','<path d="M4 4h16v12H9l-5 4zM8 8h8M8 12h5"/>'];
+  if(e.startsWith('STALL_'))return ['amber','<path d="M3 10h18l-2-6H5zM5 10v11h14V10M9 21v-7h6v7"/>'];
+  if(e.endsWith('_CANCELLED'))return ['red','<path d="m5 5 14 14M19 5 5 19"/>'];
+  if(e.endsWith('_READY'))return ['amber','<path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 8V6M2 20h20"/>'];
+  if(e.endsWith('_PREPARING'))return ['amber','<path d="M3 10h18v4a9 9 0 0 1-18 0v-4ZM2 10h20M9 6c-2-2 2-3 0-5m6 5c-2-2 2-3 0-5"/>'];
+  if(e==='ORDER_RECEIVED')return ['amber','<path d="M4 8h16l-1.3 13H5.3L4 8ZM9 9V6a3 3 0 0 1 6 0v3"/>'];
+  return ['green','<path d="M5 3h14v18l-4-2-3 2-3-2-4 2V3ZM8 8h8M8 12h8M8 16h5"/>'];
+}
+const adminBell = document.getElementById('admin-notifications');
+const adminInbox = document.getElementById('ml-inbox');
+const adminMenu = document.getElementById('ml-main-links');
+const adminToggle = document.getElementById('ml-toggle');
+let adminNotesBusy = false;
+let adminNotesSnapshot = null;
+function showAdminInbox(open) {
+  adminInbox.hidden = !open;
+  adminBell.setAttribute('aria-expanded', String(open));
+  if (open) void refreshAdminUnread();
+}
+function showAdminMenu(open) {
+  adminMenu.classList.toggle('ml-open', open);
+  adminToggle.setAttribute('aria-expanded', String(open));
+}
+adminBell.addEventListener('click', () => { showAdminMenu(false); showAdminInbox(adminInbox.hidden); });
+adminToggle.addEventListener('click', () => { showAdminInbox(false); showAdminMenu(!adminMenu.classList.contains('ml-open')); });
+adminMenu.addEventListener('click', () => showAdminMenu(false));
+document.addEventListener('click', event => {
+  if (!adminInbox.hidden && !adminInbox.contains(event.target) && !adminBell.contains(event.target)) showAdminInbox(false);
+  if (!adminMenu.contains(event.target) && !adminToggle.contains(event.target)) showAdminMenu(false);
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  if (!adminInbox.hidden) { showAdminInbox(false); adminBell.focus(); }
+  if (adminMenu.classList.contains('ml-open')) { showAdminMenu(false); adminToggle.focus(); }
+});
+function appendAdminInboxLink() {
+  const all = document.createElement('a');
+  all.className = 'ml-inbox-all';
+  all.href = '/index.html#notifications';
+  all.textContent = 'View all notifications →';
+  adminInbox.append(all);
+}
+async function refreshAdminUnread() {
+  if (adminNotesBusy) return;
+  adminNotesBusy = true;
+  const badge = document.getElementById('ml-admin-unread');
+  try {
+    const data = await window.MakanReviewSuite.sessionRequest('/api/activity-notifications');
+    const count = Math.max(0, Number(data.unreadCount) || 0);
+    badge.hidden = !count;
+    badge.textContent = count > 99 ? '99+' : String(count || '');
+    adminBell.setAttribute('aria-label', count ? `Notifications, ${count} unread` : 'Notifications');
+    const notes = Array.isArray(data.notifications) ? data.notifications.slice(0, 5) : [];
+    const snapshot = JSON.stringify([count, notes]);
+    if (adminNotesSnapshot === snapshot) return;
+    adminNotesSnapshot = snapshot;
+    const heading = document.createElement('div');
+    heading.className = 'ml-inbox-heading';
+    const title = document.createElement('strong'); title.textContent = 'Notifications';
+    const unread = document.createElement('span'); unread.textContent = `${count} unread`;
+    heading.append(title, unread); adminInbox.replaceChildren(heading);
+    if (!notes.length) { const empty = document.createElement('p'); empty.textContent = 'No notifications yet.'; adminInbox.append(empty); }
+    for (const note of notes) {
+      const article = document.createElement('article');
+      article.className = 'ml-premium-note' + (note.readAt ? '' : ' ml-unread');
+      const [tone, path] = adminNoteVisual(note.eventType);
+      const icon = document.createElement('span'); icon.className = 'ml-note-icon tone-' + tone;
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+      const content = document.createElement('div'); content.className = 'ml-note-content';
+      const title = document.createElement('strong'); title.textContent = note.title || 'Notification';
+      const message = document.createElement('p'); message.textContent = note.message || '';
+      content.append(title, message);
+      const date = new Date(note.createdAt);
+      if (note.createdAt && Number.isFinite(date.getTime())) {
+        const time = document.createElement('time'); time.dateTime = date.toISOString();
+        time.textContent = new Intl.DateTimeFormat('en-SG', {timeZone:'Asia/Singapore',dateStyle:'medium',timeStyle:'short'}).format(date);
+        content.append(time);
+      }
+      const id = Number(note.id);
+      if (Number.isSafeInteger(id) && id > 0) for (const action of note.readAt ? ['dismiss'] : ['read','dismiss']) {
+        const button = document.createElement('button'); button.type = 'button';
+        button.textContent = action === 'read' ? 'Mark as read' : 'Dismiss';
+        button.addEventListener('click', async () => {
+          button.disabled = true;
+          try {
+            await window.MakanReviewSuite.sessionRequest(`/api/activity-notifications/${id}/${action}`, {method:'POST',body:{}});
+            adminNotesSnapshot = null;
+            await refreshAdminUnread();
+          } catch { button.textContent = 'Try again'; }
+          finally { button.disabled = false; }
+        });
+        content.append(button);
+      }
+      if (String(note.eventType || '').startsWith('REVIEW_')) {
+        const link = document.createElement('a'); link.className = 'ml-note-open'; link.href = '#reviews'; link.textContent = 'Review moderation';
+        link.addEventListener('click', () => showAdminInbox(false)); content.append(link);
+      }
+      article.append(icon, content); adminInbox.append(article);
+    }
+    appendAdminInboxLink();
+  } catch {
+    adminNotesSnapshot = null; badge.hidden = true;
+    adminInbox.textContent = 'Notifications unavailable. Try again shortly.'; appendAdminInboxLink();
+  } finally { adminNotesBusy = false; }
+}
+
+async function startAdminPortal() {
+  if (!await loadAdminHeader()) return;
+  // Restore the guide link if it was removed from the shared admin navigation.
+  const nav = document.getElementById('ml-main-links');
+  if (nav && !nav.querySelector('a[href="/index.html#how"]')) {
+    const guide = document.createElement('a');
+    guide.href = '/index.html#how';
+    guide.textContent = 'How It Works';
+    nav.insertBefore(guide, nav.querySelector('#site-orders') || null);
+  }
+  window.addEventListener('hashchange', showAdminSection);
+  showAdminSection();
+  loadAdminMetrics();
+  void refreshAdminUnread();
+  window.setInterval(() => { if (!document.hidden) void refreshAdminUnread(); }, 10000);
+}
+void startAdminPortal();

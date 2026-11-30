@@ -428,3 +428,16 @@ dialog::backdrop { background: rgb(48 42 39 / 52%); }
   .metric-card { transition: none; }
   .metric-card:hover { transform: none; }
 }
+
+/* Admin-only adapters for the existing shared customer navbar. */
+#site-nav-mount #site-orders {font:700 12px MLNavDM,'DM Sans',Arial,sans-serif;border:0;border-radius:40px;padding:11px 15px;background:transparent;color:#211c1c;white-space:nowrap;line-height:1.5}
+#site-nav-mount #site-orders:hover {background:#faeee7;color:#ba080d}
+#site-nav-mount #admin-profile-initial {width:29px;height:29px;border-radius:10px;background:#ba080d;overflow:hidden}
+#site-nav-mount #admin-session-feedback:not(:empty) {display:block;padding:6px 16px;color:#98131a;text-align:center}
+#site-nav-mount #ml-inbox {margin:0;text-align:left}
+#site-nav-mount #ml-inbox .ml-inbox-heading {display:flex;align-items:center;justify-content:space-between;gap:8px}
+#site-nav-mount #ml-inbox .ml-inbox-heading span {font-size:13px;color:#66534b}
+@media(max-width:1100px){#site-nav-mount #site-orders{font-size:11px;padding:10px 11px}}
+@media(max-width:900px){#site-nav-mount #site-orders{font-size:14px;text-align:left}}
+/* Sign-out stays reachable on small screens, including when the username is hidden. */
+@media(max-width:680px){#site-nav-mount #admin-sign-out,#site-nav-mount #admin-sign-in{display:inline-flex;align-items:center;padding:7px 8px;font-size:11px}#site-nav-mount .ml-header-inner{height:auto;min-height:65px;flex-wrap:wrap;padding-block:5px}#site-nav-mount .ml-links{top:100%}#site-nav-mount #ml-inbox{top:100%;right:12px}}

@@ -15,6 +15,13 @@ try {
     ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
   const demoAllowed = local && (!env.NODE_ENV || env.NODE_ENV === 'development') &&
     env.MAKAN_DEMO_ACCOUNTS !== 'off';
+  if (local && (!env.NODE_ENV || env.NODE_ENV === 'development')) {
+    const guideMigration = spawnSync(process.execPath, [path.join(root, 'scripts', 'apply-how-it-works.cjs')], {
+      cwd: root, stdio: 'inherit', env,
+    });
+    if (guideMigration.error) throw guideMigration.error;
+    if (guideMigration.status !== 0) throw new Error('Guide migration failed. No server started.');
+  }
   if (demoAllowed) {
     // Verify and seed actual PostgreSQL accounts before opening the HTTP listener.
     // Never reset the schema, replace passwords or transfer an existing stall owner.
