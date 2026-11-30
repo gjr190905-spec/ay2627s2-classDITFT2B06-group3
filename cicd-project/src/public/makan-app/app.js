@@ -779,7 +779,7 @@ document.addEventListener('submit',event=>{
   switch(form.id){
     case 'homeSearchForm':{const q=String(data.search||'').trim();window.location.href='/customer/menu.html?'+new URLSearchParams({q,court:String(data.courtId||'')});break;}
     case 'searchForm':state.query=String(data.search||'').trim();navTo('explore');break;
-    case 'loginForm':run(async()=>{const result=await request('/api/auth/login',{method:'POST',body:{email:data.email,password:data.password}});try { localStorage.removeItem('ml_signed_out'); } catch {} state.user=result.user;state.csrf=result.csrfToken;await refreshProfileFromServer();await refreshCount();toast(`Welcome back, ${result.user.displayName.split(' ')[0]}.`);navTo(result.user.role==='vendor'?'vendor':result.user.role==='admin'?'admin':'home');});break;
+    case 'loginForm':run(async()=>{const result=await request('/api/auth/login',{method:'POST',body:{email:data.email,password:data.password}});try { localStorage.removeItem('ml_signed_out'); } catch {} state.user=result.user;state.csrf=result.csrfToken;if(result.user.role==='admin'){window.location.assign('/admin.html');return;}await refreshProfileFromServer();await refreshCount();toast(`Welcome back, ${result.user.displayName.split(' ')[0]}.`);navTo(result.user.role==='vendor'?'vendor':'home');});break;
 case 'signupForm':run(async()=>{ // ML_SIGNUP_VALIDATION_V2
   const passwordIssue=signupPasswordIssue(data.password);
   if(passwordIssue){toast(passwordIssue,true);return;}
