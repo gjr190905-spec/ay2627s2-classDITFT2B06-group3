@@ -121,6 +121,7 @@ async function uploadProfilePhoto(file) {
 async function refreshCount(){if(state.user?.role==='customer'){try{state.cartCount=(await request('/api/cart')).count;}catch{state.cartCount=0;}}else state.cartCount=0;}
 function portalPage(page) {
   const role=state.user?.role;
+  if(page==='how')return page;
   if(page==='notifications')return ['customer','vendor','admin'].includes(role)?page:(role==='staff'?'profile':'login');
   if(role==='vendor'||role==='admin'||role==='staff') {
     const own=role==='staff'?'profile':role;
@@ -165,7 +166,7 @@ function navItem(page, label) {
 function shell(content){
   const user=state.user,role=user?.role;
   const customerNav=`${navItem('home','Home')}${navItem('explore','Food Stalls')}${navItem('how','How It Works')}${role==='customer'?navItem('orders','Orders'):''}`;
-  const mainNav=role==='vendor'?`${navItem('vendor','Vendor Desk')}${user.stallId?'<a class="nav-link" href="/vendor/dashboard.html">Stall Orders</a>':''}${navItem('profile','My Profile')}`:role==='admin'?`${navItem('admin','Admin')}${navItem('profile','My Profile')}${navItem('notifications','Notifications')}`:role==='staff'?navItem('profile','My Profile'):`${customerNav}${!user?`<button class="nav-link nav-auth" data-page="login">Sign In</button><button class="nav-link nav-auth" data-page="signup">Sign Up</button>`:''}`;
+  const mainNav=role==='vendor'?`${navItem('vendor','Vendor Desk')}${user.stallId?'<a class="nav-link" href="/vendor/dashboard.html">Stall Orders</a>':''}${navItem('profile','My Profile')}${navItem('how','How It Works')}`:role==='admin'?`${navItem('admin','Admin')}${navItem('how','How It Works')}${navItem('profile','My Profile')}`:role==='staff'?`${navItem('profile','My Profile')}${navItem('how','How It Works')}`:`${customerNav}${!user?`<button class="nav-link nav-auth" data-page="login">Sign In</button><button class="nav-link nav-auth" data-page="signup">Sign Up</button>`:''}`;
   return `<div class="topbar">MADE FOR SP STUDENTS & STAFF <span>|</span> ORDER TOGETHER, SAVE MORE <span>|</span> COLLECT AT YOUR CAMPUS CANTEEN</div>
   <header class="site-header"><div class="container header-inner">
     <button class="brand" data-page="${role==='vendor'?'vendor':role==='admin'?'admin':role==='staff'?'profile':'home'}" aria-label="Makan Liao homepage"><img src="/makan-app/makan-liao-logo.png" alt="Makan Liao?" /></button>
@@ -209,7 +210,22 @@ function infoPage(){
   const [title,body]=pages[state.infoTab]||pages.about;
   return `<div class="container"><div class="page-head"><span class="overline">MAKAN LIAO?</span><h1>${esc(title)}</h1><p>${esc(body)}</p></div><div class="panel" style="max-width:720px"><h2 style="font-size:23px">Explore the platform</h2><p>Explore stalls, manage your account and follow order progress with tools designed for campus pickup.</p><div class="flex-wrap"><button class="btn" data-page="explore">Explore Food Stalls ${ico('arrow')}</button><button class="btn btn-outline" data-page="how">How It Works</button></div></div></div>`;
 }
-function howPage(){return `<div class="container"><div class="page-head"><span class="overline">SIMPLE, FAST, CAMPUS-FRIENDLY</span><h1>Good food, right on time.</h1><p>Ordering from your favourite stalls at Singapore Polytechnic shouldn't take up your entire break.</p></div><div class="how-page-grid">${[['01','Explore the campus','Browse food courts, filter by cuisine and explore stall menus.'],['02','Choose your meal','Add dishes to your cart, then choose an available collection slot.'],['03','Confirm & collect','Receive an order reference, track preparation and pay at the stall.'],['04','Track your order','Check your order status and collect it when the stall marks it ready.']].map(([n,title,desc])=>`<article class="how-page-card"><span>${n}</span><h2>${title}</h2><p>${desc}</p></article>`).join('')}</div><div class="pool-banner compact"><div class="pool-banner-image"><img src="/makan-app/media/food-pool-pack.webp" alt="Takeaway meals"/></div><div class="pool-banner-copy"><h2>Ready for your next break?</h2><p>Find a stall that looks good and pick your meal.</p><button class="btn" data-page="explore">Explore Food Stalls ${ico('arrow')}</button></div></div></div>`;}
+async function guideRequest(body) {
+  const headers={Accept:'application/json'};
+  if(body){headers['Content-Type']='application/json';headers['X-CSRF-Token']=state.csrf||'';}
+  const response=await fetch('/api/how-it-works',{method:body?'PUT':'GET',credentials:'same-origin',cache:'no-store',headers,...(body?{body:JSON.stringify(body)}:{})});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||'Unable to load or save instructions.');
+  return result;
+}
+function howPage(guide){
+  const admin=state.user?.role==='admin';
+  const vendor=state.user?.role==='vendor';
+  const field=(name,label,value,max,multiline=false)=>`<div class="form-field"><label for="guide-${name}">${esc(label)}</label>${multiline?`<textarea id="guide-${name}" name="${name}" required maxlength="${max}" rows="3">${esc(value)}</textarea>`:`<input id="guide-${name}" name="${name}" required maxlength="${max}" value="${esc(value)}">`}</div>`;
+  const editor=admin?`<details class="panel" style="margin-bottom:24px"><summary class="btn btn-secondary" style="cursor:pointer;width:max-content">${ico('edit')} Edit instructions</summary><form id="howGuideForm" style="margin-top:20px"><h2>Manage How It Works</h2><p>Saved changes are published to the shared customer and vendor guide. Only administrators can edit this content.</p><input type="hidden" name="revision" value="${esc(guide.revision)}">${field('heading','Page heading',guide.heading,120)}${field('intro','Introduction',guide.intro,600,true)}<div class="how-page-grid">${guide.steps.map((step,i)=>`<section class="how-page-card" style="padding:20px"><h3>Step ${i+1}</h3>${field('title'+i,'Title',step.title,100)}${field('desc'+i,'Description',step.description,800,true)}</section>`).join('')}</div>${field('bannerTitle','Closing heading',guide.bannerTitle,120)}${field('bannerText','Closing message',guide.bannerText,600,true)}<p id="guide-save-status" role="status" aria-live="polite"></p><div class="flex-wrap"><button class="btn" type="submit">Save &amp; publish ${ico('check')}</button><button class="btn btn-outline" type="reset">Discard edits</button></div></form></details>`:'';
+  const back=admin?'<a class="btn" href="/admin.html#overview">Back to Admin Dashboard</a>':vendor?'<a class="btn" href="/vendor/home.html">Back to Vendor Desk</a>':state.user?.role==='staff'?'<button class="btn" data-page="profile">Back to My Profile</button>':`<button class="btn" data-page="explore">Explore Food Stalls ${ico('arrow')}</button>`;
+  return `<div class="container"><div class="page-head"><span class="overline">SIMPLE, FAST, CAMPUS-FRIENDLY</span><h1>${esc(guide.heading)}</h1><p style="white-space:pre-line">${esc(guide.intro)}</p></div>${editor}<div class="how-page-grid">${guide.steps.map((step,i)=>`<article class="how-page-card"><span>${String(i+1).padStart(2,'0')}</span><h2>${esc(step.title)}</h2><p style="white-space:pre-line">${esc(step.description)}</p></article>`).join('')}</div><div class="pool-banner compact"><div class="pool-banner-image"><img src="/makan-app/media/food-pool-pack.webp" alt="Takeaway meals"/></div><div class="pool-banner-copy"><h2>${esc(guide.bannerTitle)}</h2><p style="white-space:pre-line">${esc(guide.bannerText)}</p>${back}</div></div></div>`;
+}
 function courtCard(c,i){return `<button class="court-card" data-court="${c.id}" aria-label="Browse ${esc(c.name)}"><div class="court-art court-photo"><img src="/makan-app/media/${esc(c.image_path||`courts/fc${c.id}.webp`)}" alt="${esc(c.name)} dining area" loading="lazy"/></div><div><h3>${esc(c.name)}</h3><span>${c.stall_count} stalls ${ico('chevron','class="chevron"')}</span></div></button>`;}
 function stallCard(s){return `<article class="stall-card"><button data-stall="${s.id}" class="stall-cover branded-stall-cover" aria-label="Open ${esc(s.name)} menu"><img src="/makan-app/media/${esc(s.image_path||`stalls/stall_${String(s.id).padStart(2,'0')}.webp`)}" alt="Food speciality at ${esc(s.name)}" loading="lazy"/><span class="stall-photo-logo">${esc(s.name)}</span></button><div class="stall-body"><div class="stall-topline"><span class="tag">${esc(s.cuisine)}</span>${s.is_open===null?'<span class="tag tag-grey">Hours not confirmed</span>':s.is_open?'<span class="tag tag-green">Accepting orders</span>':'<span class="tag tag-grey">Temporarily closed</span>'}</div><h3>${esc(s.name)}</h3><p>${esc(s.description)}</p><div class="stall-foot"><span>${esc(s.court_name)} · ${s.item_count} items</span><button class="mini-arrow" data-stall="${s.id}">View menu ${ico('arrow')}</button></div></div></article>`;}
 function featuredCard(item){return `<article class="featured-card"><div class="featured-art tone-${accent(item.accent)}">${ico(mealIcon(item.name))}</div><div style="display:flex;flex-direction:column;flex:1"><h3>${esc(item.name)}</h3><p>${esc(item.stall_name)}</p><div class="featured-foot"><strong>${money(item.price_cents)}</strong><button class="btn btn-sm btn-secondary" data-stall="${item.stall_id}">View menu ${ico('chevron')}</button></div></div></article>`;}
@@ -596,7 +612,7 @@ async function render() {
     let html='';
     if(state.page==='home')html=homePage();
     else if(state.page==='explore'){navTo('explore');return;}
-    else if(state.page==='how')html=howPage();
+    else if(state.page==='how')html=howPage(await guideRequest());
     else if(state.page==='info')html=infoPage();
     else if(state.page==='signup')html=signupPage();
     else if(state.page==='login')html=loginPage();
@@ -709,6 +725,7 @@ function addStallDialog(){modal('Add a participating stall',`<form id="adminAddS
 document.addEventListener('click',event=>{
   const e=event.target.closest('button,[data-court],[data-stall],[data-add],[data-order]');
   if(!e)return;
+  if(e.type==='reset'&&e.closest('#howGuideForm'))return;
   if(e.matches('button')&&e.type!=='submit')event.preventDefault();
   const d=e.dataset;
   if(d.info){state.infoTab=d.info;navTo('info');return;}
@@ -785,6 +802,18 @@ document.addEventListener('submit',event=>{
   const form=event.target;event.preventDefault();
   const data=getFormData(form);
   switch(form.id){
+    case 'howGuideForm':run(async()=>{
+      const button=form.querySelector('button[type="submit"]');
+      const status=form.querySelector('#guide-save-status');
+      if(button.disabled)return;
+      button.disabled=true;status.textContent='Saving instructions…';
+      try{
+        await guideRequest({revision:Number(data.revision),heading:data.heading,intro:data.intro,steps:Array.from({length:4},(_,i)=>({title:data['title'+i],description:data['desc'+i]})),bannerTitle:data.bannerTitle,bannerText:data.bannerText});
+        toast('Instructions saved and published.');
+        if(state.page==='how')await render();
+      }catch(error){status.textContent=error.message;errorReport(error);}
+      finally{button.disabled=false;}
+    });break;
     case 'homeSearchForm':{const q=String(data.search||'').trim();window.location.href='/customer/menu.html'+(q?'?q='+encodeURIComponent(q):'');break;}
     case 'searchForm':state.query=String(data.search||'').trim();state.cuisine='All';state.focusStalls=true;render();break;
     case 'loginForm':runAuthSubmission(form,async()=>{const result=await request('/api/auth/login',{method:'POST',body:{email:data.email,password:data.password}});try { localStorage.removeItem('ml_signed_out'); } catch {} state.user=result.user;state.csrf=result.csrfToken;await refreshProfileFromServer();await refreshCount();await enterAuthenticatedPage(result.user.role==='vendor'?'vendor':result.user.role==='admin'?'admin':'home',`Welcome back, ${result.user.displayName.split(' ')[0]}.`);});break;

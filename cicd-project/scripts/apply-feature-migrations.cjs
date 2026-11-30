@@ -6,6 +6,7 @@ const files = [
   '20261124_profile_photos.sql', '20261124_vendor_weekly_order_facts.sql',
   '20261125_pickup_collection_passes.sql', '20261126_customer_order_notifications.sql',
   '20261127_customer_review_submission.sql', '20261126_role_activity_notifications.sql',
+  '20261130_how_it_works.sql',
 ];
 async function apply(pool) {
   const client = await pool.connect();
