@@ -89,6 +89,25 @@ section h2 {
   background: #fffaf7;
 }
 
+.account-table button {
+  padding: 6px 10px;
+  border: 1px solid #b8322a;
+  border-radius: 6px;
+  background: #fff;
+  color: #b8322a;
+  font: inherit;
+}
+
+.account-table button:disabled {
+  opacity: 0.6;
+}
+
+.account-feedback {
+  display: block;
+  color: #716760;
+  font-size: 0.875rem;
+}
+
 dl {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

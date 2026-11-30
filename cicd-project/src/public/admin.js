@@ -30,6 +30,100 @@ const accountsTable = accounts.querySelector('.account-table');
 const accountsList = document.getElementById('accounts-list');
 let accountsRequest;
 
+function addAccountRow(account) {
+  const row = accountsList.insertRow();
+  row.insertCell().textContent = account.name;
+  const roleCell = row.insertCell();
+  const roleSelect = document.createElement('select');
+  roleSelect.setAttribute('aria-label', 'Role for ' + account.name);
+  for (const role of ['customer', 'staff', 'vendor', 'admin']) {
+    roleSelect.add(new Option(role, role));
+  }
+  roleSelect.value = account.role;
+  const saveRole = document.createElement('button');
+  saveRole.type = 'button';
+  saveRole.textContent = 'Save role';
+  saveRole.disabled = true;
+  saveRole.setAttribute('aria-label', 'Save role for ' + account.name);
+  roleCell.append(roleSelect, saveRole);
+  const status = row.insertCell();
+  const action = row.insertCell();
+  const button = document.createElement('button');
+  const feedback = document.createElement('span');
+  button.type = 'button';
+  feedback.className = 'account-feedback';
+  feedback.setAttribute('role', 'status');
+  action.append(button, feedback);
+
+  function showStatus(isActive) {
+    account.isActive = isActive;
+    status.textContent = isActive ? 'Active' : 'Inactive';
+    button.textContent = isActive ? 'Deactivate' : 'Activate';
+    button.setAttribute('aria-label', `${button.textContent} ${account.name}`);
+  }
+
+  function syncRoleButton() {
+    saveRole.disabled = roleSelect.value === account.role;
+  }
+
+  roleSelect.addEventListener('change', syncRoleButton);
+  saveRole.addEventListener('click', async () => {
+    saveRole.disabled = true;
+    roleSelect.disabled = true;
+    button.disabled = true;
+    feedback.textContent = 'Saving role...';
+    try {
+      const response = await fetch('/admin/accounts/' + account.id + '/role', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: roleSelect.value }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || 'Request failed: ' + response.status);
+      }
+      account.role = result.role;
+      roleSelect.value = result.role;
+      feedback.textContent = 'Role saved.';
+    } catch (error) {
+      feedback.textContent = 'Could not save role. ' + error.message;
+    } finally {
+      roleSelect.disabled = false;
+      button.disabled = false;
+      syncRoleButton();
+    }
+  });
+
+  showStatus(account.isActive);
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    saveRole.disabled = true;
+    roleSelect.disabled = true;
+    feedback.textContent = 'Saving…';
+    try {
+      const response = await fetch(`/admin/accounts/${account.id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive: !account.isActive }),
+      });
+      if (!response.ok) {
+        throw new Error(`Request failed: ${response.status}`);
+      }
+
+      const updated = await response.json();
+      showStatus(updated.isActive);
+      feedback.textContent = 'Saved.';
+    } catch (error) {
+      feedback.textContent = 'Could not save status. Refresh the page to check it.';
+      console.error('Could not update account status:', error);
+    } finally {
+      roleSelect.disabled = false;
+      syncRoleButton();
+      button.disabled = false;
+    }
+  });
+}
+
 async function loadAccounts() {
   accountsTable.hidden = true;
   accountsStatus.hidden = false;
@@ -44,10 +138,7 @@ async function loadAccounts() {
     const records = await response.json();
     accountsList.replaceChildren();
     for (const account of records) {
-      const row = accountsList.insertRow();
-      row.insertCell().textContent = account.name;
-      row.insertCell().textContent = account.role;
-      row.insertCell().textContent = account.isActive ? 'Active' : 'Inactive';
+      addAccountRow(account);
     }
 
     accountsTable.hidden = records.length === 0;

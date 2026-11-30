@@ -20,6 +20,17 @@ async function updateAccountStatus(id, isActive) {
   return rows[0];
 }
 
+async function updateAccountRole(id, role) {
+  const { rows } = await pool.query(
+    `UPDATE "Person"
+     SET "role" = $2
+     WHERE "id" = $1
+     RETURNING "id", "name", "role", "isActive"`,
+    [id, role],
+  );
+  return rows[0];
+}
+
 async function getMetrics() {
   const { rows } = await pool.query(`
     WITH singapore_day AS (
@@ -54,4 +65,4 @@ async function getMetrics() {
   return rows[0];
 }
 
-module.exports = { getMetrics, listAccounts, updateAccountStatus };
+module.exports = { getMetrics, listAccounts, updateAccountStatus, updateAccountRole };
