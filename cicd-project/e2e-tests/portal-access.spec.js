@@ -4,7 +4,6 @@ const BASE='http://localhost:3001';
 const customer = page => signIn(page,'odxny@example.com','Password123!');
 for (const [role,login,landing] of [
  ['vendor',page=>vendorSignIn(page,1),'vendor'],
- ['admin',page=>signIn(page,'portal-admin@example.test'),'admin'],
  ['staff',page=>signIn(page,'portal-staff@example.test'),'profile'],
 ]) {
  test(`${role} is redirected from customer-only pages and sees only their own portal`,async({page})=>{
@@ -26,6 +25,20 @@ for (const [role,login,landing] of [
   expect(orders.status()).toBe(403);
  });
 }
+test('admin is redirected from customer pages to the admin dashboard', async ({ page }) => {
+  const { accessToken } = await signIn(page, 'portal-admin@example.test');
+  for (const route of ['/customer/menu.html', '/customer/orders.html', '/customer/cart.html']) {
+    await page.goto(BASE + route);
+    await expect(page).toHaveURL(/\/admin\.html#overview$/);
+    await expect(page.getByRole('heading', { name: 'Admin Dashboard' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Admin sections' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Shopping cart' })).toHaveCount(0);
+  }
+  const orders = await page.request.get(BASE + '/customer-orders', {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  expect(orders.status()).toBe(403);
+});
 test('customer cannot open a vendor management page by changing the URL',async({page})=>{
  await customer(page);await page.goto(BASE+'/vendor/home.html?vendorId=1');
  await expect(page.getByRole('heading',{name:'CRAVING FOR SMTH?'})).toBeVisible();
