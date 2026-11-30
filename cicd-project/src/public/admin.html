@@ -3,18 +3,47 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#CC0202">
+  <link rel="icon" type="image/svg+xml" href="/makan-app/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/admin.css">
   <title>Admin Dashboard | Makan Liao</title>
 </head>
 <body>
-  <header>
-    <a href="/">Makan Liao</a>
+  <div class="site-topbar">
+    <span>Made for SP students &amp; staff</span>
+    <span>Order together, save more</span>
+    <span>Collect at your campus canteen</span>
+  </div>
+  <header class="admin-site-header">
+    <div class="site-shell header-inner">
+      <a class="site-brand" href="/index.html" aria-label="Makan Liao home">
+        <img src="/makan-app/makan-liao-logo.png" alt="Makan Liao?">
+      </a>
+      <nav class="site-navigation" aria-label="Main navigation">
+        <a href="/index.html">Home</a>
+        <a href="#stalls">Food Stalls</a>
+        <a href="/index.html#how">How It Works</a>
+        <button type="button" id="site-orders" aria-haspopup="dialog">Orders</button>
+        <a href="#overview" aria-current="page">Admin</a>
+      </nav>
+      <div class="site-account">
+        <a href="/index.html#profile" class="site-profile" id="admin-profile" hidden>
+          <span id="admin-profile-initial" aria-hidden="true"></span><span id="admin-profile-name">My profile</span>
+        </a>
+        <button id="admin-sign-out" type="button" hidden>Sign out</button>
+        <a id="admin-sign-in" href="/index.html#login" hidden>Sign in</a>
+        <span id="admin-session-feedback" role="status"></span>
+      </div>
+    </div>
   </header>
 
   <main>
     <h1>Admin Dashboard</h1>
 
-    <nav aria-label="Admin sections">
+    <nav class="admin-tabs" aria-label="Admin sections">
       <a id="overview-link" href="#overview" aria-current="location">Overview</a>
       <a id="accounts-link" href="#accounts">Accounts &amp; Roles</a>
       <a id="stalls-link" href="#stalls">Stall Management</a>
@@ -171,6 +200,31 @@
       </form>
     </dialog>
   </main>
+  <footer class="admin-site-footer">
+    <div class="site-shell footer-inner">
+      <a class="site-brand" href="/index.html" aria-label="Makan Liao home">
+        <img src="/makan-app/makan-liao-logo.png" alt="Makan Liao?">
+      </a>
+      <p>A campus food ordering platform for Singapore Polytechnic students and staff.</p>
+      <nav class="site-footer-links" aria-label="Site information">
+        <button type="button" data-site-info="about">About</button>
+        <button type="button" data-site-info="help">Help &amp; Support</button>
+        <button type="button" data-site-info="terms">Terms</button>
+        <button type="button" data-site-info="privacy">Privacy</button>
+      </nav>
+    </div>
+  </footer>
+  <dialog id="admin-site-info" aria-labelledby="admin-site-info-title">
+    <div class="panel-heading">
+      <h2 id="admin-site-info-title"></h2>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </div>
+    <p id="admin-site-info-copy"></p>
+  </dialog>
+  <template id="site-info-about"><span>About Makan Liao?</span><p>Makan Liao? brings campus food discovery, pre-ordering and pickup tracking into one place. Explore food courts, browse menus, choose a collection time and follow your order from confirmation to pickup.</p></template>
+  <template id="site-info-help"><span>Help &amp; Support</span><p>To place an order, sign in as a customer, browse a stall and add your meal to the basket. Choose an available pickup slot, confirm your order, then check My Orders for status updates.</p></template>
+  <template id="site-info-terms"><span>Terms of Use</span><p>Makan Liao? is a student-built demonstration, not an official Singapore Polytechnic canteen ordering service. Menu images and descriptions may be based on photographed references or illustrative data, and stall prices and availability are not verified with operators. Orders placed here do not reserve meals at physical canteens. Do not use institutional passwords or enter sensitive payment information.</p></template>
+  <template id="site-info-privacy"><span>Privacy &amp; Data</span><p>Account details, sessions, orders and profile changes are stored in the configured PostgreSQL database. This service does not use Singapore Polytechnic single sign-on or an external payment provider. Avoid entering sensitive payment or personal information. Contact the project team for questions about the handling of stored information.</p></template>
   <script src="/admin.js"></script>
 </body>
 </html>

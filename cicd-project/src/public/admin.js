@@ -617,6 +617,62 @@ for (const button of overview.querySelectorAll('[data-metric]')) {
   button.addEventListener('click', () => showOverviewDetail(button));
 }
 
+const adminProfile = document.getElementById('admin-profile');
+const adminSignIn = document.getElementById('admin-sign-in');
+const adminSignOut = document.getElementById('admin-sign-out');
+const adminSessionFeedback = document.getElementById('admin-session-feedback');
+
+async function loadAdminHeader() {
+  try {
+    const response = await fetch('/api/auth/me', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Could not load the session.');
+    const { user } = await response.json();
+    if (user?.role !== 'admin') {
+      adminSignIn.hidden = false;
+      return;
+    }
+    const firstName = user.displayName?.trim().split(/\s+/)[0] || 'Admin';
+    document.getElementById('admin-profile-initial').textContent = firstName.charAt(0).toUpperCase();
+    document.getElementById('admin-profile-name').textContent = firstName;
+    adminProfile.hidden = false;
+    adminSignOut.hidden = false;
+  } catch (error) {
+    adminSessionFeedback.textContent = error.message;
+    adminSignIn.hidden = false;
+  }
+}
+
+adminSignOut.addEventListener('click', async () => {
+  adminSignOut.disabled = true;
+  adminSessionFeedback.textContent = '';
+  try {
+    const response = await writeAdmin('/api/auth/logout', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+    });
+    if (!response.ok && response.status !== 401) throw new Error('Could not sign out. Try again.');
+    try { localStorage.setItem('ml_signed_out', '1'); } catch { /* Session was revoked on the server. */ }
+    window.location.assign('/index.html#login');
+  } catch (error) {
+    adminSessionFeedback.textContent = error.message;
+    adminSignOut.disabled = false;
+  }
+});
+
+document.getElementById('site-orders').addEventListener('click', () => {
+  showOverviewDetail(overview.querySelector('[data-metric=active]'));
+});
+
+const siteInfo = document.getElementById('admin-site-info');
+for (const button of document.querySelectorAll('[data-site-info]')) {
+  button.addEventListener('click', () => {
+    const template = document.getElementById(`site-info-${button.dataset.siteInfo}`);
+    document.getElementById('admin-site-info-title').textContent = template.content.querySelector('span').textContent;
+    document.getElementById('admin-site-info-copy').textContent = template.content.querySelector('p').textContent;
+    siteInfo.showModal();
+  });
+}
+
 window.addEventListener('hashchange', showAdminSection);
+loadAdminHeader();
 showAdminSection();
 loadAdminMetrics();
