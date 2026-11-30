@@ -38,7 +38,9 @@ function explainMissingTable(error) {
 }
 
 /**
- * Give the student a fresh pickup QR for one of their READY orders.
+ * Give the student a pickup QR for orders that are not yet COLLECTED or CANCELLED.
+ * Works for CONFIRMED, PREPARING and READY orders - customers do not need to wait
+ * until the stall marks the order READY.
  * A new QR replaces any earlier one for the same order.
  *
  * @returns {Promise<{qrCode: string, orderNumber: number, reference: string|null}>}

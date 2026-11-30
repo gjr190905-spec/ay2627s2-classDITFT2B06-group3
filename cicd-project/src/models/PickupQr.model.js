@@ -55,8 +55,10 @@ async function issueForCustomer(customerId, orderId) {
       const p = payRes.rows[0];
       const method = p.payment_method;
       const status = p.payment_status;
-      if (method && ['CARD', 'PAYNOW'].includes(String(method).toUpperCase()) && status !== 'PAID') {
-        throw problem(409, 'Payment must be completed before a pickup QR can be issued.');
+      // Allow QR issuance if payment is PENDING, PAID, or missing; block only if already FAILED.
+      // Customers do not need to wait for payment to be PAID before getting a QR code.
+      if (method && ['CARD', 'PAYNOW'].includes(String(method).toUpperCase()) && status === 'FAILED') {
+        throw problem(409, 'Payment failed. A new payment may be initiated before requesting a QR code.');
       }
     }
 
