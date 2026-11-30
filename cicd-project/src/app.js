@@ -1,43 +1,100 @@
 const express = require('express');
 const createError = require('http-errors');
 const path = require('path');
+const { toHttpError } = require('./utils/errors');
 
 // Import route handlers
 const somethingRouter = require('./routers/Something.router');
 const personRouter = require('./routers/Person.router');
+const CustomerStallRouter = require('./routers/customer/Customer.Stall.router.js');
+const CustomerOrderRouter = require('./routers/customer/Customer.Order.router.js');
+const authRouter = require('./routers/Auth.router');
+const profileRouter = require('./routers/Profile.router');
+const weeklyStatsRouter = require('./routers/VendorWeekly.router');
+const vendorRouter = require('./routers/Vendor.router');
+const vendorMenuRouter = require('./routers/Vendor.Menu.router.js');
+const vendorOrderRouter = require('./routers/Vendor.Order.router');
+const { settingsRouter, notificationsRouter } = require('./routers/Vendor.Settings.router.js');
+const ordersRouter = require('./routers/ordersRouter');
+const paymentRouter = require('./routers/paymentRouter');
+const pickupWindowRouter = require('./routers/pickupWindowRouter');
+const vendorOrderStatusRouter = require('./routers/VendorOrdersStatusRouter.js');
+const { loadSession, requireSameOrigin, requireCsrf } = require('./middleware/auth-session');
+const { requireRole } = require('./middleware/access-control');
 const adminRouter = require('./routers/Admin.router');
+const pickupQrRouter = require('./routers/PickupQr.router');
+const liveCheckoutRouter = require('./routers/LiveCheckout.router');
+const customerReviewRouter = require('./routers/CustomerReview.router');
+const customerNotificationsRouter = require('./routers/CustomerNotifications.router');
+const roleNotificationsRouter = require('./routers/RoleNotifications.router');
+const reviewModerationRouter = require('./routers/ReviewModeration.router');
+const faqRouter = require('./routers/Faq.router');
 
 const app = express();
 
-// Parse incoming JSON request bodies (e.g. from POST/PUT requests)
-app.use(express.json());
+// 1 MB so the vendor pages can send a (shrunken) logo, banner or menu photo as a base64 data URL.
+app.use(express.json({ limit: '1mb' }));
 
-// Serve static files (HTML, CSS, JS, images) from the 'public' folder.
-// e.g. src/public/index.html is accessible at http://localhost:<port>/
+// Resolve only server-side sessions; do not trust a client-supplied user role.
+app.use(loadSession);
+
+app.use(require('./middleware/portal-access').portalAccess);
 app.use(express.static(path.join(__dirname, 'public')));
-
-// Browsers automatically request /favicon.ico — return 204 (no content) to avoid 404 noise.
+// Serve only the two pinned PDF.js browser modules; parsing stays client-side.
+app.get('/prototype-exact/pdfjs/:filename', (req, res, next) => {
+  const allowed = new Set(['pdf.min.mjs', 'pdf.worker.min.mjs']);
+  if (!allowed.has(req.params.filename)) return next();
+  return res.type('text/javascript').sendFile(path.join(__dirname, '../node_modules/pdfjs-dist/build', req.params.filename));
+});
 app.get('/favicon.ico', (req, res) => res.status(204).end());
 
+app.use('/api/auth', authRouter);
+app.use('/api/pickup', pickupQrRouter);
+app.use('/api/live', liveCheckoutRouter);
+app.use('/api/orders', customerReviewRouter);
+app.use('/api/notifications', customerNotificationsRouter);
+app.use('/api/faqs', faqRouter);
+app.use('/api/activity-notifications', roleNotificationsRouter);
+app.use('/api/reviews', reviewModerationRouter);
+app.use('/api/profile', profileRouter);
+app.use('/api/vendor/weekly-stats', weeklyStatsRouter);
 app.use('/somethings', somethingRouter);
 app.use('/persons', personRouter);
-app.use('/admin', adminRouter);
 
-// 404 handler — if no route above matched the request,
-// create a 404 error and pass it to the error handler below.
+app.use('/admin', requireRole('admin'), (req, res, next) => {
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
+  return requireSameOrigin(req, res, () => requireCsrf(req, res, next));
+}, adminRouter);
+app.use('/stalls', CustomerStallRouter);
+app.use('/customer-orders', CustomerOrderRouter);
+app.use('/VendorOrders', vendorOrderRouter);
+app.use('/vendor-orders', vendorOrderRouter);
+app.use('/payments', paymentRouter);
+app.use('/pickup-windows', pickupWindowRouter);
+app.use('/vendors/:vendorId/menu', vendorMenuRouter);
+app.use('/vendors/:vendorId/orders', vendorOrderStatusRouter);
+app.use('/vendors/:vendorId/settings', settingsRouter);
+app.use('/vendors/:vendorId/notifications', notificationsRouter);
+app.use('/vendors', vendorRouter);
+app.use('/orders', ordersRouter);
+
 app.use((req, res, next) => {
   next(createError(404, `Unknown resource ${req.method} ${req.originalUrl}`));
 });
 
-// Global error handler — catches all errors thrown or passed via next(err).
-// Sends a consistent JSON response instead of Express's default HTML error page.
-// NOTE: Express requires exactly 4 parameters (error, req, res, next) to recognize
-// this as an error handler. 'next' is not used here, so we disable the ESLint rule.
+// Global error handler
 // eslint-disable-next-line no-unused-vars
 app.use((error, req, res, next) => {
-  console.error(error);
-  const status = error.status || 500;
-  res.status(status).json({ error: error.message });
+  const statusCode = error && (error.status || error.statusCode);
+  if (statusCode && statusCode >= 400 && statusCode < 500 && error.message) {
+    return res.status(statusCode).json({ error: error.message });
+  }
+  const httpError = createError.isHttpError(error) ? error : toHttpError(error);
+  if (httpError.status >= 500) {
+    console.error(error);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+  return res.status(httpError.status).json({ error: httpError.message });
 });
 
 module.exports = app;

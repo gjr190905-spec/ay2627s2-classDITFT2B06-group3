@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My orders | Makan Liao</title>
+    <link rel="stylesheet" href="../customer-styles/orders.css" />
+    <link rel="stylesheet" href="../customer-styles/menu.css" />
+  </head>
+  <body>
+    <div id="site-nav-mount"></div>
+
+    <main id="main">
+      <p class="message" id="orders-loading" role="status">Loading your orders...</p>
+      <p class="message message--error" id="orders-error" role="alert" hidden></p>
+
+      <!-- List view: orders.html -->
+      <div id="list-view" hidden>
+        <section class="page-intro orders-head" aria-labelledby="page-title">
+          <div>
+            <div class="overline">Your orders</div>
+            <h1 id="page-title">Keep tabs on your makan.</h1>
+            <p>All your pickup orders, in one place.</p>
+          </div>
+          <a class="button button--primary" href="menu.html">Explore stalls</a>
+        </section>
+
+        <p class="message message--success" id="placed-banner" role="status" hidden>
+          Your order has been placed. Pay at the stall when you collect it.
+          <a id="placed-link" href="orders.html">View order</a>
+        </p>
+
+        <section class="orders-empty" id="orders-empty" aria-labelledby="empty-title" hidden>
+          <h2 id="empty-title">No orders yet</h2>
+          <p>When you place an order, you can follow it here.</p>
+          <a class="button button--primary" href="menu.html">Browse food stalls</a>
+        </section>
+
+        <ul class="order-list" id="order-list" aria-label="Your orders"></ul>
+      </div>
+
+      <div id="detail-view" hidden>
+        <p class="back-link"><a href="orders.html">Back to my orders</a></p>
+
+        <section class="card order-detail" aria-labelledby="detail-title">
+          <div class="detail-head">
+            <div>
+              <p class="orders-eyebrow">Order</p>
+              <h1 id="detail-title"></h1>
+              <p class="detail-stall" id="detail-stall"></p>
+            </div>
+            <p class="order-status" id="detail-status"></p>
+          </div>
+
+          <ol class="tracker" id="tracker" aria-label="Order progress"></ol>
+          <p class="message message--error" id="detail-cancelled" hidden>
+            This order was cancelled.
+          </p>
+
+          <!-- Pickup QR (vendor_qr): shown once the order is Ready -->
+          <section class="pickup-qr" id="pickup-qr" aria-labelledby="pickup-qr-title" hidden>
+            <div class="pickup-qr__copy">
+              <h2 id="pickup-qr-title">Your pickup QR</h2>
+              <p id="pickup-qr-text">
+                Your food is ready. Show this QR at the stall and they'll scan it to hand over
+                your order.
+              </p>
+              <button type="button" class="button button--primary" id="pickup-qr-button">
+                Show pickup QR
+              </button>
+              <p class="pickup-qr__message" id="pickup-qr-message" role="status"></p>
+            </div>
+            <img class="pickup-qr__image" id="pickup-qr-image" alt="" width="220" height="220" hidden />
+          </section>
+
+          <dl class="detail-facts">
+            <div>
+              <dt>Pickup time</dt>
+              <dd id="detail-pickup"></dd>
+            </div>
+            <div>
+              <dt>Collect at</dt>
+              <dd id="detail-location"></dd>
+            </div>
+            <div>
+              <dt>Placed</dt>
+              <dd id="detail-placed"></dd>
+            </div>
+          </dl>
+
+          <h2>Items</h2>
+          <ul class="detail-items" id="detail-items"></ul>
+
+          <p class="detail-total">
+            <span>Total</span>
+            <strong id="detail-total"></strong>
+          </p>
+
+          <p class="pay-note" id="detail-pay-note">
+            <strong>Pay at pickup.</strong> No online payment is needed. Show your order reference
+            at the stall and pay when you collect.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>A campus food ordering platform for students and staff.</p>
+      <p class="site-footer__note">
+        Student-built campus ordering experience. Browse, order and collect your favourite meals with ease.
+      </p>
+      <p style="font-size: 0.7rem; color: var(--muted); margin-top: 0.1 rem">
+        *Images shown are for illustrative purposes only and may not represent the actual product.
+      </p>
+    </footer>
+
+    <template id="order-card-template">
+      <li class="order-card">
+        <div class="order-card__info">
+          <p class="order-card__top">
+            <span class="order-card__ref"></span>
+            <span class="order-status"></span>
+          </p>
+          <h2 class="order-card__stall"></h2>
+          <p class="order-card__meta"></p>
+        </div>
+        <div class="order-card__side">
+          <p class="order-card__total"></p>
+          <a class="button button--outline order-card__link" href="orders.html">View order</a>
+        </div>
+      </li>
+    </template>
+    <script src="../js/customer/nav.js" defer></script>
+    <script src="../js/customer/customer-orders.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,424 @@
+/* ─────────────────────────────────────────────────────────
+   Vendor payment & pickup handover page
+   Depends on theme.css (colours, fonts, buttons), vendor-home.css
+   (header, toast, signed-out panel), vendor-profile.css (title,
+   underline, fields) and vendor-dashboard.css (tiles, status pills,
+   find box, item list, checkboxes).
+   ───────────────────────────────────────────────────────── */
+
+.ph-link {
+  font-weight: 700;
+  color: var(--ml-red);
+}
+
+/* Counter on the left, lists on the right */
+.ph-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 1.5rem;
+  align-items: start;
+  margin-top: 1.75rem;
+}
+
+.ph-section__title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* ── Counter ────────────────────────────────────────────── */
+.ph-desk {
+  position: sticky;
+  top: 1rem;
+  padding: 1.4rem 1.5rem 1.5rem;
+  background: var(--ml-paper);
+  border: 1px solid var(--ml-line);
+  border-radius: var(--ml-radius);
+  box-shadow: var(--ml-shadow-card);
+}
+
+.ph-find {
+  margin-top: 0.9rem;
+}
+
+.ph-find .db-find__input {
+  flex: 1;
+  width: auto;
+}
+
+.ph-card {
+  margin-top: 0.4rem;
+  padding: 1.1rem 1.2rem 1.2rem;
+  background: #fff;
+  border: 1px solid var(--ml-line);
+  border-radius: 14px;
+}
+
+.ph-card--empty {
+  text-align: center;
+  border-style: dashed;
+  background: transparent;
+}
+
+.ph-empty__title {
+  margin: 0 0 0.25rem;
+  font-weight: 800;
+}
+
+.ph-empty__text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ml-ink-soft);
+}
+
+.ph-order__heading {
+  font-size: 1.6rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.ph-order__meta {
+  margin: 0.2rem 0 0;
+  font-size: 0.88rem;
+  color: var(--ml-ink-soft);
+}
+
+/* Payment box: red wash when money is still to take, green when paid online */
+.ph-pay {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 0.9rem 1rem;
+  background: var(--ml-red-tint);
+  border-left: 4px solid var(--ml-red);
+  border-radius: var(--ml-radius-sm);
+}
+
+.ph-pay[data-paid='true'] {
+  background: var(--ml-green-tint);
+  border-left-color: var(--ml-green);
+}
+
+.ph-pay__label {
+  margin: 0;
+  font-weight: 800;
+}
+
+.ph-pay__hint {
+  margin: 0.1rem 0 0;
+  font-size: 0.82rem;
+  color: var(--ml-ink-soft);
+}
+
+.ph-pay__amount {
+  font-size: 1.9rem;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ph-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: ph-step;
+}
+
+.ph-step {
+  position: relative;
+  padding: 0 0 0.9rem 2.4rem;
+  counter-increment: ph-step;
+}
+
+.ph-step::before {
+  content: counter(ph-step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #fff;
+  background: var(--ml-charcoal);
+  border-radius: 50%;
+}
+
+.ph-step__title {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.ph-step .db-check {
+  margin-top: 0;
+}
+
+.ph-step .db-find__input {
+  width: 9rem;
+}
+
+.ph-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+/* ── Lists ──────────────────────────────────────────────── */
+.ph-lists {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.ph-list {
+  padding: 1.4rem 1.5rem 1.5rem;
+  background: var(--ml-paper);
+  border: 1px solid var(--ml-line);
+  border-radius: var(--ml-radius);
+  box-shadow: var(--ml-shadow-card);
+}
+
+.ph-list__head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.ph-count {
+  min-width: 1.6rem;
+  padding: 0.05rem 0.55rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-align: center;
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-line);
+  border-radius: 999px;
+}
+
+.ph-count:empty {
+  display: none;
+}
+
+.ph-rows {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ph-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  padding: 0.8rem 0.95rem;
+  background: #fff;
+  border: 1px solid var(--ml-line);
+  border-radius: 14px;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.ph-row.is-selected {
+  border-color: var(--ml-red);
+  box-shadow: 0 0 0 3px rgb(186 8 13 / 0.08);
+}
+
+.ph-rows--done .ph-row {
+  background: var(--ml-surface);
+}
+
+.ph-row__number {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.ph-row__body {
+  min-width: 0;
+}
+
+.ph-row__who {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.ph-row__items {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ml-ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ph-row__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+}
+
+.ph-row__amount {
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Payment tag: text always says what it means; colour only backs it up */
+.ph-tag {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+  border-radius: 999px;
+}
+
+.ph-tag--paid {
+  color: var(--ml-green);
+  background: var(--ml-green-tint);
+}
+
+.ph-tag--due {
+  color: var(--ml-red);
+  background: var(--ml-red-tint);
+}
+
+.ph-tag--done {
+  color: var(--ml-ink-soft);
+  background: #fff;
+  border: 1px solid var(--ml-line);
+}
+
+/* ── Small screens ──────────────────────────────────────── */
+@media (max-width: 900px) {
+  .ph-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ph-desk {
+    position: static;
+  }
+}
+
+@media (max-width: 520px) {
+  .ph-desk,
+  .ph-list {
+    padding: 1.1rem;
+  }
+
+  .ph-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .ph-row__side {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+/* ── Pickup QR scanning (vendor_qr) ─────────────────────── */
+.ph-scan {
+  margin-top: 0.9rem;
+  padding: 1rem 1.1rem 0.4rem;
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-line);
+  border-radius: 14px;
+}
+
+.ph-scan__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.ph-scan__title {
+  margin: 0;
+  font-weight: 800;
+}
+
+.ph-scan__input {
+  flex: 1;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.9rem;
+}
+
+.ph-or {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ml-ink-soft);
+}
+
+.ph-or::before,
+.ph-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--ml-line);
+}
+
+.ph-or + .ph-find {
+  margin-top: 0.6rem;
+}
+
+.ph-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--ml-green);
+  background: var(--ml-green-tint);
+  border-radius: 999px;
+}
+
+.ph-verified::before {
+  content: '✓';
+}
+
+.ph-camera {
+  width: min(28rem, calc(100vw - 2rem));
+}
+
+.ph-camera__frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  margin: 0.9rem 0 0.4rem;
+  background: var(--ml-charcoal);
+  border-radius: var(--ml-radius-sm);
+}
+
+.ph-camera__frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ph-camera__target {
+  position: absolute;
+  inset: 18%;
+  border: 3px solid rgb(255 255 255 / 0.85);
+  border-radius: 14px;
+  box-shadow: 0 0 0 999px rgb(0 0 0 / 0.25);
+}

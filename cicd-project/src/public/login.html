@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in | Makan Liao</title>
+</head>
+<body>
+  <h1>Sign in</h1>
+  <p id="error" style="color:red;display:none"></p>
+  <form id="loginForm">
+    <label>Email <input type="email" name="email" required /></label><br><br>
+    <label>Password <input type="password" name="password" required /></label><br><br>
+    <button type="submit">Sign in</button>
+  </form>
+  <p>No account? <a href="/signup.html">Sign up</a></p>
+
+  <script>
+    if (localStorage.getItem('token')) window.location.replace('/customer/menu.html');
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errorEl = document.getElementById('error');
+      errorEl.style.display = 'none';
+      const data = Object.fromEntries(new FormData(e.target));
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const json = await res.json();
+        if (!res.ok) {
+          errorEl.textContent = json.errors?.form || json.errors?.email || 'Invalid email or password.';
+          errorEl.style.display = '';
+          return;
+        }
+        if (json.accessToken) localStorage.setItem('token', json.accessToken);
+        const role = json.user?.role;
+        if (role === 'vendor' || role === 'admin') {
+          window.location.replace('/index.html');
+        } else {
+          const redirect = sessionStorage.getItem('redirectAfterLogin') || '/customer/menu.html';
+          sessionStorage.removeItem('redirectAfterLogin');
+          window.location.replace(redirect);
+        }
+      } catch {
+        errorEl.textContent = 'Could not reach the server. Try again.';
+        errorEl.style.display = '';
+      }
+    });
+  </script>
+</body>
+</html>

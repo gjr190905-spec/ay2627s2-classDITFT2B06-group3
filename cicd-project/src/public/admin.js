@@ -1,3 +1,15 @@
+async function writeAdmin(url, options) {
+  const response = await fetch('/api/auth/me', { cache: 'no-store' });
+  if (!response.ok) throw new Error('Could not verify your admin session.');
+  const { user, csrfToken } = await response.json();
+  if (user?.role !== 'admin' || !csrfToken) {
+    throw new Error('Sign in with an active admin account to save changes.');
+  }
+  const headers = new Headers(options.headers);
+  headers.set('X-CSRF-Token', csrfToken);
+  return fetch(url, { ...options, headers });
+}
+
 const overviewRefresh = document.getElementById('overview-refresh');
 const overviewStatus = document.getElementById('overview-status');
 const overviewCounts = {
@@ -84,7 +96,7 @@ assignmentForm.addEventListener('submit', async event => {
     const accountId = vendorPicker.value;
     const accountName = vendorPicker.selectedOptions[0].text;
     const stallId = stallPicker.value;
-    const response = await fetch(`/admin/accounts/${accountId}/stalls/${stallId}`, { method: 'PUT' });
+    const response = await writeAdmin(`/admin/accounts/${accountId}/stalls/${stallId}`, { method: 'PUT' });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Could not assign stall.');
     assignmentFeedback.textContent = `${result.stallName} was assigned to ${accountName}.`;
@@ -173,7 +185,7 @@ accountSaveButton.addEventListener('click', async () => {
   for (const control of accountsList.querySelectorAll('button, select')) control.disabled = true;
   let message;
   try {
-    const response = await fetch('/admin/accounts', {
+    const response = await writeAdmin('/admin/accounts', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ changes: [...accountChanges.values()] }),
@@ -300,7 +312,7 @@ stallEditForm.addEventListener('submit', async event => {
   stallEditCancel.disabled = true;
   stallEditFeedback.textContent = 'Saving changes...';
   try {
-    const response = await fetch(`/admin/stalls/${editingStall.id}`, {
+    const response = await writeAdmin(`/admin/stalls/${editingStall.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),

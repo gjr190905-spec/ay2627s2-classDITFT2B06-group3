@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Payment &amp; pickup handover · Makan Liao? for vendors</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/vendor-home.css" />
+    <link rel="stylesheet" href="../css/vendor-profile.css" />
+    <link rel="stylesheet" href="../css/vendor-dashboard.css" />
+    <link rel="stylesheet" href="../css/vendor-payment-pickup.css" />
+  </head>
+  <body>
+    <!-- ── Header (same look as the home page) ─────────────── -->
+    <header class="vh-header">
+      <div class="vh-header__inner">
+        <div class="vh-brand">
+          <span class="vh-logo" id="vendorLogoWrap">
+            <img id="vendorLogo" class="vh-logo__img" alt="" hidden />
+            <span id="vendorLogoFallback" class="vh-logo__fallback" aria-hidden="true"></span>
+          </span>
+          <span class="vh-brand__text">
+            <span class="vh-brand__stall" id="vendorStallName">Loading…</span>
+          </span>
+        </div>
+        <a class="ml-btn" href="/index.html#vendor">Vendor Desk</a>
+        <a class="ml-btn vh-logout" href="./home.html" id="backLink">Back to home</a>
+      </div>
+    </header>
+
+    <main class="vh-main db-main ph-main" id="main">
+      <div id="handoverPanel">
+        <div class="db-heading">
+          <div>
+            <h1 class="vp-title">Payment &amp; pickup handover</h1>
+            <svg class="vp-underline" viewBox="0 0 180 12" aria-hidden="true" focusable="false">
+              <path d="M3 8.5C38 4.2 92 2.6 177 4.8" />
+            </svg>
+            <p class="db-date" id="todayLabel"></p>
+          </div>
+          <p class="db-updated" id="updatedLabel" aria-live="polite"></p>
+        </div>
+
+        <!-- ── At a glance ───────────────────────────────── -->
+        <section class="db-tiles" aria-label="Handover at a glance">
+          <div class="db-tile">
+            <p class="db-tile__label">Waiting for pickup</p>
+            <p class="db-tile__value" id="tileWaiting">–</p>
+            <p class="db-tile__note" id="tileWaitingNote"></p>
+          </div>
+          <div class="db-tile">
+            <p class="db-tile__label">To take at the counter</p>
+            <p class="db-tile__value" id="tileToTake">–</p>
+            <p class="db-tile__note" id="tileToTakeNote"></p>
+          </div>
+          <div class="db-tile">
+            <p class="db-tile__label">Handed over today</p>
+            <p class="db-tile__value" id="tileHanded">–</p>
+            <p class="db-tile__note" id="tileHandedNote"></p>
+          </div>
+          <div class="db-tile">
+            <p class="db-tile__label">Still being prepared</p>
+            <p class="db-tile__value" id="tilePreparing">–</p>
+            <p class="db-tile__note">
+              <a href="./dashboard.html" class="ph-link">Mark them ready on the Dashboard</a>
+            </p>
+          </div>
+        </section>
+
+        <div class="ph-layout">
+          <!-- ── Counter: check one order and hand it over ── -->
+          <section class="ph-desk" aria-labelledby="deskHeading">
+            <h2 class="ph-section__title" id="deskHeading">At the counter</h2>
+
+            <!-- Pickup QR (vendor_qr): camera, USB scanner or pasted code -->
+            <div class="ph-scan" id="scanBlock">
+              <div class="ph-scan__head">
+                <p class="ph-scan__title">Scan the student's pickup QR</p>
+                <button type="button" class="ml-btn ml-btn--primary" id="cameraButton" hidden>
+                  Scan with camera
+                </button>
+              </div>
+              <form id="qrForm" novalidate>
+                <label for="qrInput" class="db-find__label"
+                  >QR scanner or pasted code</label
+                >
+                <div class="db-find__row">
+                  <input
+                    id="qrInput"
+                    class="vp-input ph-scan__input"
+                    type="text"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="Click here, then scan (MLP-…)"
+                    maxlength="200"
+                  />
+                  <button type="submit" class="ml-btn">Check</button>
+                </div>
+                <p class="db-find__error" id="qrError" role="alert"></p>
+              </form>
+            </div>
+
+            <p class="ph-or"><span>or type the order number</span></p>
+
+            <form class="db-find ph-find" id="findForm" role="search" novalidate>
+              <label for="findInput" class="db-find__label"
+                >Student's order number (or pick one from the list)</label
+              >
+              <div class="db-find__row">
+                <span class="db-find__hash" aria-hidden="true">#</span>
+                <input
+                  id="findInput"
+                  class="vp-input db-find__input"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  placeholder="1042"
+                  maxlength="6"
+                />
+                <button type="submit" class="ml-btn ml-btn--primary">Find</button>
+              </div>
+              <p class="db-find__error" id="findError" role="alert"></p>
+            </form>
+
+            <!-- Nothing picked yet -->
+            <div class="ph-card ph-card--empty" id="deskEmpty">
+              <p class="ph-empty__title">No order open</p>
+              <p class="ph-empty__text">
+                When a student comes to collect, scan their pickup QR, type the number on their
+                screen, or tap <strong>Hand over</strong> next to their order.
+              </p>
+            </div>
+
+            <!-- The order being handed over -->
+            <article class="ph-card" id="deskOrder" aria-labelledby="orderHeading" hidden>
+              <div class="db-handover__top">
+                <h3 class="ph-order__heading" id="orderHeading">Order</h3>
+                <span class="db-status" id="orderStatus"></span>
+              </div>
+              <p class="ph-order__meta" id="orderMeta"></p>
+
+              <h4 class="db-handover__label">Items to hand over</h4>
+              <ul class="db-handover__items" id="orderItems"></ul>
+
+              <div class="ph-pay" id="orderPay" data-paid="false">
+                <div>
+                  <p class="ph-pay__label" id="orderPayLabel">Take payment at the counter</p>
+                  <p class="ph-pay__hint" id="orderPayHint"></p>
+                </div>
+                <strong class="ph-pay__amount" id="orderAmount"></strong>
+              </div>
+
+              <p class="db-handover__state" id="orderState" hidden></p>
+
+              <form id="collectForm" novalidate hidden>
+                <ol class="ph-steps">
+                  <li class="ph-step">
+                    <label for="collectNumber" class="ph-step__title"
+                      >Check the number on the student's screen</label
+                    >
+                    <p class="ph-verified" id="qrVerified" hidden>
+                      Verified by pickup QR
+                    </p>
+                    <div class="db-find__row" id="collectNumberRow">
+                      <span class="db-find__hash" aria-hidden="true">#</span>
+                      <input
+                        id="collectNumber"
+                        class="vp-input db-find__input"
+                        type="text"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        maxlength="6"
+                      />
+                    </div>
+                  </li>
+                  <li class="ph-step">
+                    <span class="ph-step__title">Payment</span>
+                    <label class="db-check">
+                      <input type="checkbox" id="collectPaid" />
+                      <span id="collectPaidLabel">I've taken payment</span>
+                    </label>
+                  </li>
+                  <li class="ph-step">
+                    <span class="ph-step__title">Hand over</span>
+                    <label class="db-check">
+                      <input type="checkbox" id="collectHanded" />
+                      <span>I've handed over the food</span>
+                    </label>
+                  </li>
+                </ol>
+
+                <p class="vh-dialog__error" id="collectError" role="alert"></p>
+                <div class="ph-actions">
+                  <button type="button" class="ml-btn" data-clear>Cancel</button>
+                  <button type="submit" class="ml-btn ml-btn--primary" id="collectButton">
+                    Mark collected
+                  </button>
+                </div>
+              </form>
+
+              <div class="ph-actions" id="orderCloseRow" hidden>
+                <button type="button" class="ml-btn" data-clear>Close</button>
+              </div>
+            </article>
+          </section>
+
+          <!-- ── Lists ──────────────────────────────────── -->
+          <div class="ph-lists">
+            <section class="ph-list" aria-labelledby="readyHeading">
+              <div class="ph-list__head">
+                <h2 class="ph-section__title" id="readyHeading">Ready for pickup</h2>
+                <span class="ph-count" id="readyCount"></span>
+              </div>
+              <p class="db-card__sub">Earliest pickup window first.</p>
+              <ul class="ph-rows" id="readyList"></ul>
+              <p class="db-empty" id="readyEmpty" hidden>
+                No orders are waiting. Orders appear here once you mark them Ready.
+              </p>
+            </section>
+
+            <section class="ph-list" aria-labelledby="collectedHeading">
+              <div class="ph-list__head">
+                <h2 class="ph-section__title" id="collectedHeading">Handed over today</h2>
+                <span class="ph-count" id="collectedCount"></span>
+              </div>
+              <p class="db-card__sub">Most recent first.</p>
+              <ul class="ph-rows ph-rows--done" id="collectedList"></ul>
+              <p class="db-empty" id="collectedEmpty" hidden>Nothing handed over yet today.</p>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <section class="vh-signed-out" id="signedOutPanel" hidden>
+        <img
+          class="vh-signed-out__logo"
+          src="../images/brand/makan-liao-logo.png"
+          alt="Makan Liao?"
+          width="186"
+          height="70"
+        />
+        <h1>You're signed out</h1>
+        <p>Log in with your stall account to hand over orders.</p>
+        <a class="ml-btn ml-btn--primary" href="/">Go to log in</a>
+      </section>
+    </main>
+
+    <!-- ── Camera scanner ────────────────────────────────── -->
+    <dialog class="vh-dialog ph-camera" id="cameraDialog" aria-labelledby="cameraHeading">
+      <h2 class="vh-dialog__heading" id="cameraHeading">Scan pickup QR</h2>
+      <p class="vh-dialog__hint" id="cameraHint">Hold the student's QR inside the frame.</p>
+      <div class="ph-camera__frame">
+        <video id="cameraVideo" playsinline muted></video>
+        <span class="ph-camera__target" aria-hidden="true"></span>
+      </div>
+      <p class="vh-dialog__error" id="cameraError" role="alert"></p>
+      <div class="vh-dialog__actions">
+        <button type="button" class="ml-btn" id="cameraCancel">Cancel</button>
+      </div>
+    </dialog>
+
+    <div class="vh-toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="../js/vendor-payment-pickup.js" type="text/javascript"></script>
+  </body>
+</html>

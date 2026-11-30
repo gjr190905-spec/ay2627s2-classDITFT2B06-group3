@@ -1,3 +1,7 @@
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.trim().length < 32) {
+  throw new Error('Server JWT_SECRET is missing or invalid. For local development run npm run dev; for deployment configure a strong server secret.');
+}
+console.log('JWT signing configured.');
 const app = require('./app');
 
 const port = process.env.PORT || 3000;

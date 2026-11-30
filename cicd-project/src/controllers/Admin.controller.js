@@ -3,7 +3,6 @@ const Admin = require('../models/Admin.model');
 const adminService = require('../services/Admin.service');
 
 const accountRoles = ['customer', 'staff', 'vendor', 'admin'];
-const loopbackAddresses = ['127.0.0.1', '::1', '::ffff:127.0.0.1'];
 
 async function listAccounts(req, res) {
   const accounts = await Admin.listAccounts();
@@ -33,10 +32,6 @@ async function updateAccountStatus(req, res) {
 }
 
 async function updateAccountRole(req, res) {
-  // Temporary development restriction until the router has admin session middleware.
-  if (process.env.NODE_ENV === 'production' || !loopbackAddresses.includes(req.socket.remoteAddress)) {
-    throw createError(403, 'Role editing is available only from the local development server.');
-  }
 
   const id = parseAccountId(req.params.id);
   const role = req.body?.role;
@@ -58,9 +53,6 @@ async function getMetrics(req, res) {
 }
 
 async function assignStall(req, res) {
-  if (process.env.NODE_ENV === 'production' || !loopbackAddresses.includes(req.socket.remoteAddress)) {
-    throw createError(403, 'Stall assignment is available only from the local development server.');
-  }
   const accountId = parseAccountId(req.params.id);
   const { stallId } = req.params;
   if (!/^[1-9]\d*$/.test(stallId) || Number(stallId) > 2147483647) {
@@ -83,9 +75,6 @@ async function listFoodCourts(req, res) {
 }
 
 async function updateStall(req, res) {
-  if (process.env.NODE_ENV === 'production' || !loopbackAddresses.includes(req.socket.remoteAddress)) {
-    throw createError(403, 'Stall editing is available only from the local development server.');
-  }
   const { id } = req.params;
   if (!/^[1-9]\d*$/.test(id) || Number(id) > 2147483647) {
     throw createError(400, 'Stall ID must be a positive integer.');
@@ -94,24 +83,15 @@ async function updateStall(req, res) {
 }
 
 async function listMetricRecords(req, res) {
-  if (process.env.NODE_ENV === 'production' || !loopbackAddresses.includes(req.socket.remoteAddress)) {
-    throw createError(403, 'Overview details are available only from the local development server.');
-  }
   res.set('Cache-Control', 'no-store');
   res.json(await adminService.listMetricRecords(req.params.metric));
 }
 
 async function updateAccounts(req, res) {
-  if (process.env.NODE_ENV === 'production' || !loopbackAddresses.includes(req.socket.remoteAddress)) {
-    throw createError(403, 'Account editing is available only from the local development server.');
-  }
   res.json(await adminService.updateAccounts(req.body?.changes));
 }
 
 async function listStallAlerts(req, res) {
-  if (process.env.NODE_ENV === 'production' || !loopbackAddresses.includes(req.socket.remoteAddress)) {
-    throw createError(403, 'Stall alerts are available only from the local development server.');
-  }
   res.set('Cache-Control', 'no-store');
   res.json(await Admin.listStallAlerts());
 }
