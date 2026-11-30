@@ -180,4 +180,24 @@ async function updateAccounts(changes) {
   }
 }
 
-module.exports = { updateAccounts, listMetricRecords, listFoodCourts, updateStall, listStalls, listUnownedStalls, assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };
+async function listStallAlerts() {
+  const { rows } = await pool.query(`
+    SELECT stall."id", stall."stallName", court."name" AS "foodCourtName", issue.code
+    FROM "Vendor" AS stall
+    JOIN "FoodCourt" AS court ON court."id" = stall."foodCourtId"
+    CROSS JOIN LATERAL (
+      SELECT 'unassigned' AS code WHERE stall."ownerUserId" IS NULL
+      UNION ALL
+      SELECT 'no_available_items'
+      WHERE stall."isOpen" AND NOT EXISTS (
+        SELECT 1 FROM "MenuItem" AS item
+        WHERE item."vendorId" = stall."id" AND item."isAvailable"
+      )
+    ) AS issue
+    WHERE stall."isActive"
+    ORDER BY court."name", stall."stallName", stall."id", issue.code
+  `);
+  return rows;
+}
+
+module.exports = { listStallAlerts, updateAccounts, listMetricRecords, listFoodCourts, updateStall, listStalls, listUnownedStalls, assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };

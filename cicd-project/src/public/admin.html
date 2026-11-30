@@ -52,6 +52,14 @@
           <span class="metric-action" aria-hidden="true">View active orders<span>&rarr;</span></span>
         </button>
       </div>
+      <div class="attention-panel" role="region" aria-labelledby="attention-title">
+        <div class="panel-heading">
+          <h2 id="attention-title">Needs attention</h2>
+          <button type="button" id="refresh-stall-alerts">Refresh alerts</button>
+        </div>
+        <p id="stall-alerts-status" role="status"></p>
+        <ul id="stall-alerts-list" class="attention-list" hidden></ul>
+      </div>
     </section>
 
     <section id="accounts" aria-labelledby="accounts-title" hidden>

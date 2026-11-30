@@ -360,12 +360,62 @@ async function loadStalls() {
   }
 }
 
+const stallAlertsList = document.getElementById('stall-alerts-list');
+const stallAlertsStatus = document.getElementById('stall-alerts-status');
+const refreshStallAlerts = document.getElementById('refresh-stall-alerts');
+const stallAlertActions = {
+  unassigned: ['No vendor assigned', 'Accounts & Roles', '#accounts'],
+  no_available_items: ['Open with no available menu items', 'Stall Management', '#stalls'],
+};
+
+async function loadStallAlerts() {
+  if (refreshStallAlerts.disabled) return;
+  refreshStallAlerts.disabled = true;
+  stallAlertsList.hidden = true;
+  stallAlertsStatus.textContent = 'Checking stalls...';
+  try {
+    const response = await fetch('/admin/alerts');
+    if (!response.ok) throw new Error('Could not load stall alerts.');
+    const alerts = await response.json();
+    stallAlertsList.replaceChildren();
+    for (const alert of alerts) {
+      const [reason, label, href] = stallAlertActions[alert.code];
+      const item = document.createElement('li');
+      item.className = 'attention-item';
+      const details = document.createElement('div');
+      const title = document.createElement('strong');
+      title.textContent = alert.stallName;
+      const summary = document.createElement('p');
+      summary.className = 'attention-reason';
+      summary.textContent = alert.foodCourtName + ' - ' + reason;
+      details.append(title, summary);
+      const link = document.createElement('a');
+      link.href = href;
+      link.textContent = label;
+      item.append(details, link);
+      stallAlertsList.append(item);
+    }
+    stallAlertsList.hidden = alerts.length === 0;
+    stallAlertsStatus.textContent = alerts.length
+      ? `${alerts.length} ${alerts.length === 1 ? "issue needs" : "issues need"} attention.`
+      : 'No stalls need attention.';
+  } catch (error) {
+    stallAlertsStatus.textContent = 'Could not load stall alerts. Use Refresh alerts to try again.';
+    console.error('Could not load stall alerts:', error);
+  } finally {
+    refreshStallAlerts.disabled = false;
+  }
+}
+
+refreshStallAlerts.addEventListener('click', loadStallAlerts);
+
 function showAdminSection() {
   const showAccounts = window.location.hash === '#accounts';
   const showStalls = window.location.hash === '#stalls';
   overview.hidden = showAccounts || showStalls;
   accounts.hidden = !showAccounts;
   stalls.hidden = !showStalls;
+  if (!overview.hidden) loadStallAlerts();
 
   const currentLink = showStalls ? stallsLink : showAccounts ? accountsLink : overviewLink;
   for (const link of [overviewLink, accountsLink, stallsLink]) {

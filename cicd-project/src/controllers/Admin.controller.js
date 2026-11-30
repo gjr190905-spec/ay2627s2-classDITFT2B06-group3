@@ -108,4 +108,12 @@ async function updateAccounts(req, res) {
   res.json(await adminService.updateAccounts(req.body?.changes));
 }
 
-module.exports = { updateAccounts, listMetricRecords, listFoodCourts, updateStall, listStalls, listUnownedStalls, assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };
+async function listStallAlerts(req, res) {
+  if (process.env.NODE_ENV === 'production' || !loopbackAddresses.includes(req.socket.remoteAddress)) {
+    throw createError(403, 'Stall alerts are available only from the local development server.');
+  }
+  res.set('Cache-Control', 'no-store');
+  res.json(await Admin.listStallAlerts());
+}
+
+module.exports = { listStallAlerts, updateAccounts, listMetricRecords, listFoodCourts, updateStall, listStalls, listUnownedStalls, assignStall, getMetrics, listAccounts, updateAccountStatus, updateAccountRole };

@@ -177,6 +177,40 @@ section, dialog {
   color: #fff;
 }
 
+.attention-panel {
+  margin-top: 24px;
+  padding: clamp(12px, 2.5vw, 24px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.attention-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attention-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-left: 4px solid #b96226;
+  border-radius: 9px;
+  background: var(--tint);
+}
+
+.attention-item p { margin: 0; }
+.attention-reason { color: var(--muted); font-size: 0.9rem; }
+.attention-item a { color: var(--accent); font-weight: 700; text-underline-offset: 3px; }
+.attention-item a:hover { color: var(--accent-hover); text-decoration-thickness: 2px; }
+
 .account-toolbar {
   display: flex;
   flex-wrap: wrap;
