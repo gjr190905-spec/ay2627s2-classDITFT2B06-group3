@@ -252,9 +252,12 @@ async function loadStalls() {
       const row = stallsList.insertRow();
       row.insertCell().textContent = stall.stallName;
       row.insertCell().textContent = stall.foodCourtName;
-      row.insertCell().textContent = stall.nextSlotCapacity ?? 'No scheduled slot';
       const openStatus = stall.isOpen ? 'Open' : 'Closed';
-      row.insertCell().textContent = stall.isActive ? openStatus : 'Inactive';
+      const badge = document.createElement('span');
+      badge.className = 'stall-status';
+      badge.dataset.status = stall.isActive ? openStatus : 'Inactive';
+      badge.textContent = badge.dataset.status;
+      row.insertCell().append(badge);
     }
     stallsTable.hidden = records.length === 0;
     stallsStatus.hidden = records.length > 0;

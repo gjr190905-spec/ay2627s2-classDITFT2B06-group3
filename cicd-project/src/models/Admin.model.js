@@ -102,15 +102,7 @@ async function listUnownedStalls() {
 async function listStalls() {
   const { rows } = await pool.query(`
     SELECT stall."id", stall."stallName", court."name" AS "foodCourtName",
-      stall."isActive", stall."isOpen",
-      (
-        SELECT slot."maxOrders"
-        FROM "PickupWindow" AS slot
-        WHERE slot."stallId" = stall."id"
-          AND slot."isActive" AND slot."endTime" > NOW()
-        ORDER BY slot."startTime", slot."id"
-        LIMIT 1
-      ) AS "nextSlotCapacity"
+      stall."isActive", stall."isOpen"
     FROM "Vendor" AS stall
     JOIN "FoodCourt" AS court ON court."id" = stall."foodCourtId"
     ORDER BY court."name", stall."stallName", stall."id"
