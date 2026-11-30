@@ -1,0 +1,245 @@
+/* ─────────────────────────────────────────────────────────
+   Vendor reviews page
+   Depends on theme.css and vendor-home.css (Vendor Desk template).
+   ───────────────────────────────────────────────────────── */
+
+.vr-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+  font-weight: 800;
+  font-size: 0.92rem;
+  text-decoration: none;
+  color: var(--ml-ink-soft);
+}
+
+.vr-back:hover {
+  color: var(--ml-red);
+}
+
+.vr-back svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vr-hero.vh-status {
+  grid-template-columns: 1fr;
+  margin-top: 0;
+}
+
+/* ── Summary ────────────────────────────────────────────── */
+.vr-summary {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem 3rem;
+}
+
+.vr-score {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+}
+
+.vr-score__value {
+  font-size: 3.6rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--vd-maroon-ink);
+}
+
+.vr-score__count {
+  font-size: 0.9rem;
+  color: var(--ml-ink-soft);
+}
+
+.vr-stars {
+  font-size: 1.05rem;
+  letter-spacing: 0.12em;
+  color: #e0a21b;
+}
+
+.vr-stars--lg {
+  font-size: 1.45rem;
+}
+
+.vr-bars {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vr-bar {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.vr-bar__track {
+  height: 10px;
+  overflow: hidden;
+  background: var(--vd-peach);
+  border-radius: 999px;
+}
+
+.vr-bar__fill {
+  display: block;
+  height: 100%;
+  background: var(--ml-red-gradient);
+  border-radius: inherit;
+  transition: width 400ms ease;
+}
+
+.vr-bar__count {
+  text-align: right;
+  color: var(--ml-ink-soft);
+}
+
+/* ── Controls ───────────────────────────────────────────── */
+.vr-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.vr-select {
+  min-height: 44px;
+  padding: 0 2.25rem 0 1rem;
+  font: 700 0.92rem/1 var(--ml-font-ui);
+  color: var(--ml-ink);
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23262021' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 0.75rem center / 16px;
+  border: 1px solid var(--ml-line);
+  border-radius: 14px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.vr-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Same pill style as the template's tab row */
+.vr-filter {
+  min-height: 40px;
+  padding: 0 1rem;
+  font: 800 0.88rem/1 var(--ml-font-ui);
+  color: var(--ml-ink);
+  background: #fff;
+  border: 1px solid var(--ml-line);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.vr-filter:hover {
+  border-color: #f1c4b6;
+}
+
+.vr-filter[aria-pressed='true'] {
+  color: #fff;
+  background: var(--vd-maroon);
+  border-color: var(--vd-maroon);
+}
+
+/* ── Review list ────────────────────────────────────────── */
+.vr-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vr-review {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  padding: 1.25rem 1.4rem;
+  background: var(--ml-paper);
+  border: 1px solid var(--ml-line);
+  border-radius: 18px;
+}
+
+.vr-review__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.vr-review__date {
+  font-size: 0.82rem;
+  color: var(--ml-ink-soft);
+}
+
+.vr-review__comment {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.vr-review__comment.is-empty {
+  font-style: italic;
+  color: var(--ml-ink-soft);
+}
+
+.vr-review__who {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--vd-maroon);
+}
+
+.vr-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 3rem 1rem;
+  text-align: center;
+  border: 1.5px dashed #e3d6cb;
+  border-radius: 20px;
+}
+
+.vr-empty .vd-chip svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+
+.vr-empty h3 {
+  margin-top: 0.5rem;
+  font-size: 1.25rem;
+}
+
+.vr-empty p {
+  margin: 0;
+  color: var(--ml-ink-soft);
+}
+
+@media (max-width: 760px) {
+  .vr-summary,
+  .vr-list {
+    grid-template-columns: 1fr;
+  }
+}

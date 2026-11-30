@@ -196,7 +196,6 @@ function renderHeader(vendor) {
       el.headerFallback.hidden = true;
     },
   );
-  el.customerLink.href = `../stall.html?vendorId=${vendor.id}`;
 }
 
 /* ── Banner ─────────────────────────────────────────────── */
@@ -704,7 +703,6 @@ function cacheElements() {
     backLink: byId('backLink'),
     panel: byId('menuPanel'),
     signedOut: byId('signedOutPanel'),
-    customerLink: byId('customerViewLink'),
     bannerImg: byId('bannerImg'),
     bannerEmpty: byId('bannerEmpty'),
     bannerInput: byId('bannerInput'),

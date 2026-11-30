@@ -621,6 +621,13 @@ async function scanPickupCamera(){
     }
   }finally{stop();}
 }
+// Hand a signed-in vendor over to the vendor pages. Those pages read the stall id
+// from sessionStorage "vendorId" (they also re-check it against /api/auth/me).
+function goVendorHome(user){
+  const stallId=Number(user?.stallId);
+  try{ if(Number.isSafeInteger(stallId)&&stallId>0)sessionStorage.setItem('vendorId',String(stallId)); }catch{}
+  window.location.assign('/vendor/home.html');
+}
 async function render() {
   if(closePickupCamera)closePickupCamera();
   const turn=++renderId;
@@ -632,6 +639,8 @@ async function render() {
   if(state.page==='order' && !state.user){state.page='login';}
   if(state.page==='profile'&&!state.user)state.page='login';
   if(state.page==='vendor'&&state.user?.role!=='vendor')state.page=state.user?'profile':'login';
+  // Vendors use the standalone vendor pages (/vendor/home.html), not the old #vendor desk.
+  if(state.page==='vendor'){goVendorHome(state.user);return;}
   if(state.page==='admin'&&state.user?.role!=='admin')state.page=state.user?'profile':'login';
   root.innerHTML=shell('<div class="loading">Preparing the page…</div>');
   try {

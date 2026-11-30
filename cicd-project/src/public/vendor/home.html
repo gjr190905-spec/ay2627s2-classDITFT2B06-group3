@@ -3,52 +3,126 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Home · Makan Liao? for vendors</title>
+    <title>Vendor Desk · Makan Liao? for vendors</title>
+    <link rel="icon" type="image/svg+xml" href="/makan-app/favicon.svg" />
     <link rel="stylesheet" href="../css/theme.css" />
     <link rel="stylesheet" href="../css/vendor-home.css" />
   </head>
-  <body>
-    <!-- ── Header ─────────────────────────────────────────── -->
-    <header class="vh-header">
+  <body class="vd-page" data-shell-waits>
+    <!-- ── Header (Vendor Desk template) ──────────────────── -->
+    <header class="vh-header vd-header">
       <div class="vh-header__inner">
-        <div class="vh-brand">
-          <span class="vh-logo" id="vendorLogoWrap">
-            <img id="vendorLogo" class="vh-logo__img" alt="" hidden />
-            <span id="vendorLogoFallback" class="vh-logo__fallback" aria-hidden="true"></span>
-          </span>
-          <span class="vh-brand__text">
-            <span class="vh-brand__stall" id="vendorStallName">Loading…</span>
-          </span>
-        </div>
+        <a class="vd-brand" href="./home.html">
+          <img src="/makan-app/makan-liao-logo.png" alt="Makan Liao? vendor desk" width="150" height="56" />
+        </a>
 
-        <button type="button" class="ml-btn vh-logout" id="logoutButton">Log out</button>
+        <nav class="vd-nav" aria-label="Vendor pages">
+          <a class="vd-nav__link" href="./home.html" aria-current="page">Vendor Desk</a>
+          <a class="vd-nav__link" href="./reviews.html">Reviews</a>
+          <a class="vd-nav__link" href="./profile.html">My Profile</a>
+        </nav>
+
+        <div class="vd-actions">
+          <a class="vd-bell" href="./settings.html" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>
+            <span class="vd-bell__badge" data-shell-bell-badge hidden></span>
+          </a>
+          <a class="vd-user" href="./profile.html">
+            <span class="vd-user__avatar" data-shell-avatar aria-hidden="true">?</span>
+            <span class="vd-user__name" data-shell-user-name>Vendor</span>
+          </a>
+          <button type="button" class="ml-btn vh-logout" id="logoutButton">Sign out</button>
+        </div>
       </div>
     </header>
 
     <main class="vh-main" id="main">
-      <!-- ── Stall status ─────────────────────────────────── -->
+      <!-- ── Stall status (hero card) ─────────────────────── -->
       <section
-        class="vh-status"
+        class="vh-status vd-hero"
         id="statusPanel"
         aria-labelledby="statusHeading"
         data-state="loading"
       >
         <div class="vh-status__copy">
-          <h1 class="vh-status__heading" id="statusHeading">Hello!</h1>
+          <p class="vd-overline">
+            Vendor desk · <span id="vendorCourt">Your food court</span>
+          </p>
+          <div class="vd-hero__title">
+            <span class="vh-logo" id="vendorLogoWrap">
+              <img id="vendorLogo" class="vh-logo__img" alt="" hidden />
+              <span id="vendorLogoFallback" class="vh-logo__fallback" aria-hidden="true"></span>
+            </span>
+            <h1 class="vh-status__heading" id="statusHeading">Hello!</h1>
+          </div>
           <p class="vh-status__line" id="statusLine">Checking your stall…</p>
           <p class="vh-status__since" id="statusSince"></p>
-          <button
-            type="button"
-            class="ml-btn ml-btn--primary vh-status__toggle"
-            id="statusToggle"
-            hidden
-          >
-            Close stall
-          </button>
+          <div class="vd-hero__actions">
+            <button
+              type="button"
+              class="ml-btn ml-btn--primary vh-status__toggle"
+              id="statusToggle"
+              hidden
+            >
+              Close stall
+            </button>
+            <span class="vd-tag" id="statusTag" hidden></span>
+            <a class="ml-btn vd-storefront" id="storefrontLink" href="/customer/menu.html" hidden>
+              View storefront
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+            </a>
+          </div>
+          <!-- Hidden: kept so vendor-home.js can still write the stall name -->
+          <span id="vendorStallName" hidden></span>
         </div>
         <!-- Open / Closed sign (picture swapped by vendor-home.js) -->
         <img class="vh-status__sign" id="statusSign" alt="" width="900" height="501" hidden />
       </section>
+
+      <!-- ── Today's orders at a glance ───────────────────── -->
+      <section class="vd-stats" id="statsPanel" aria-label="Today's orders">
+        <div class="vd-stat">
+          <span class="vd-stat__label">
+            <span class="vd-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" /><path d="M9 8h6M9 12h6M9 16h3" /></svg></span>
+            New orders
+          </span>
+          <strong class="vd-stat__value" id="statNew">–</strong>
+        </div>
+        <div class="vd-stat">
+          <span class="vd-stat__label">
+            <span class="vd-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg></span>
+            Active orders
+          </span>
+          <strong class="vd-stat__value" id="statActive">–</strong>
+        </div>
+        <div class="vd-stat">
+          <span class="vd-stat__label">
+            <span class="vd-chip vd-chip--green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 8V6M10 6h4" /></svg></span>
+            Ready for pickup
+          </span>
+          <strong class="vd-stat__value" id="statReady">–</strong>
+        </div>
+        <div class="vd-stat">
+          <span class="vd-stat__label">
+            <span class="vd-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
+            Collected
+          </span>
+          <strong class="vd-stat__value" id="statCollected">–</strong>
+        </div>
+      </section>
+      <p class="vd-note" id="statsNote" role="status" hidden>
+        Today's order counts are unavailable right now. Displayed counts are not live.
+      </p>
+
+      <!-- ── Vendor Desk sections (template tab row) ── -->
+      <nav class="vd-tabs" aria-label="Vendor desk sections">
+        <a class="vd-tab" href="./dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Dashboard</a>
+        <a class="vd-tab" href="./scan.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>Collection Scanner</a>
+        <a class="vd-tab" href="./menu.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18a9 9 0 0 1-18 0Z"/><path d="M8 8c0-1.5 1-1.5 1-3M12 8c0-1.5 1-1.5 1-3M16 8c0-1.5 1-1.5 1-3"/></svg>Menu &amp; availability</a>
+        <a class="vd-tab" href="./payment-pickup.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Payment &amp; pickup</a>
+        <a class="vd-tab" href="./settings.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"/></svg>Stall settings</a>
+        <a class="vd-tab" href="./reviews.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z"/></svg>Reviews</a>
+      </nav>
 
       <!-- ── Services ─────────────────────────────────────── -->
       <nav class="vh-services" aria-labelledby="servicesHeading" id="servicesNav">
@@ -56,33 +130,52 @@
         <ul class="vh-services__grid">
           <li class="vh-tile vh-tile--dashboard">
             <a class="vh-tile__link" href="./dashboard.html" data-service="dashboard">
+              <span class="vd-chip vd-chip--dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg></span>
               <span class="vh-tile__name">Dashboard</span>
               <span class="vh-tile__desc">Today's orders, sales and busiest hours.</span>
             </a>
           </li>
           <li class="vh-tile vh-tile--menu">
             <a class="vh-tile__link" href="./menu.html" data-service="menu">
-              <span class="vh-tile__name">Menu</span>
+              <span class="vd-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18a9 9 0 0 1-18 0Z" /><path d="M8 8c0-1.5 1-1.5 1-3M12 8c0-1.5 1-1.5 1-3M16 8c0-1.5 1-1.5 1-3" /></svg></span>
+              <span class="vh-tile__name">Menu &amp; availability</span>
               <span class="vh-tile__desc"
                 >Add dishes, change prices and mark items as sold out.</span
               >
             </a>
           </li>
+          <li class="vh-tile vh-tile--scan">
+            <a class="vh-tile__link" href="./scan.html" data-service="scan">
+              <span class="vd-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8" /></svg></span>
+              <span class="vh-tile__name">Collection Scanner</span>
+              <span class="vh-tile__desc">Scan a student's pickup QR with your camera or a USB scanner.</span>
+            </a>
+          </li>
           <li class="vh-tile vh-tile--handover">
             <a class="vh-tile__link" href="./payment-pickup.html" data-service="payment-pickup">
+              <span class="vd-chip vd-chip--green"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h3" /></svg></span>
               <span class="vh-tile__name">Payment &amp; pickup handover</span>
               <span class="vh-tile__desc">Confirm payments and hand ready orders to students.</span>
             </a>
           </li>
+          <li class="vh-tile vh-tile--reviews">
+            <a class="vh-tile__link" href="./reviews.html" data-service="reviews">
+              <span class="vd-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z" /></svg></span>
+              <span class="vh-tile__name">Reviews</span>
+              <span class="vh-tile__desc">See what students said about your stall.</span>
+            </a>
+          </li>
           <li class="vh-tile vh-tile--profile">
             <a class="vh-tile__link" href="./profile.html" data-service="profile">
+              <span class="vd-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg></span>
               <span class="vh-tile__name">Profile</span>
               <span class="vh-tile__desc">Your stall name, logo and contact details.</span>
             </a>
           </li>
           <li class="vh-tile vh-tile--settings">
             <a class="vh-tile__link" href="./settings.html" data-service="settings">
-              <span class="vh-tile__name">Settings</span>
+              <span class="vd-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6" /></svg></span>
+              <span class="vh-tile__name">Stall settings</span>
               <span class="vh-tile__badge" id="settingsBadge" hidden></span>
               <span class="vh-tile__desc">Orders at once and notifications.</span>
             </a>
@@ -101,9 +194,27 @@
         />
         <h1>You're signed out</h1>
         <p>Log in with your stall account to manage your stall.</p>
-        <a class="ml-btn ml-btn--primary" href="/">Go to log in</a>
+        <a class="ml-btn ml-btn--primary" href="/index.html#login">Go to log in</a>
       </section>
     </main>
+
+    <!-- ── Footer (Vendor Desk template) ──────────────────── -->
+    <footer class="vd-footer">
+      <div class="vd-footer__inner">
+        <a class="vd-footer__brand" href="./home.html">
+          <img src="/makan-app/makan-liao-logo.png" alt="Makan Liao?" width="120" height="45" />
+        </a>
+        <p class="vd-footer__brief">
+          A campus food ordering platform for Singapore Polytechnic students and staff.
+        </p>
+        <nav class="vd-footer__links" aria-label="About Makan Liao?">
+          <a href="/index.html#info">About</a>
+          <a href="/index.html#info">Help &amp; Support</a>
+          <a href="/index.html#info">Terms</a>
+          <a href="/index.html#info">Privacy</a>
+        </nav>
+      </div>
+    </footer>
 
     <!-- ── Close stall prompt ─────────────────────────────── -->
     <dialog class="vh-dialog" id="closeDialog" aria-labelledby="closeDialogHeading">
@@ -151,6 +262,7 @@
       </label>
     </template>
 
+    <script src="../js/vendor-shell.js" type="text/javascript"></script>
     <script src="../js/vendor-home.js" type="text/javascript"></script>
   </body>
 </html>

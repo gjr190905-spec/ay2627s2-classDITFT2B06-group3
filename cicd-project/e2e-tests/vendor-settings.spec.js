@@ -1,10 +1,16 @@
 const { test, expect } = require('@playwright/test');
+const { vendorSignIn } = require('./portal-login.cjs');
 
 // ── Helpers ──────────────────────────────────────────────
 const BASE_URL = 'http://localhost:3001';
 // "Wong's Nasi Lemak" from scripts/seed.js. Only this spec uses vendor 4, so changing
 // its order limit can't affect the dashboard or menu tests running alongside.
 const VENDOR_ID = 4;
+// Login through the real API using the seeded test owner; signed-out cases intentionally stay anonymous.
+test.beforeEach(async ({ page }, testInfo) => {
+  if (!/signed-out message|Customer stall page/.test(testInfo.titlePath.join(' '))) await vendorSignIn(page,VENDOR_ID);
+});
+
 const API = `${BASE_URL}/vendors/${VENDOR_ID}`;
 const SETTINGS_URL = `${BASE_URL}/vendor/settings.html?vendorId=${VENDOR_ID}`;
 
@@ -211,5 +217,5 @@ test.describe('Vendor settings – notifications', () => {
 // ── Session ──────────────────────────────────────────────
 test('should show the signed-out message without a session', async ({ page }) => {
   await page.goto(`${BASE_URL}/vendor/settings.html`);
-  await expect(page.getByRole('heading', { name: "You're signed out" })).toBeVisible();
+  await expect(page.locator('#loginForm')).toBeVisible();
 });

@@ -1135,4 +1135,14 @@ CREATE TRIGGER makan_collection_guard
 BEFORE INSERT OR UPDATE OF order_id, collected_by ON public.collections
 FOR EACH ROW EXECUTE FUNCTION public.makan_authorize_collection();
 
+-- FAQ storage for the customer help centre.
+CREATE TABLE IF NOT EXISTS "FAQ" (
+  "id" SERIAL PRIMARY KEY,
+  "question" TEXT NOT NULL CHECK (char_length(btrim("question")) BETWEEN 1 AND 300),
+  "answer" TEXT NOT NULL CHECK (char_length(btrim("answer")) BETWEEN 1 AND 2000),
+  "category" TEXT NOT NULL CHECK ("category" IN ('Ordering', 'Payment', 'Pickup')),
+  "isPublished" BOOLEAN NOT NULL DEFAULT TRUE,
+  "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 COMMIT;
