@@ -5,8 +5,7 @@ Makan Liao is a campus food pre-ordering and pickup application for Singapore Po
 
 ## 1. Start the application (existing configured database)
 
-Open the **repository root** in VS Code (the folder containing `cicd-project/` and the root `package.json`). Clone and u
-se the latest merged `main` branch. From a clean local checkout:
+Open the **repository root** in VS Code (the folder containing `cicd-project/` and the root `package.json`). Clone and use the latest merged `main` branch. From a clean local checkout:
 
 ```powershell
 git switch main
